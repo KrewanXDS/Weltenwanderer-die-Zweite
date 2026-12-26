@@ -188,7 +188,7 @@ Ein Bot ist auf dem Server ein Spieler, dessen Eingaben nicht aus dem Netz komme
 2. **Entscheiden:** angreifen, Deckung suchen, zurückziehen, Ziel des Modus verfolgen. Die Persönlichkeit gewichtet das.
 3. **Handeln:** Weg über die Navigation, mit begrenztem Tempo drehen, mit Fehlwinkel zielen, abdrücken.
 
-In Stufe 5 sind die Bots noch einfach, in Stufe 6 kommen drei Persönlichkeiten dazu: stürmisch, taktisch und vorsichtig. Zehn Teilnehmer sind dort das Maß. Für das Battle Royale sind 100 das Ziel. Wir messen vor Stufe 11, wie viele Bots ein normaler Rechner trägt. In einem Probelauf brauchten 90 bewegte Körper auf leerer Fläche etwa 1,7 ms je Takt, das Denken und die Sichtprüfung kommen noch dazu. Auf dem Calvarienberg brauchen zehn Bots mit allem etwa 2 ms je Takt.
+In `spiel/bots/`: `botsinne.gd` nimmt wahr, `bottaktik.gd` entscheidet im Gefecht, `botdeckung.gd` findet Deckung mit Sichtstrahlen auf dem Wegenetz, `botweg.gd` führt, `bot.gd` macht daraus Eingaben. Neue Karten brauchen für die Deckung keine Angaben. Die drei Charaktere stürmisch, taktisch und vorsichtig stehen in `spiel/regeln/bots/`. Zehn Teilnehmer sind dort das Maß. Für das Battle Royale sind 100 das Ziel. Wir messen vor Stufe 11, wie viele Bots ein normaler Rechner trägt. In einem Probelauf brauchten 90 bewegte Körper auf leerer Fläche etwa 1,7 ms je Takt, das Denken und die Sichtprüfung kommen noch dazu. Auf dem Calvarienberg brauchen zehn Bots mit allem etwa 2 ms je Takt.
 
 Für die Fehlersuche spielt `tests/botrunde.tscn` eine Runde nur mit Bots im Zeitraffer und meldet, wer wo hängen bleibt.
 

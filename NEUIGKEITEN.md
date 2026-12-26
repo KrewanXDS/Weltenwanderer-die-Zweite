@@ -18,6 +18,14 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Auch allein:** Die neue Spielart steht im Menü neben Team-Deathmatch.
 - **Duell:** bleibt das Spiel nur unter Freunden, ohne Bots.
 
+## 26.12.2026: Kluge Bots
+
+- **Deckung:** Bots suchen im Gefecht Mauern, Möbel und Ecken, ducken sich dahinter, tauchen zum Schießen auf und laden unten nach.
+- **Rückzug:** Wer schwer getroffen ist, läuft hinter etwas Festes, erholt sich und kommt wieder.
+- **Gehör:** Sie hören Schüsse und Schritte, aber nur ungefähr woher. Sprinten verrät dich am weitesten, Schleichen hört niemand.
+- **Drei Charaktere:** Stürmische rücken vor, Taktische kommen gern von der Seite, Vorsichtige lauern und bleiben auf Abstand. Der Charakter gehört zum Namen: Hai Herbert stürmt immer, Frau Raureif ist immer vorsichtig. Jedes Team ist gemischt.
+- **Teamspiel:** Sieht ein Bot einen Gegner, wissen Bots aus seinem Team in der Nähe Bescheid und helfen. Auch deine Schüsse holen Hilfe.
+
 ## 26.12.2026: Neue Anzeige in der Runde
 
 - **Leben und Munition groß unten:** wie in Version 3.0 des alten Weltenwanderers. Links steht dein Leben mit Balken, rechts die Waffe in der Hand als Umriss mit Magazin und Vorrat, darüber klein die andere. Wird es knapp, färbt sich die Zahl gelb, dann rot.

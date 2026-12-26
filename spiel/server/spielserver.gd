@@ -166,6 +166,10 @@ func _lebende_gegner(t: Teilnehmer) -> Array[Teilnehmer]:
 	return _drinnen().filter(func(a: Teilnehmer) -> bool: return a.lebt() and sind_gegner(a, t))
 
 
+func _lebende_freunde(t: Teilnehmer) -> Array[Teilnehmer]:
+	return _drinnen().filter(func(a: Teilnehmer) -> bool: return a != t and a.lebt() and not sind_gegner(a, t))
+
+
 ## Vor dem Startsignal stehen alle still.
 func _laeuft() -> bool:
 	return _phase != Phase.RUNDE or (_start >= 0 and _takt >= _start)
@@ -176,7 +180,7 @@ func _rechne(t: Teilnehmer, dt: float) -> void:
 	if t.bot == null:
 		eingaben = t.naechste()
 	elif _phase == Phase.RUNDE and _laeuft():
-		eingaben = [t.bot.denke(_takt, dt, _lebende_gegner(t))]
+		eingaben = [t.bot.denke(_takt, dt, _lebende_gegner(t), _lebende_freunde(t))]
 	else:
 		eingaben = [_stillstand(t)]
 	for e: Eingabe in eingaben:
@@ -227,8 +231,8 @@ func _schiesse(t: Teilnehmer, gesehen: float) -> void:
 		if a != t:
 			Netz.sende_fremdschuss(a.kennung, t.nr, _takt, schuss.waffe, schuss.ort, opfer != null)
 	for b: Teilnehmer in _bots:
-		if b.lebt() and sind_gegner(b, t):
-			b.bot.hoere(t.spieler.bewegung.zustand.ort)
+		if b != t and b.lebt():
+			b.bot.sinne.hoere_schuss(t, sind_gegner(b, t))
 
 
 func _damalige_gegner(t: Teilnehmer, gesehen: float) -> Array[Lage]:
@@ -279,7 +283,7 @@ func _verletze(opfer: Teilnehmer, taeter: Teilnehmer, schuss: Dictionary) -> voi
 	if opfer.bot == null:
 		Netz.sende_schaden(opfer.kennung, ceili(opfer.leben), schuss.schaden, taeter.spieler.auge())
 	else:
-		opfer.bot.spuere(taeter)
+		opfer.bot.sinne.spuere(taeter)
 	if opfer.lebt():
 		return
 	schuss.umgefallen = true
@@ -536,11 +540,12 @@ func _fuelle_auf() -> void:
 func _hole_bot(team: int) -> void:
 	var b: Teilnehmer = Teilnehmer.new()
 	b.nr = _freie_nr()
-	b.name = _freier_name(Bot.NAMEN.pick_random())
+	var name_bot: String = Bot.neuer_name(_bots.filter(func(a: Teilnehmer) -> bool: return a.team == team))
+	b.name = _freier_name(name_bot)
 	b.team = team
 	b.spieler = SPIELER.instantiate()
 	add_child(b.spieler)
-	b.bot = Bot.new(b, _karte)
+	b.bot = Bot.new(b, _karte, Bot.art_von(name_bot))
 	_bots.append(b)
 	_steige_ein(b)
 
