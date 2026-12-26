@@ -9,7 +9,16 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Zuschauen:** Bist du ausgeschieden, siehst du kurz deinen Sturz und dann durch die Augen eines Mitspielers, bis du wieder einsteigst. Unten stehen sein Leben, seine Waffe und seine Abschüsse. Mit A und D, Leertaste oder Klick wechselst du. Spielt jeder für sich, siehst du allen zu.
 - **Schneller zurück:** Mit Enter überspringst du die Tabelle. Mit Freunden geht es ins Lager, sobald alle gedrückt haben.
 - **Letzte Runde ansehen:** Im Lager unter Karriere kannst du die Zahlen noch einmal nachlesen, bis du das Spiel beendest.
+- **Updates zuverlässiger:** Hält der Virenscanner die neue Version noch kurz fest, versucht es das Spiel ein paar Sekunden lang weiter, statt aufzugeben.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
+## 26.12.2026: Neue Anzeige in der Runde
+
+- **Leben und Munition groß unten:** wie in Version 3.0 des alten Weltenwanderers. Links steht dein Leben mit Balken, rechts die Waffe in der Hand als Umriss mit Magazin und Vorrat, darüber klein die andere. Wird es knapp, färbt sich die Zahl gelb, dann rot.
+- **Bildmitte frei:** Unter dem Fadenkreuz erscheint nur noch etwas, wenn du es brauchst: ein Balken beim Nachladen oder ein Hinweis, wenn das Magazin fast leer ist. Meldungen stehen weiter unten.
+- **Punktestand oben:** Dein Team links in Blau, die Gegner rechts in Rot, mit Balken bis zum Ziel. Dazwischen Uhr und Spielart. Im Duell siehst du deinen Platz und wer vorn liegt oder dich verfolgt.
+- **Wer wen ausschaltet:** steht oben rechts mit Umriss der Waffe und einem Zeichen für Kopftreffer. Deine eigenen Zeilen sind markiert.
+- **Punktetabelle:** Tabulator zeigt beide Teams nebeneinander mit Abschüssen, Toden und Ping. Deine Zeile ist hervorgehoben.
 
 ## 26.12.2026: Platz für neue Waffen
 

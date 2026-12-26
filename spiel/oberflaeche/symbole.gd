@@ -9,6 +9,7 @@ const FORMEN: Dictionary[StringName, Array] = {
 	&"tdm": ["M12.2 8.2a3.2 3.2 0 1 1-6.4 0a3.2 3.2 0 1 1 6.4 0M3 19.5c0-3.6 2.6-6 6-6s6 2.4 6 6", "M14.2 5.3a3.2 3.2 0 1 1 1.6 5.9M17 13.7c2.4.6 4 2.8 4 5.8"],
 	&"einstellungen": ["M4 6.5h9M19 6.5h1M4 12h2M12 12h8M4 17.5h7M17 17.5h3", "M18.3 6.5a2.3 2.3 0 1 1-4.6 0a2.3 2.3 0 1 1 4.6 0M11.3 12a2.3 2.3 0 1 1-4.6 0a2.3 2.3 0 1 1 4.6 0M16.3 17.5a2.3 2.3 0 1 1-4.6 0a2.3 2.3 0 1 1 4.6 0"],
 	&"beenden": ["M7 5.5a8.5 8.5 0 1 0 10 0", "M12 2.5v9"],
+	&"kopf": ["M17 9.5a5 5 0 1 1-10 0a5 5 0 1 1 10 0M4 21.5c0-8 16-8 16 0", "M12 1.5v5M4.5 9.5h5M14.5 9.5h5"],
 }
 ## Der Ring des Zeichens leuchtet, das W mit der Kompassnadel bleibt hell. Quadrat 0 bis 100
 const RING: String = "M60.4 8.28A43 43 0 1 1 39.6 8.28"

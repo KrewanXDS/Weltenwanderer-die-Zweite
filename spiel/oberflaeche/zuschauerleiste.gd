@@ -79,7 +79,7 @@ func zeige(lage: Lage, leben: int, stelle: int, anzahl: int, rest: float) -> voi
 	_wahl.text = "Du siehst zu" if stelle < 0 or anzahl < 2 else "%s %d von %d" % ["Mitspieler" if Sitzung.ist_freund(lage.nr) else "Spieler", stelle + 1, anzahl]
 	_balken.value = leben
 	_leben.text = str(leben)
-	_leben.modulate = Anzeige.WARNUNG if leben <= WENIG else Color.WHITE
+	_leben.modulate = Anzeigestil.LEER if leben <= WENIG else Color.WHITE
 	_balken.modulate = _leben.modulate
 	_waffe.text = Waffenregel.WAFFEN[clampi(lage.waffe, 0, Waffenregel.WAFFEN.size() - 1)].anzeigename
 	var zahl: int = zeile[Teilnehmer.Spalte.ABSCHUESSE] if not zeile.is_empty() else 0
