@@ -6,6 +6,8 @@ extends Node3D
 const STANDARD: String = "testhalle"
 ## Hier stoßen nur Körper an, Schüsse gehen hindurch.
 const EBENE_GRENZE: int = 16
+## Weiter weg gilt ein Ortsname nicht mehr.
+const ORT_WEITE: float = 48.0
 
 ## Zum Üben: Der Munitionsvorrat wird beim Nachladen nicht kleiner.
 @export var vorrat_endlos: bool = false
@@ -13,6 +15,12 @@ const EBENE_GRENZE: int = 16
 @export var grenze: float = 0.0
 ## Höchster Ort, den man betreten darf. Darüber liegt eine unsichtbare Decke.
 @export var hoechstens: float = 0.0
+## Blick von oben für die Minikarte, Norden oben, Mitte = Ursprung. Ohne Bild gibt es keine Minikarte.
+@export var luftbild: Texture2D
+## Kantenlänge des Luftbilds in m
+@export var luftbild_breite: float = 0.0
+## Name -> Ort (x, z). Der nächste steht unter der Minikarte.
+@export var ortsnamen: Dictionary[String, Vector2] = {}
 
 var ziele: Array[Ziel] = []
 var tueren: Array[Tuer] = []
@@ -53,6 +61,18 @@ func startplatz(nummer: int, team: int = 0) -> Transform3D:
 
 func anzahl_startplaetze(team: int = 0) -> int:
 	return _plaetze(team).get_child_count()
+
+
+## Name des nächsten Orts, leer, wenn keiner in der Nähe ist
+func ortsname(ort: Vector3) -> String:
+	var bester: String = ""
+	var weit: float = ORT_WEITE
+	for name_hier: String in ortsnamen:
+		var d: float = ortsnamen[name_hier].distance_to(Vector2(ort.x, ort.z))
+		if d < weit:
+			weit = d
+			bester = name_hier
+	return bester
 
 
 ## Nächste Tür in Reichweite, sonst null.

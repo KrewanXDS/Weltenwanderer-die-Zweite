@@ -38,6 +38,9 @@ var _ausgeschieden: bool = false
 @onready var _ergebnis: Label = %Ergebnis
 @onready var _ergebnis_zeit: Label = %ErgebnisZeit
 @onready var _stand: Rundenstand = %Stand
+@onready var _kompass: Kompass = %Kompass
+@onready var _minikarte: Minikarte = %Minikarte
+@onready var _ortsname: Label = %Ortsname
 @onready var _mitte: Control = %Mitte
 @onready var _handgriff: Label = %Handgriff
 
@@ -53,6 +56,13 @@ func _ready() -> void:
 	Sitzung.leute_geaendert.connect(_merke_leute)
 	Sitzung.raum_geaendert.connect(_zeige_punkte)
 	_merke_leute()
+
+
+func richte_ein(karte: Karte) -> void:
+	_minikarte.richte_ein(karte)
+	var eintrag: Kartenliste.Eintrag = Kartenliste.finde(Sitzung.raum.get("karte", ""))
+	if eintrag != null:
+		_kompass.licht = eintrag.farbe
 
 
 func steige_ein() -> void:
@@ -148,6 +158,7 @@ func bild(dt: float, runde: Runde) -> void:
 		_wieder_in = maxf(0.0, _wieder_in - dt)
 		_aus_zeit.text = "Weiter geht es in %d" % maxi(1, ceili(_wieder_in))
 	_zeige_rundenstand(wer.bedienbar)
+	_zeige_umgebung(runde)
 	_zeige_handgriff(runde)
 
 	var halb: float = fadenkreuz.size.y * 0.5
@@ -188,6 +199,21 @@ func _zeige_mitte(ehrung: bool) -> void:
 		(%MitteTitel as Label).modulate = Color.WHITE
 		(%MitteTitel as Label).text = str(ceili(signal_in)) if signal_in > 0.0 else Sitzung.spielart().anzeigename
 		(%MitteZeile as Label).text = Sitzung.spielart().beschreibung if signal_in > 0.0 else "Gleich geht es los, die anderen laden noch"
+
+
+## Kompass und Minikarte. Sie folgen der Kamera, beim Zuschauen also dem Beobachteten.
+func _zeige_umgebung(runde: Runde) -> void:
+	var da: bool = Sitzung.phase() == Spielserver.Phase.RUNDE
+	_kompass.visible = da
+	(%RechtsOben as Control).visible = da
+	if not da:
+		return
+	var kamera: Transform3D = runde.steuerung.kamera.global_transform
+	var freunde: Array[Lage] = runde.lagen_der_freunde()
+	_kompass.zeige(kamera, freunde)
+	_minikarte.zeige(kamera, freunde)
+	_ortsname.text = runde.karte.ortsname(kamera.origin)
+	_ortsname.visible = not _ortsname.text.is_empty()
 
 
 func _zeige_handgriff(runde: Runde) -> void:
