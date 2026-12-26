@@ -32,7 +32,7 @@ static func finde(schuetze: Spieler, startwert: int, gegner: Array[Lage] = []) -
 ## entfernung. Bei Zielen dazu ziel, ringe und umgefallen, bei Spielern opfer.
 static func schiesse(schuetze: Spieler, startwert: int, gegner: Array[Lage] = []) -> Dictionary:
 	var strahl: Dictionary = finde(schuetze, startwert, gegner)
-	var ergebnis: Dictionary = {"nummer": schuetze.waffen.schussnummer, "waffe": schuetze.waffen.platz, "ort": strahl.ort}
+	var ergebnis: Dictionary = {"nummer": schuetze.waffen.schussnummer, "waffe": schuetze.waffen.nummer(), "ort": strahl.ort}
 	var ziel: Ziel = Ziel.von_koerper(strahl.get("koerper"))
 	if ziel == null and not strahl.has("gegner"):
 		return ergebnis

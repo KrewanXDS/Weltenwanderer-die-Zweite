@@ -5,13 +5,20 @@ extends Resource
 @export var kennung: StringName
 @export var anzeigename: String
 @export var munition: String
+## Je Kugel oder Schrotkorn
 @export var schaden: int
+## Kugeln je Schuss, bei Schrot mehrere
+@export var kugeln: int = 1
 @export var schuss_je_sekunde: float
 @export var dauerfeuer: bool
 @export var magazin: int
-## Vorrat beim Start: sechs Magazine
+## Vorrat beim Start: sechs Magazine, bei weniger als zehn Schuss acht
 @export var vorrat: int
 @export var nachladen: float
+## Ablauf des Nachladens, je Art eine Datei in waffen/ladeplaene/
+@export var ladeart: StringName = &"magazin"
+## Endung der Klänge beim Nachladen, zum Beispiel magazin_raus_gewehr
+@export var ladeklang: StringName = &"gewehr"
 ## Halber Kegelwinkel aus der Hüfte in Grad
 @export var streuung: float
 @export var reichweite: float

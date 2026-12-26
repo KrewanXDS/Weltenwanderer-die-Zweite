@@ -17,7 +17,9 @@ var name: String
 var gastgeber: bool = false
 ## Im Lager bereit gemeldet
 var bereit: bool = false
-## Mit dieser Waffe in der Hand beginnt jedes Leben.
+## Nummern der Waffen, die er dabei hat
+var traegt: Array[int] = Waffenregel.STANDARD.duplicate()
+## Platz der Waffe, mit der in der Hand jedes Leben beginnt
 var waffe: int = 0
 ## Gehört zur laufenden Runde, auch wenn er noch lädt. Wer nur im Lager steht, zählt nicht.
 var eingeteilt: bool = false
@@ -53,7 +55,7 @@ const HOECHSTENS_NACHHOLEN: int = 12
 
 
 func zeile() -> Array:
-	return [nr, name, abschuesse, tode, Netz.laufzeit(kennung) if bot == null else 0, bereit, ist_drin(), waffe, team, teamwunsch, bot != null]
+	return [nr, name, abschuesse, tode, Netz.laufzeit(kennung) if bot == null else 0, bereit, ist_drin(), traegt[waffe], team, teamwunsch, bot != null]
 
 
 ## Zurück ins Lager. Der nächste Einstieg beginnt von vorn, auch die Nummern der Eingaben.
@@ -75,7 +77,7 @@ func verlasse_runde() -> void:
 
 
 func waehle_waffe(platz: Variant) -> void:
-	if platz is int and platz >= 0 and platz < Waffenregel.WAFFEN.size():
+	if platz is int and platz >= 0 and platz < traegt.size():
 		waffe = platz
 
 

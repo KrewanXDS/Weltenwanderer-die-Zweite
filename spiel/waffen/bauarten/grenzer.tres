@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Bauart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://waffen/bauart.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+gewehr = true
+huefte = Vector3(0.1, -0.165, -0.3)
+auge = 0.115
+stoss = Vector4(1.05, 1.7, 0.8, 1.4)
+blitz = 0.2
+huelse = 0.045
+hand = Vector3(-0.01, 0.02, -0.33)
+griffe = Dictionary[StringName, PackedVector3Array]({
+&"fanghebel": PackedVector3Array(-0.05, -0.012, -0.06, 0.3, -0.25, -0.75),
+&"magazin": PackedVector3Array(-0.005, -0.1, -0.11, 0.35, 0, 0)
+})
+verschluss = &"verschluss"
+verschluss_weg = 0.062
+verschluss_dauer = 0.09

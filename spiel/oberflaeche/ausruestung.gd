@@ -29,12 +29,12 @@ func _ready() -> void:
 	_werte.add_theme_constant_override(&"v_separation", 12)
 	var reihe: HBoxContainer = HBoxContainer.new()
 	reihe.add_theme_constant_override(&"separation", 10)
-	for platz: int in Waffenregel.WAFFEN.size():
+	for platz: int in Waffenregel.STANDARD.size():
 		var kachel: Button = Button.new()
 		kachel.theme_type_variation = &"Kachel"
 		kachel.toggle_mode = true
 		kachel.button_group = _kacheln
-		kachel.text = Waffenregel.WAFFEN[platz].anzeigename
+		kachel.text = Waffenregel.WAFFEN[Waffenregel.STANDARD[platz]].anzeigename
 		kachel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		kachel.pressed.connect(waehle.bind(platz))
 		reihe.add_child(kachel)
@@ -56,7 +56,7 @@ func waehle(platz: int) -> void:
 func _zeige(platz: int) -> void:
 	for i: int in _kacheln.get_buttons().size():
 		_kacheln.get_buttons()[i].set_pressed_no_signal(i == platz)
-	var w: Waffendaten = Waffenregel.WAFFEN[platz]
+	var w: Waffendaten = Waffenregel.WAFFEN[Waffenregel.STANDARD[platz]]
 	_name.text = w.anzeigename
 	_art.text = "%s, %s" % [w.munition, "Dauerfeuer" if w.dauerfeuer else "Einzelfeuer"]
 	for kind: Node in _werte.get_children():
