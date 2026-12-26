@@ -1,7 +1,6 @@
 extends Ladeplan
 ## Doppelflinte: Läufe abkippen, beide Hülsen herausfallen lassen, zwei Patronen einstecken, zuklappen.
 
-const KNICK: float = -0.62
 const STECKT: Array[float] = [0.5, 0.64]
 const LAEUFE: Array[StringName] = [&"patrone_r", &"patrone_l"]
 ## Abstand der beiden Läufe
@@ -11,8 +10,8 @@ const FAELLT: float = 0.26
 
 func klaenge() -> Dictionary[float, StringName]:
 	return {
-		0.07: &"laden_auf", STECKT[0] - 0.02: &"laden_patrone",
-		STECKT[1] - 0.02: &"laden_patrone", 0.77: &"laden_zu",
+		0.14: &"laden_auf", STECKT[0]: &"laden_patrone",
+		STECKT[1]: &"laden_patrone", 0.8: &"laden_zu",
 	}
 
 
@@ -26,12 +25,12 @@ func haltung(k: float) -> Transform3D:
 	var schwung: float = _buckel(0.78, 0.86, k)
 	return Transform3D(
 		Basis.from_euler(Vector3(0.02 * offen + 0.5 * hoch + 0.25 * schwung, 0.25 * offen, 0.2 * offen)),
-		Vector3(-0.07 * offen, 0.055 * offen + 0.04 * hoch + 0.02 * schwung, -0.05 * offen)
+		Vector3(-0.05 * offen, 0.04 * hoch + 0.02 * schwung, -0.05 * offen)
 	)
 
 
 func bewege(m: Waffenmodell, k: float) -> void:
-	var knick: Basis = Basis(Vector3.RIGHT, KNICK * smoothstep(0.07, 0.15, k) * (1.0 - smoothstep(0.75, 0.8, k)))
+	var knick: Basis = Basis(Vector3.RIGHT, Waffenmodell.LAUFKNICK * smoothstep(0.07, 0.15, k) * (1.0 - smoothstep(0.75, 0.8, k)))
 	m.versetze(&"laeufe", Transform3D(knick, Vector3.ZERO))
 	m.versetze(&"hebel", Transform3D(Basis(Vector3.UP, -0.5 * _buckel(0.02, 0.16, k)), Vector3.ZERO))
 	for i: int in LAEUFE.size():

@@ -4,6 +4,14 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release, al
 
 Unter jeder Überschrift steht eine Zeile mit der Art (Neu, Verbesserung, Balance, Leistung oder Fehlerbehebung) und, wenn vorhanden, den Bildern aus `spiel/assets/neuigkeiten/`. Version und Uhrzeit trägt der Bau ein.
 
+## 26.12.2026: Waffe ansehen und Schüsse durch Holztüren
+<!-- Art: Neu · Bild: waffe_ansehen, holztuer -->
+
+- **Waffe ansehen:** Mit der Taste I schaust du dir deine Waffe an, mit vollem Magazin auch mit R. Jede hat ihre eigene Bewegung aus dem alten Weltenwanderer: Der Magnum wirbelt um den Finger, die Doppelflinte klappt auf, und über das Energiegewehr laufen Funken. Auch das Messer lässt sich ansehen. Das geht sogar im Laufen, und ein Schuss bricht es sofort ab.
+- **Holztüren:** Kugeln gehen jetzt mit vollem Schaden durch Holztüren und reißen auf beiden Seiten ein Loch. Nur die P9 ist zu schwach dafür. Eine geschlossene Tür ist also keine Deckung mehr.
+- **Nachladen:** Bewegung und Geräusche passen jetzt genau zusammen wie im alten Weltenwanderer. Ein leeres Magazin fällt heraus, und an AR-556, MPK-9 und BR-7 zieht die Hand danach den Hebel zum Durchladen.
+- **Bewegung:** Die Waffe hebt sich beim Absprung und sackt bei der Landung durch. Beim Hinlegen stützt sich die linke Hand ab, beim Kriechen und Rutschen neigt sich die Waffe mit. Alle Unterarme folgen jetzt den Händen.
+
 ## 26.12.2026: AR-556 schießt wie früher, Pistolen liegen richtig in der Hand
 <!-- Art: Verbesserung · Bild: ar556_schuss, magnum -->
 

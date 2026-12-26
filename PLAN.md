@@ -183,7 +183,9 @@ Eine Karte aus dem alten Spiel neu bauen (Beispiel Calvarienberg, braucht das al
 - **Drei getrennte Teile:** Die *Regel* (Pause, Magazin, Nachladen, Streuung) läuft auf Server und Client. Der *Treffer* läuft nur auf dem Server. Die *Ansicht* (Hände, Mündungsfeuer, Hülsen, Klang) läuft nur beim Spieler.
 - Modelle entstehen in Blender im echten Maß. Magazin, Schlitten und Abzug sind eigene Teile, damit das Nachladen glaubwürdig aussieht.
 - Wie sich eine Waffe beim Schießen aus der Hüfte bewegt, steht mit den Zahlen aus dem alten Spiel in ihrer Bauart (`anschlag_…` bis `nach`), gerechnet wird in `waffen/hueftschuss.gd`. Beim Zielen wirkt davon nichts.
-- Pistolen haben lose Ärmel (`aermel_rechts`, `aermel_links`): Die Ellbogen bleiben am Körper, die Unterarme folgen den Händen.
+- Alle Hände haben lose Ärmel (`aermel_rechts`, `aermel_links`): Die Ellbogen bleiben am Körper, die Unterarme folgen den Händen.
+- Waffe ansehen: Die Bewegungen stehen als Spuren in `waffen/ansehablaeufe.gd`, `waffen/ansehen.gd` spielt sie ab. Jede neue Waffe braucht dort einen Eintrag. Wirbelt sie um den Finger, bekommt sie mit `offen` in `HAND` eine geöffnete rechte Hand.
+- Haltungswechsel im Bild (Ducken, Hinlegen, Rutschen, Neigung der Kamera) rechnet `waffen/haltungsbild.gd`.
 - `werkzeuge/waffenbilder.gd` nimmt Bildfolgen der Waffe in der Hand auf, zum Vergleich mit `tools/bewegung-bilder.mjs` im alten Spiel.
 - Klänge kommen aus den alten CC0-Aufnahmen, nah und fern getrennt.
 - Reihenfolge: AR-556 und P9 in Stufe 2, MPK-9, Model 87, .44 Magnum und SxS 12 in Stufe 7, die übrigen vier und das Messer in den Stufen 7 und 8.
@@ -236,7 +238,7 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 
 **Keine neuen Spielmodi:** Das hat Torben am 26.12.2026 festgelegt. Vorarbeiten dafür, etwa Preise im Shop und Bombenplätze, bleiben erhalten.
 
-**Bekannte Abweichung:** Türen halten bisher jeden Schuss auf. In WW1 gehen Kugeln durch Holztüren, außer aus der P9 (`src/game/durchschuss.js`). Das wird in Stufe 9 behoben.
+**Durchschuss:** `Trefferrechnung.verfolge()` führt eine Kugel durch Türen aus Holz (Gruppe `tuer`, Meta `stoff`), wenn die Waffe `durchschlag` hat. Ein- und Austritt stehen in `loecher`. Für fremde Schüsse rechnet der Client die Löcher selbst nach, in der Nachricht stehen sie nicht.
 
 **Hauptmenü und Lobby:** Vorlage ist das Lager aus Version 3.0 (`src/ui/basislager.js`, `lagerKamera.js`, `spielarten.js`, `lobby.js`). Die Figur steht in der Mitte, dahinter das Portal mit dem Bild der gewählten Karte. Zu jedem Reiter fährt die Kamera an einen Ort: Spielen (Portal), Ausrüstung (Werkbank), Karriere (Tisch am Feuer). Der Shop liegt als Fenster darüber und lässt sich mit B auch in der Runde öffnen. Freunde stehen mit im Lager. Der Rundenstart führt durch das Portal, das zugleich Ladebildschirm ist.
 

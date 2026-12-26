@@ -23,8 +23,8 @@ rauch = 0.5
 huelse = 0.019
 hand = Vector3(-0.0099, -0.0057, -0.1989)
 griffe = Dictionary[StringName, PackedVector3Array]({
-&"fanghebel": PackedVector3Array(-0.05, 0.008, -0.12, 0.3, -0.25, -0.75),
-&"magazin": PackedVector3Array(-0.005, -0.105, -0.1, 0.35, 0, 0)
+&"magazin": PackedVector3Array(-0.005, -0.105, -0.1, 0.35, 0, 0),
+&"verschluss": PackedVector3Array(-0.0609, 0.0170, -0.1078, 1.2111, 0.0830, -1.0610)
 })
 verschluss = &"verschluss"
 verschluss_weg = 0.05

@@ -149,6 +149,10 @@ func _unhandled_input(ereignis: InputEvent) -> void:
 	for name: StringName in EINMAL:
 		if ereignis.is_action_pressed(name):
 			_gedrueckt |= EINMAL[name]
+	# Mit vollem Magazin und mit dem Messer gibt es nichts zu laden, dann sieht man sich die Waffe an
+	var hat_voll: bool = spieler.waffen.magazine[spieler.waffen.platz] >= spieler.waffen.waffe().magazin
+	if ereignis.is_action_pressed(&"ansehen") or (hat_voll and ereignis.is_action_pressed(&"nachladen")):
+		ansicht.sieh_an(spieler.waffen)
 	if ereignis.is_action_pressed(&"platz_wechseln"):
 		var rad: InputEventMouseButton = ereignis as InputEventMouseButton
 		var weiter: int = -1 if rad != null and rad.button_index == MOUSE_BUTTON_WHEEL_UP else 1
@@ -290,7 +294,7 @@ func _process(dt: float) -> void:
 		var staerke: float = _schwung * (1.0 - 0.9 * sicht.zielen)
 		ort += blick.x * sin(phase) * WIPPEN.x * staerke + Vector3.UP * (absf(cos(phase)) - 0.6) * -WIPPEN.y * staerke
 	_ruck *= exp(-9.0 * dt)
-	blick = blick * Basis(Vector3.BACK, _ruck)
+	blick = blick * Basis(Vector3.BACK, _ruck + ansicht.haltung.neigung)
 	if not lebt:
 		# Umgefallen: Der Blick sinkt zu Boden und kippt zur Seite
 		_fall = minf(1.0, _fall + dt / FALLDAUER)

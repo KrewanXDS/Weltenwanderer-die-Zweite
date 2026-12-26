@@ -21,12 +21,20 @@ func haltung(k: float) -> Transform3D:
 	return Transform3D(Basis.from_euler(Vector3(0.45 * h, 0.12 * h, -0.5 * h + 0.15 * zug)), ort)
 
 
+## Der Schlitten steht offen, bis die Hand ihn löst.
 func _offen(k: float) -> float:
 	return 1.0 - smoothstep(0.775, 0.795, k)
 
 
-func _hand(k: float) -> Vector2:
+func _raus() -> float:
+	return 0.18
+
+
+func _hand(m: Waffenmodell, k: float, am_magazin: Transform3D) -> Array[Array]:
+	var ziele: Array[Array] = [[am_magazin, smoothstep(0.0, 0.15, k)]]
 	if taktisch:
-		return Vector2(smoothstep(0.0, 0.15, k) * (1.0 - smoothstep(0.65, 0.84, k)), 0.0)
-	var schlitten: float = smoothstep(0.62, 0.73, k)
-	return Vector2(smoothstep(0.0, 0.15, k) * (1.0 - schlitten), schlitten * (1.0 - smoothstep(0.8, 0.94, k)))
+		ziele.append([m.vorn(), smoothstep(0.65, 0.84, k)])
+	else:
+		ziele.append([m.art.griff(&"fanghebel"), smoothstep(0.62, 0.73, k)])
+		ziele.append([m.vorn(), smoothstep(0.8, 0.94, k)])
+	return ziele

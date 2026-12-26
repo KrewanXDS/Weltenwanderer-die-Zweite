@@ -33,4 +33,3 @@ verschluss_dauer = 0.42
 verschluss_nach = 0.2
 verschluss_klang = &"laden_durchladen"
 hand_teil = &"pumpe"
-faengt = false

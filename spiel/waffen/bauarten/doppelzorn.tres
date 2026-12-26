@@ -29,4 +29,3 @@ griffe = Dictionary[StringName, PackedVector3Array]({
 &"patrone": PackedVector3Array(-0.0485, 0.0134, -0.0099, 0.877, -0.660, -2.171)
 })
 hand_teil = &"laeufe"
-faengt = false

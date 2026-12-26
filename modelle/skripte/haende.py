@@ -481,7 +481,7 @@ def baue(name, textur, proben, ziel, figur=False):
     if haelt is not None and not figur:
         haende[OFFEN] = (Haltung(1, r.R, r.ort, [r.w[i] if i in haelt else LOCKER[i] for i in range(5)]), ellbogen[0])
     kurz = handmasse(name)["kurz"]
-    schreibe(name, haende, bogen, textur, proben, ziel, figur, lose=kurz and not figur, weiter=0.0 if kurz else 0.012)
+    schreibe(name, haende, bogen, textur, proben, ziel, figur, lose=not figur, weiter=0.0 if kurz else 0.012)
 
 
 def schreibe(name, haende, bogen, textur, proben, ziel, figur=False, lose=False, weiter=0.012):

@@ -10,7 +10,7 @@ from waffen import abzug, buegel, klappvisier, pistolengriff, rotpunkt, schlitze
 from waffenteile import bauen, gefaerbt  # noqa: E402
 
 LICHT = 0x3FC6E8
-HAND = dict(neig=0.34, abzug=(0.002, -0.014, -0.049), vorn=(-0.016, -0.018, -0.300), magazin=(-0.005, -0.065, -0.108))
+HAND = dict(offen=(), neig=0.34, abzug=(0.002, -0.014, -0.049), vorn=(-0.016, -0.018, -0.300), magazin=(-0.005, -0.065, -0.108))
 
 
 def sternbrecher():

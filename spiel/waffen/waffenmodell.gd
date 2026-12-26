@@ -12,8 +12,12 @@ const PUMPWEG: float = 0.075
 ## Drehung der Trommel je Schuss und ihre Dauer
 const TROMMELSCHRITT: float = PI / 3.0
 const TROMMELDAUER: float = 0.12
+const TROMMELTEILE: Array[StringName] = [&"trommel", &"patronen_1", &"patronen_2", &"patronen_3"]
+const TROMMEL_HERAUS: Vector3 = Vector3(-0.034, -0.012, 0.0)
+## So weit kippen die Läufe der Doppelflinte.
+const LAUFKNICK: float = -0.62
 ## Diese Teile bewegt nur das Nachladen. Zu Beginn jedes Bildes stehen sie in Ruhe.
-const LADETEILE: Array[StringName] = [&"magazin", &"deckel", &"trommel", &"laeufe", &"hebel", &"patronen_1", &"patronen_2", &"patronen_3", &"patrone_l", &"patrone_r", &"patrone"]
+const LADETEILE: Array[StringName] = [&"magazin", &"deckel", &"trommel", &"laeufe", &"hebel", &"patronen_1", &"patronen_2", &"patronen_3", &"patrone_l", &"patrone_r", &"patrone", &"ladehebel"]
 ## Anteil der Bewegung, in dem sich ein Kammerverschluss nur dreht
 const DREHTEIL: float = 0.3
 ## Die rechte Hand greift so viele Sekunden vor dem Durchladen zum Verschluss und ist so lange danach zurück.
@@ -26,15 +30,19 @@ var waffe: Waffendaten
 var art: Bauart
 ## Bewegliche Teile und Marken. Nicht jede Waffe hat alle.
 var teile: Dictionary[StringName, Node3D] = {}
+## So weit steht der Verschluss durch den letzten Schuss offen
+var offen_durch_schuss: float = 0.0
 ## Lage der Teile in Ruhe, auch der Marken (muendung, visier, auswurf)
 var ruhe: Dictionary[StringName, Transform3D] = {}
 var rechts: Node3D
 var links: Node3D
-## Eigene Teile beim Messer und bei Pistolen, sonst gehören sie zur Hand: rechts, links
+## Eigene Teile, die Figur hat keine: rechts, links
 var aermel: Dictionary[StringName, Node3D] = {}
 
 ## Dieselbe Hand, die Finger halten eine lose Patrone. Hat nicht jede Waffe, die Figur nie.
 var _links_patrone: Node3D
+## Die rechte Hand, geöffnet. Haben nur Waffen, die beim Ansehen um den Finger wirbeln.
+var _rechts_offen: Node3D
 ## Wo die linke Hand beim Nachladen zuletzt war
 var _hand_zuletzt: Transform3D = Transform3D.IDENTITY
 
@@ -64,6 +72,8 @@ static func baue(nr: int, haende: String) -> Waffenmodell:
 		if stoff != null:
 			m.aermel[seite] = stoff
 	m._links_patrone = hand.get_node_or_null("links_patrone")
+	m._rechts_offen = hand.get_node_or_null("rechts_offen")
+	m.oeffne_rechts(false)
 	m.greife_patrone(false)
 	m.zeige(LOSE, false)
 	return m
@@ -102,7 +112,11 @@ func bewege_teile(plan: Ladeplan, k: float, leer: bool, seit_schuss: float) -> v
 	var offen: float = sin(k_schuss * PI) if k_schuss > 0.0 and k_schuss < 1.0 and (plan == null or art.verschluss_nach == 0.0) else 0.0
 	if leer and art.faengt and k_schuss >= 0.5:
 		offen = 1.0
+	offen_durch_schuss = offen
 	schiebe_verschluss(offen)
+	if not waffe.ist_nahkampf():
+		bewege_waffe(Transform3D.IDENTITY)
+	oeffne_rechts(false)
 	for name: StringName in LADETEILE:
 		versetze(name, Transform3D.IDENTITY)
 		zeige(name, name != LOSE)
@@ -158,12 +172,28 @@ func kippe_waffe(winkel: float) -> void:
 	(get_child(0) as Node3D).rotation.x = winkel
 
 
+## Bewegt die ganze Waffe gegenüber den Händen.
+func bewege_waffe(lage: Transform3D) -> void:
+	(get_child(0) as Node3D).transform = lage
+
+
 ## 0 = zu, 1 = ganz hinten
 func schiebe_verschluss(offen: float) -> void:
 	if teile.has(art.verschluss):
 		var weg: float = smoothstep(DREHTEIL, 1.0, offen) if art.verschluss_dreh > 0.0 else offen
 		var dreh: Basis = Basis(Vector3.BACK, art.verschluss_dreh * smoothstep(0.0, DREHTEIL, offen))
 		versetze(art.verschluss, Transform3D(dreh, Vector3(0, 0, art.verschluss_weg * weg)))
+
+
+## Durchladen von Hand: Der Verschluss geht zurück, ein eigener Spannhebel geht mit.
+func spanne(offen: float) -> void:
+	schiebe_verschluss(offen)
+	versetze(art.spannhebel, Transform3D(Basis.IDENTITY, Vector3(0, 0, art.spannweg * offen)))
+
+
+## Lage der linken Hand am Verschluss oder Spannhebel, wo er gerade ist
+func am_verschluss() -> Transform3D:
+	return mitnahme(art.verschluss if art.spannhebel.is_empty() else art.spannhebel) * art.griff(&"verschluss")
 
 
 ## Bewegt ein Teil aus seiner Ruhelage: gedreht um seinen eigenen Drehpunkt, dann verschoben.
@@ -179,6 +209,14 @@ func greife_patrone(an: bool) -> void:
 		links.visible = not an
 
 
+## Tauscht die rechte Hand gegen die geöffnete, falls es sie gibt.
+func oeffne_rechts(an: bool) -> void:
+	if _rechts_offen != null:
+		_rechts_offen.visible = an
+		_rechts_offen.transform = rechts.transform
+		rechts.visible = not an
+
+
 func zeige(name: StringName, an: bool) -> void:
 	if teile.has(name):
 		teile[name].visible = an
@@ -186,8 +224,19 @@ func zeige(name: StringName, an: bool) -> void:
 
 ## Dreht die Trommel samt Patronen um ihre Achse.
 func drehe_trommel(winkel: float) -> void:
-	for name: StringName in [&"trommel", &"patronen_1", &"patronen_2", &"patronen_3"]:
-		versetze(name, Transform3D(Basis(Vector3.BACK, winkel), Vector3.ZERO))
+	klappe_trommel(0.0, winkel)
+
+
+## Klappt die Trommel nach links heraus (0 bis 1) und dreht sie dabei.
+func klappe_trommel(heraus: float, winkel: float) -> void:
+	for name: StringName in TROMMELTEILE:
+		versetze(name, Transform3D(Basis(Vector3.BACK, winkel), TROMMEL_HERAUS * heraus))
+
+
+## Klappt die Läufe der Doppelflinte ab (0 bis 1), samt Patronen.
+func knicke_laeufe(anteil: float) -> void:
+	for name: StringName in [&"laeufe", &"patrone_l", &"patrone_r"]:
+		versetze(name, Transform3D(Basis(Vector3.RIGHT, LAUFKNICK * anteil), Vector3.ZERO))
 
 
 ## Wie weit sich ein Teil gerade aus seiner Ruhelage bewegt hat. Hängt die Hand daran, macht sie dasselbe.
@@ -198,6 +247,15 @@ func mitnahme(name: StringName) -> Transform3D:
 ## Platz der linken Hand vorn an der Waffe, als Ziel für fuehre_hand()
 func vorn() -> Transform3D:
 	return mitnahme(art.hand_teil) * Transform3D(Basis.IDENTITY, art.hand)
+
+
+## Lage der linken Hand frei vor dem Auge, als Ziel für fuehre_hand(). ort = Handgelenk, finger und flaeche = wohin
+## Finger und Handfläche zeigen.
+func lose_hand(zur_waffe: Transform3D, ort: Vector3, finger: Vector3, flaeche: Vector3) -> Transform3D:
+	var hinten: Vector3 = -finger.normalized()
+	var ruecken: Vector3 = (-flaeche).slide(hinten).normalized()
+	var frei: Transform3D = Transform3D(Basis(ruecken.cross(hinten), ruecken, hinten), ort)
+	return zur_waffe * frei * ruhe[&"gelenk_links"].affine_inverse() * Transform3D(Basis.IDENTITY, art.hand)
 
 
 ## Legt die rechte Hand vom Griff an den Verschluss. Sie wandert mit dem Hebel, dreht sich aber kaum.

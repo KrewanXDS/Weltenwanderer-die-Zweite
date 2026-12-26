@@ -34,4 +34,3 @@ verschluss_dauer = 0.8
 verschluss_dreh = 1.0
 verschluss_nach = 0.35
 verschluss_klang = &"laden_schlitten"
-faengt = false

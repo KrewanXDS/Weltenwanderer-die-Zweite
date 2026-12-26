@@ -2,7 +2,7 @@ extends SceneTree
 ## Bildfolgen der Waffe in der eigenen Hand, zum Vergleich mit tools/bewegung-bilder.mjs im alten Spiel.
 ## Aufruf: godot --path spiel --rendering-method forward_plus -s ../werkzeuge/waffenbilder.gd -- <Ordner> <Szene> <Kennung …>
 ## Szenen: huefte (Schüsse im Takt der Waffe), zielen (dasselbe im Visier), sprint (Schuss aus dem Lauf), laden,
-## haende (Haltung von allen Seiten, ohne Schuss)
+## ansehen, hinlegen (vom Hocken ins Liegen), rutschen, landen, haende (Haltung von allen Seiten, ohne Schuss)
 
 const BILD: Vector2i = Vector2i(600, 384)
 const SPALTEN: int = 4
@@ -69,7 +69,16 @@ func _folge(kennung: String, szene: String, datei: String) -> void:
 	var pause: float = 1.0 / waffen.waffe().schuss_je_sekunde
 	var zahl: int = {"huefte": 8 if waffen.waffe().dauerfeuer else 2, "zielen": 3, "sprint": 1}.get(szene, 0)
 	var dauer: float = waffen.waffe().nachladen if szene == "laden" else 0.0 if szene == "haende" else 1.6
-	var bilder: int = 12 if szene == "laden" else 8
+	if szene == "ansehen":
+		ansicht.sieh_an(waffen)
+		dauer = ansicht._ansehen._ablauf.dauer
+	elif szene in ["hinlegen", "rutschen", "landen"]:
+		dauer = 0.7
+		z.hoehe = 1.2 if szene == "hinlegen" else 1.8
+		z.am_boden = szene != "landen"
+		for i: int in 60:
+			_schritt(z)
+	var bilder: int = 12 if szene in ["laden", "ansehen"] else 8
 	var bogen: Image = Image.create_empty(BILD.x * SPALTEN, BILD.y * ceili(bilder / float(SPALTEN)), false, Image.FORMAT_RGB8)
 	var t: float = 0.0
 	var naechster: float = 0.05
@@ -82,6 +91,14 @@ func _folge(kennung: String, szene: String, datei: String) -> void:
 				ansicht.schiesse(1.0 if waffen.zielt else 0.0)
 				naechster += pause
 				zahl -= 1
+			match szene:
+				"hinlegen":
+					z.hoehe = maxf(0.6, 1.2 - t * 1.2)
+				"rutschen":
+					z.rutscht = true
+					z.hoehe = maxf(0.9, 1.8 - t * 6.0)
+				"landen":
+					z.am_boden = t > 0.1
 			_schritt(z)
 			if waffen.laden_rest > 0.0:
 				waffen.laden_rest = maxf(0.0, waffen.laden_rest - TAKT)

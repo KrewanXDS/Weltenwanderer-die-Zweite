@@ -25,4 +25,3 @@ hand = Vector3(-0.01, -0.005, -0.3)
 griffe = Dictionary[StringName, PackedVector3Array]({
 &"magazin": PackedVector3Array(-0.005, -0.09, -0.108, 0.35, 0, 0)
 })
-faengt = false
