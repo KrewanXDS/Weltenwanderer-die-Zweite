@@ -99,7 +99,7 @@ func steige_ein(einstieg: int, stand: Array, blick: float) -> void:
 	_ruck = 0.0
 	_auge_neu = spieler.auge()
 	_auge_alt = _auge_neu
-	ansicht.setze(spieler.waffen.platz)
+	ansicht.ruest_aus(spieler.waffen.traegt, spieler.waffen.platz)
 	ansicht.show()
 	lebt = true
 	set_physics_process(true)
