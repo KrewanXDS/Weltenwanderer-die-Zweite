@@ -82,8 +82,10 @@ func seit_getroffen() -> float:
 	return (_takt - getroffen_um) / TAKTE
 
 
-## So viele andere Gegner weiß er in der Nähe.
+## So viele andere Gegner weiß er in der Nähe. Ohne Teams halten sie nicht zusammen und zählen deshalb nicht.
 func weitere_gegner() -> int:
+	if _ich.team == 0:
+		return 0
 	var anzahl: int = 0
 	for nr: int in _bekannt:
 		if _takt - _bekannt[nr] < 4.0 * TAKTE and (_letzter == null or nr != _letzter.nr):

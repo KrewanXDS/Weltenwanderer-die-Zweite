@@ -17,6 +17,14 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Klänge:** Hieb, Stich, Treffer, Wand und Ziehen klingen genau wie im alten Weltenwanderer.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
+## 26.12.2026: Kluge Bots
+
+- **Deckung:** Bots suchen im Gefecht Mauern, Möbel und Ecken, ducken sich dahinter, tauchen zum Schießen auf und laden unten nach.
+- **Rückzug:** Wer schwer getroffen ist, läuft hinter etwas Festes, erholt sich und kommt wieder.
+- **Gehör:** Sie hören Schüsse und Schritte, aber nur ungefähr woher. Sprinten verrät dich am weitesten, Schleichen hört niemand.
+- **Drei Charaktere:** Stürmische rücken vor, Taktische kommen gern von der Seite, Vorsichtige lauern und bleiben auf Abstand. Der Charakter gehört zum Namen: Hai Herbert stürmt immer, Frau Raureif ist immer vorsichtig. Jedes Team ist gemischt.
+- **Teamspiel:** Sieht ein Bot einen Gegner, wissen Bots aus seinem Team in der Nähe Bescheid und helfen. Auch deine Schüsse holen Hilfe.
+
 ## 26.12.2026: Klänge aus dem alten Weltenwanderer
 
 - **Wie im Original:** Schüsse, Nachladen, Schritte, Landung, Treffer und die Scheiben in der Testhalle klingen jetzt genau wie im alten Weltenwanderer, auch in der Lautstärke zueinander.
@@ -28,14 +36,6 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Deathmatch:** Jeder gegen jeden auf dem Calvarienberg, zu zehnt. Wer zuerst 25 Abschüsse hat, gewinnt, spätestens nach 10 Minuten ist Schluss. Freunde können mitspielen, Bots füllen die freien Plätze auf.
 - **Auch allein:** Die neue Spielart steht im Menü neben Team-Deathmatch.
 - **Duell:** bleibt das Spiel nur unter Freunden, ohne Bots.
-
-## 26.12.2026: Kluge Bots
-
-- **Deckung:** Bots suchen im Gefecht Mauern, Möbel und Ecken, ducken sich dahinter, tauchen zum Schießen auf und laden unten nach.
-- **Rückzug:** Wer schwer getroffen ist, läuft hinter etwas Festes, erholt sich und kommt wieder.
-- **Gehör:** Sie hören Schüsse und Schritte, aber nur ungefähr woher. Sprinten verrät dich am weitesten, Schleichen hört niemand.
-- **Drei Charaktere:** Stürmische rücken vor, Taktische kommen gern von der Seite, Vorsichtige lauern und bleiben auf Abstand. Der Charakter gehört zum Namen: Hai Herbert stürmt immer, Frau Raureif ist immer vorsichtig. Jedes Team ist gemischt.
-- **Teamspiel:** Sieht ein Bot einen Gegner, wissen Bots aus seinem Team in der Nähe Bescheid und helfen. Auch deine Schüsse holen Hilfe.
 
 ## 26.12.2026: Neue Anzeige in der Runde
 

@@ -282,7 +282,7 @@ Eingebaut sind drei davon: stürmisch, taktisch, vorsichtig. Jeder Bot weicht le
 
 **Taktik im Gefecht**, nach `botKampf.js`: vorrücken, halten, Deckung, von der Seite angreifen oder zurückziehen. Neu gewählt wird alle 2 bis 7 s und bei leerem Magazin.
 
-- Lage: (Leben − 85) / 100 + 0,35 je Freund in 45 m (höchstens zwei), − 0,35 je weiterem Gegner, den er in den letzten 4 s bemerkt hat, − 0,25 beim Nachladen, + 0,3, wenn der Gegner nachlädt.
+- Lage: (Leben − 85) / 100 + 0,35 je Freund in 45 m (höchstens zwei), − 0,35 je weiterem Gegner, den er in den letzten 4 s bemerkt hat (nur mit Teams), − 0,25 beim Nachladen, + 0,3, wenn der Gegner nachlädt.
 - Rückzug: Leben unter `flucht` und Lage unter 0,25, oder Lage unter −1,1 · `mut` − 0,35. Hinter der Deckung lädt er nach und bleibt bis 85 Leben, höchstens 12 s.
 - Deckung: geduckt verdeckt, bis 11 m entfernt. Unten 0,7 bis 1,4 s, oben oder um die Ecke 1,3 bis 2,4 s.
 
