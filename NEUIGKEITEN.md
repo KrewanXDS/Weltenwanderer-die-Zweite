@@ -9,7 +9,8 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Rechtsklick: Stich.** Langsamer und genau, 100 Schaden. Das reicht bei vollem Leben für einen Treffer.
 - **Von hinten** schaltet jeder Treffer sofort aus.
 - **Schneller unterwegs:** Mit dem Messer in der Hand läufst du 20 % schneller.
-- **Echte Klänge:** Luftzug, Treffer und Klinge an der Wand stammen aus freien Aufnahmen. Bots ziehen das Messer noch nicht, das kommt als Nächstes.
+- **Klänge:** Hieb, Stich, Treffer, Wand und Ziehen klingen genau wie im alten Weltenwanderer.
+- **Bots** ziehen das Messer noch nicht, das kommt als Nächstes.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
 ## 26.12.2026: Deathmatch

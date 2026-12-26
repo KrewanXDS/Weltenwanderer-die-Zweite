@@ -23,6 +23,7 @@ Neues Material kommt erst ins Spiel, wenn es hier eingetragen ist.
 | Namen der Bots in `spiel/bots/bot.gd` | altes Weltenwanderer, `src/net/botNamen.js` | MIT |
 | Musik `spiel/assets/musik` | altes Weltenwanderer, `klaenge/musik/`, umgewandelt mit `werkzeuge/musik_umwandeln.py`. Melodie aus „Der Wanderer“, D 489, von Franz Schubert (gemeinfrei), eigene Bearbeitung ohne fremde Aufnahme, Instrumente aus dem SoundFont MuseScore_General | MIT, Texte unten |
 | Klicks der Knöpfe `spiel/assets/klaenge/knopf*.wav` | erzeugt mit `werkzeuge/bedienklaenge_erzeugen.py`, Werte aus dem alten Weltenwanderer | gehört zum Projekt, Werte MIT |
+| Messer `spiel/assets/klaenge/messer_*.wav` | altes Weltenwanderer, `Sound.messer` in `src/game/sound.js`. Dort rechnet das Spiel sie beim Abspielen, hier `werkzeuge/messerklaenge_erzeugen.py` mit denselben Werten | MIT, Copyright (c) 2026 Kai, Text unten |
 | Mündungsfeuer, Rauch, Einschüsse in `spiel/assets/texturen` | selbst erzeugt mit `werkzeuge/wirkungsbilder_erzeugen.py` | gehört zum Projekt |
 | Oberflächen `modelle/texturen/` (Beton, Holz, Metall, Putz, Polymer, Fels, Stein, Rinde, Stoff, Leder), stecken auch in den Modellen | altes Weltenwanderer, https://github.com/DerSigi/weltenwanderer-spiel, Ordner `texturen/`, umgewandelt mit `werkzeuge/texturen_umwandeln.py` | MIT, Copyright (c) 2026 Kai, Text unten |
 | Spielfigur und ihre Hände `spiel/assets/modelle/figur` | selbst gebaut mit `modelle/skripte/figur.py` und `haende.py`, Kopfform nach dem alten Weltenwanderer | gehört zum Projekt, Kopfform MIT |
@@ -53,13 +54,6 @@ Alle Aufnahmen stehen unter CC0 1.0 (gemeinfrei). Die Nennung ist freiwillig.
 | `schritt_*`, `landung_*` | [Concrete Footsteps](https://freesound.org/s/465299/) | SoftDistortionFX |
 | `schritt_*` | [footsteps on surfaced road in boots](https://freesound.org/s/456428/) | Frigus_XIII |
 | `landung_*` | [Footsteps_Mountain_Boots_Rock_Jump_Sequence_Mono](https://freesound.org/s/558477/) | Nox_Sound |
-| `messer_hieb_*`, `messer_stich` | [Several low fast swooshes](https://freesound.org/s/507470/) | Danjocross |
-| `messer_stich` | [Clean fast Swoosh](https://freesound.org/s/507466/) | Danjocross |
-| `messer_treffer_*` | [Flesh Stabs and Slashes 2](https://freesound.org/s/635049/) | sillygrizzlies |
-| `messer_treffer_*` | [Three Flesh Impacts](https://freesound.org/s/344409/) | jawbutch |
-| `messer_wand_*` | [Knife jab to steel](https://freesound.org/s/259547/) | nicktermer |
-| `messer_wand_*` | [Concrete Hit 2](https://freesound.org/s/321478/) | dslrguide |
-| `messer_ziehen` | [Unsheathing Dagger](https://freesound.org/s/615789/) | zajichavez |
 
 ## Altes Weltenwanderer
 
