@@ -4,19 +4,19 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release, al
 
 Unter jeder Überschrift steht eine Zeile mit der Art (Neu, Verbesserung, Balance, Leistung oder Fehlerbehebung) und, wenn vorhanden, den Bildern aus `spiel/assets/neuigkeiten/`. Version und Uhrzeit trägt der Bau ein.
 
+## 26.12.2026: AR-556 schießt wie früher, Pistolen liegen richtig in der Hand
+<!-- Art: Verbesserung · Bild: ar556_schuss, magnum -->
+
+- **AR-556:** Beim Schießen bewegt sie sich jetzt wie im alten Weltenwanderer. Der erste Schuss nimmt sie in den Anschlag, jeder weitere drückt sie in die Schulter, und im Dauerfeuer lehnst du dich hinein. Im Visier bleibt der rote Punkt genau in der Mitte. Schaden, Streuung, Rückstoß und Schusstempo waren schon gleich und bleiben es.
+- **P9 und .44 Magnum:** Beide Hände umfassen jetzt wirklich den Griff, die Daumen liegen an der Seite statt über dem Schlitten. Die Unterarme folgen den Händen beim Schießen, Zielen und Nachladen. Der Magnum reißt nach jedem Schuss sichtbar hoch.
+- **Alle Schusswaffen:** Jede hat ihre eigene Schussbewegung aus dem alten Weltenwanderer. Aus dem Sprint kommt die Waffe beim Schuss sofort nach vorn. Vor der Mündung stehen kurz Pulverrauch und Funken, und nur noch jede dritte Leuchtspur ist hell. Das Energiegewehr raucht nicht.
+
 ## 26.12.2026: Neuigkeiten im Hauptmenü
 <!-- Art: Neu · Bild: neuigkeiten -->
 
 - **Neuestes Update:** Auf der Seite Spielen siehst du unten rechts immer, was zuletzt dazugekommen ist. Ein Klick öffnet alle Neuigkeiten.
 - **Alle Updates:** Wie im alten Weltenwanderer stehen links alle Updates nach Tagen, das neueste oben, und rechts das gewählte mit Bildern, Version und Uhrzeit. Das Megafon oben rechts führt auch dorthin.
 - **Art der Änderung:** Eine farbige Marke zeigt, ob etwas neu ist, verbessert oder repariert wurde.
-
-## 26.12.2026: AR-556 schießt wie früher, Pistolen liegen richtig in der Hand
-<!-- Art: Verbesserung -->
-
-- **AR-556:** Beim Schießen bewegt sie sich jetzt wie im alten Weltenwanderer. Der erste Schuss nimmt sie in den Anschlag, jeder weitere drückt sie in die Schulter, und im Dauerfeuer lehnst du dich hinein. Im Visier bleibt der rote Punkt genau in der Mitte. Schaden, Streuung, Rückstoß und Schusstempo waren schon gleich und bleiben es.
-- **P9 und .44 Magnum:** Beide Hände umfassen jetzt wirklich den Griff, die Daumen liegen an der Seite statt über dem Schlitten. Die Unterarme folgen den Händen beim Schießen, Zielen und Nachladen. Der Magnum reißt nach jedem Schuss sichtbar hoch.
-- **Alle Schusswaffen:** Jede hat ihre eigene Schussbewegung aus dem alten Weltenwanderer. Aus dem Sprint kommt die Waffe beim Schuss sofort nach vorn. Vor der Mündung stehen kurz Pulverrauch und Funken, und nur noch jede dritte Leuchtspur ist hell. Das Energiegewehr raucht nicht.
 
 ## 26.12.2026: Kompass und Minikarte
 <!-- Art: Neu · Bild: kompass_minikarte -->
