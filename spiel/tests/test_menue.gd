@@ -11,8 +11,14 @@ func test_training_und_zurueck() -> void:
 	_taste(KEY_E)
 	pruefe(await warte_bis(func() -> bool: return (_teil("Ausruestung") as Control).visible, 60) and not (_teil("Spielseite") as Control).visible, "E blättert zur Ausrüstung")
 	var waffe: int = Einstellungen.startwaffe
-	var vorher: String = Einstellungen.ausruestung
-	(_teil("Ausruestung") as Ausruestung).waehle(&"schuetze")
+	var vorher: Array[String] = [Einstellungen.hauptwaffe, Einstellungen.pistole]
+	_taste(KEY_B)
+	pruefe(await warte_bis(func() -> bool: return (_shopteil("Shopfenster") as Control).visible, 60), "B öffnet den Shop")
+	(_shopteil("Dreischlag") as Button).pressed.emit()
+	(_shopteil("Donnerhahn") as Button).pressed.emit()
+	pruefe((_shopteil("Dreischlag") as Button).disabled and not (_shopteil("Grenzer") as Button).disabled, "die gewählte Ware ist dabei, die alte wieder zu haben")
+	_taste(KEY_B)
+	pruefe(await warte_bis(func() -> bool: return not (_shopteil("Shopfenster") as Control).visible, 60), "B schließt ihn wieder")
 	(_teil("Ausruestung") as Ausruestung).waehle_waffe(1)
 	_taste(KEY_E)
 	pruefe(await warte_bis(func() -> bool: return (_teil("Karriere") as Control).visible, 60), "noch einmal zur Karriere")
@@ -23,7 +29,7 @@ func test_training_und_zurueck() -> void:
 	var offen: Runde = baum.current_scene as Runde
 	if offen != null:
 		pruefe(offen.leben == 100 and offen.karte.name == "Calvarienberg", "mit 100 Leben auf der ersten Karte")
-		pruefe(offen.spieler.waffen.platz == 1 and offen.spieler.waffen.traegt == Ausruestungen.ALLE[3].nummern(), "mit der gewählten Ausrüstung und Waffe in der Hand")
+		pruefe(offen.spieler.waffen.platz == 1 and offen.spieler.waffen.traegt == [4, 5], "mit den Waffen aus dem Shop, die Pistole in der Hand")
 		pruefe(await warte_bis(func() -> bool: return not Weltensprung.visible, 300), "der Ladebildschirm öffnet sich")
 		druecke(&"ui_cancel", true)
 		await takte(3)
@@ -33,7 +39,8 @@ func test_training_und_zurueck() -> void:
 	pruefe(await warte_bis(_im_lager), "zurück im Lager")
 	pruefe(Sitzung.server_pid < 0, "der Server im Hintergrund ist beendet")
 	Einstellungen.startwaffe = waffe
-	Einstellungen.ausruestung = vorher
+	Einstellungen.hauptwaffe = vorher[0]
+	Einstellungen.pistole = vorher[1]
 	Einstellungen.speichere()
 	await _raeume_auf()
 
@@ -128,6 +135,10 @@ func _teil(name_teil: String) -> Node:
 
 func _knopf(name_knopf: String, wo: Node = get_tree().current_scene) -> Button:
 	return wo.get_node("%" + name_knopf)
+
+
+func _shopteil(name_teil: String) -> Node:
+	return get_tree().current_scene.find_child(name_teil, true, false)
 
 
 func _taste(taste: Key) -> void:

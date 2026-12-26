@@ -95,7 +95,7 @@ func _ready() -> void:
 	Netz.spieler_gegangen.connect(_entferne)
 	Netz.eingaben_erhalten.connect(_merke_eingaben)
 	Netz.bereit_gemeldet.connect(_merke_bereit)
-	Netz.ausruestung_gewaehlt.connect(_merke_ausruestung)
+	Netz.waffen_gewaehlt.connect(_merke_waffen)
 	Netz.team_gewaehlt.connect(_merke_team)
 	Netz.runde_verlassen.connect(_lass_hinaus)
 	Netz.raum_gewaehlt.connect(_waehle_raum)
@@ -330,7 +330,9 @@ func _nimm_auf(kennung: int, angaben: Dictionary) -> void:
 	t.kennung = kennung
 	t.nr = _freie_nr()
 	t.name = _freier_name(Teilnehmer.saeubere_namen(angaben.get("name")))
-	t.waehle_ausruestung(angaben.get("ausruestung"), angaben.get("waffe"))
+	var waffen: Variant = angaben.get("waffen")
+	if waffen is Array and waffen.size() == 2:
+		t.waehle_waffen(waffen[0], waffen[1], angaben.get("waffe"))
 	t.gastgeber = _allein or (not _schluessel.is_empty() and angaben.get("schluessel") is String and angaben.schluessel == _schluessel)
 	_teilnehmer[kennung] = t
 	Netz.sende_angenommen(kennung, t.nr, _raum())
@@ -400,8 +402,13 @@ func _merke_bereit(kennung: int, an: bool) -> void:
 		_sende_leute()
 
 
-func _merke_ausruestung(kennung: int, nr: int, platz: int) -> void:
-	_teilnehmer[kennung].waehle_ausruestung(nr, platz)
+func _merke_waffen(kennung: int, haupt: int, pistole: int, platz: int) -> void:
+	var t: Teilnehmer = _teilnehmer[kennung]
+	var vorher: Array[int] = t.traegt
+	t.waehle_waffen(haupt, pistole, platz)
+	# Wo der Vorrat endlos ist, wird geübt. Da scheidet man nicht aus, also gibt es die Waffen sofort.
+	if t.traegt != vorher and t.ist_drin() and t.lebt() and _karte.vorrat_endlos:
+		_steige_ein(t)
 	_sende_leute()
 
 
@@ -514,7 +521,8 @@ func _hole_bot(team: int) -> void:
 	b.nr = _freie_nr()
 	b.name = _freier_name(Bot.NAMEN.pick_random())
 	b.team = team
-	b.waehle_ausruestung(Ausruestungen.nummer_von(Ausruestungen.FUER_BOTS.pick_random()), 0)
+	var waffen: Array = Warenliste.FUER_BOTS.pick_random()
+	b.waehle_waffen(Waffenregel.nummer_von(waffen[0]), Waffenregel.nummer_von(waffen[1]), 0)
 	b.spieler = SPIELER.instantiate()
 	add_child(b.spieler)
 	b.bot = Bot.new(b, _karte)

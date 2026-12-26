@@ -29,6 +29,7 @@ Neues Material kommt erst ins Spiel, wenn es hier eingetragen ist.
 | Mündungsfeuer, Rauch, Einschüsse in `spiel/assets/texturen` | selbst erzeugt mit `werkzeuge/wirkungsbilder_erzeugen.py` | gehört zum Projekt |
 | Oberflächen `modelle/texturen/` (Beton, Holz, Metall, Putz, Polymer, Fels, Stein, Rinde, Stoff, Leder), stecken auch in den Modellen | altes Weltenwanderer, https://github.com/DerSigi/weltenwanderer-spiel, Ordner `texturen/`, umgewandelt mit `werkzeuge/texturen_umwandeln.py` | MIT, Copyright (c) 2026 Kai, Text unten |
 | Spielfigur und ihre Hände `spiel/assets/modelle/figur` | selbst gebaut mit `modelle/skripte/figur.py` und `haende.py`, Kopfform nach dem alten Weltenwanderer | gehört zum Projekt, Kopfform MIT |
+| Bilder im Shop `spiel/assets/shop` | aufgenommen von den eigenen Modellen mit `werkzeuge/shopbilder.gd`, Aufbau des Fensters nach `src/ui/shop.js` im alten Weltenwanderer | gehört zum Projekt, Aufbau MIT |
 | Waffen, Hände, Testhalle, Zielscheiben (`.glb`) | selbst gebaut mit den Blender-Skripten in `modelle/skripte`, Maße der Waffen aus dem alten Weltenwanderer | gehört zum Projekt, Maße MIT |
 
 ## Klänge von Freesound

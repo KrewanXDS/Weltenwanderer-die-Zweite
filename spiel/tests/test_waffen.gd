@@ -196,26 +196,23 @@ func test_fernrohr_ist_genau() -> void:
 	pruefe(absf(regel.streuwinkel(stand) - 0.04) < 0.0001, "durch das Fernrohr 0,04 Grad: %f" % regel.streuwinkel(stand))
 
 
-func test_jede_waffe_steht_in_einer_ausruestung() -> void:
-	var gesehen: Dictionary[int, bool] = {}
-	for a: Ausruestungsdaten in Ausruestungen.ALLE:
-		var nummern: Array[int] = a.nummern()
-		pruefe(nummern.size() == 2 and not nummern.has(-1) and nummern[0] != nummern[1], "%s hat zwei verschiedene Waffen: %s" % [a.anzeigename, a.waffen])
-		for nr: int in nummern:
-			gesehen[nr] = true
-	pruefe(gesehen.size() == Waffenregel.WAFFEN.size(), "alle Waffen sind zu haben: %s" % [gesehen.keys()])
-	pruefe(Ausruestungen.ALLE[0].nummern() == Waffenregel.STANDARD, "vorn steht die Ausrüstung, mit der man anfängt")
-	for kennung: StringName in Ausruestungen.FUER_BOTS:
-		pruefe(Ausruestungen.ALLE[Ausruestungen.nummer_von(kennung)].kennung == kennung, "Bots kennen %s" % kennung)
+func test_jede_waffe_steht_im_shop() -> void:
+	for w: Waffendaten in Waffenregel.WAFFEN:
+		pruefe(Warenliste.platz_von(w.kennung) >= 0, "%s gibt es im Shop" % w.anzeigename)
+		pruefe(ResourceLoader.exists(Shopfenster.BILD % w.kennung), "%s hat ein Bild" % w.anzeigename)
+	pruefe(Warenliste.GRUPPEN.values().reduce(func(summe: int, g: Dictionary) -> int: return summe + g.size(), 0) == Waffenregel.WAFFEN.size(), "und keine doppelt")
+	pruefe(Warenliste.ist_erlaubt(Waffenregel.STANDARD[0], Waffenregel.STANDARD[1]), "auch die übliche Ausrüstung")
+	for paar: Array in Warenliste.FUER_BOTS:
+		pruefe(Warenliste.ist_erlaubt(Waffenregel.nummer_von(paar[0]), Waffenregel.nummer_von(paar[1])), "Bots halten sich daran: %s" % [paar])
 
 
-func test_server_nimmt_nur_echte_ausruestungen() -> void:
+func test_server_nimmt_nur_erlaubte_waffen() -> void:
 	var t: Teilnehmer = Teilnehmer.new()
-	t.waehle_ausruestung(4, 1)
-	pruefe(t.traegt == [6, 0] and t.waffe == 1, "Feuerschutz mit der P9 in der Hand: %s" % [t.traegt])
-	for unsinn: Variant in [-1, 99, "sturm", null, 2.5]:
-		t.waehle_ausruestung(unsinn, unsinn)
-	pruefe(t.traegt == [6, 0] and t.waffe == 1, "Unsinn ändert nichts: %s" % [t.traegt])
+	t.waehle_waffen(6, 5, 1)
+	pruefe(t.traegt == [6, 5] and t.waffe == 1, "LMG-249 mit dem Magnum in der Hand: %s" % [t.traegt])
+	for unsinn: Array in [[0, 0], [6, 3], [5, 6], [-1, 0], [99, 0], ["hornisse", "stechling"], [null, null], [2.5, 0]]:
+		t.waehle_waffen(unsinn[0], unsinn[1], 7)
+		pruefe(t.traegt == [6, 5] and t.waffe == 1, "%s ändert nichts: %s" % [unsinn, t.traegt])
 
 
 func test_schuesse_verteilen_sich_gleichmaessig_im_kegel() -> void:

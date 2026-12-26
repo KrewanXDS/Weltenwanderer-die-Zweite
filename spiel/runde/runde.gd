@@ -26,6 +26,9 @@ var _seit_ms: int = Time.get_ticks_msec()
 @onready var anzeige: Anzeige = $Anzeige
 @onready var _pause: Pause = $Pause
 
+var _shopebene: CanvasLayer = CanvasLayer.new()
+var _shop: Shopfenster = Shopfenster.new()
+
 
 func _ready() -> void:
 	Netz.willkommen.connect(_beginne)
@@ -47,6 +50,16 @@ func _ready() -> void:
 	steuerung.ansicht.klang.connect(_spiele_waffenklang)
 	_pause.geschlossen.connect(func() -> void: steuerung.bedienbar = true)
 	_pause.verlassen.connect(verlasse)
+	_pause.will_in_den_shop.connect(func() -> void:
+		_pause.hide()
+		_oeffne_shop())
+	_shopebene.name = "Shop"
+	_shop.name = "Shopfenster"
+	_shopebene.layer = _pause.layer
+	add_child(_shopebene)
+	_shopebene.add_child(_shop)
+	_shop.gewaehlt.connect(Ausruestung.schicke)
+	_shop.geschlossen.connect(_schliesse_shop)
 	_pause.runde_beenden.connect(Netz.beende_runde)
 	Waffenmodell.lade_alle()
 	karte = Karte.lade(Sitzung.raum.get("karte", ""))
@@ -169,11 +182,25 @@ func _unhandled_input(ereignis: InputEvent) -> void:
 		elif _pause.visible:
 			_pause.schliesse()
 		get_viewport().set_input_as_handled()
+	elif ereignis.is_action_pressed(&"shop") and laeuft and not _pause.visible:
+		_oeffne_shop()
+		get_viewport().set_input_as_handled()
+
+
+func _oeffne_shop() -> void:
+	steuerung.bedienbar = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_shop.oeffne("Du bekommst sie sofort" if karte.vorrat_endlos else "Gilt ab dem nächsten Einstieg")
+
+
+func _schliesse_shop() -> void:
+	steuerung.bedienbar = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _notification(was: int) -> void:
 	# Wer aus dem Fenster wechselt, soll nicht blind weiterschießen
-	if was == NOTIFICATION_APPLICATION_FOCUS_OUT and laeuft and not _pause.visible:
+	if was == NOTIFICATION_APPLICATION_FOCUS_OUT and laeuft and not _pause.visible and not _shop.visible:
 		steuerung.bedienbar = false
 		_pause.oeffne()
 

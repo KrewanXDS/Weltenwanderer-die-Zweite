@@ -238,20 +238,15 @@ Gemeinsam: 5 s Vorlauf, Wiedereinstieg nach 4 s, danach 2,5 s Schutz, der mit de
 - **Startplatz:** möglichst weit weg von Gegnern (bis 45 m zählt), nicht in deren Sicht, nah am eigenen Team, nicht zweimal in 2,5 s derselbe.
 - **Rundenende:** bei Teamsieg 9 s Siegerehrung, dann 12 s Tabelle, dann Lobby.
 
-Ausrüstungen zur Wahl, sie gelten ab dem nächsten Einstieg:
+**Shop:** Jeder stellt sich eine Hauptwaffe und eine Pistole zusammen, alles ist frei. Das Fenster öffnet sich im Lager und in der Runde mit B und ist wie im Modus Sprengsatz gebaut (Abschnitt 8), dort kommen später die Preise dazu. Die Wahl gilt ab dem nächsten Einstieg, in der Testhalle sofort.
 
-| Name | Waffen |
+| Gruppe | Waffen |
 |---|---|
-| Sturm | AR-556, P9 |
-| Stoßtrupp | MPK-9, .44 Magnum |
-| Türöffner | Model 87, MPK-9 |
-| Schütze | BR-7, P9 |
-| Feuerschutz | LMG-249, P9 |
-| Scharfschütze | AWR .300, P9 |
-| Jäger | SxS 12, .44 Magnum |
-| Prototyp | XM-E1, P9 |
+| Pistolen | P9, .44 Magnum |
+| Nahkampf | Model 87, MPK-9, SxS 12 |
+| Gewehre | BR-7, AR-556, LMG-249, XM-E1, AWR .300 |
 
-**Neu:** Die letzten drei gab es im alten Spiel nicht. Dort waren AWR, SxS 12 und XM-E1 nur als Beute oder im Gungame zu haben. Bots tragen nur die ersten fünf.
+**Neu:** Im alten Spiel gab es in diesen Modi fünf feste Ausrüstungen. Bots tragen weiter etwa diese: AR-556, MPK-9, Model 87, BR-7 oder LMG-249, dazu eine Pistole.
 
 ## 7. Bots
 Quelle: `src/net/botTypen.js`, `botZielen.js`, `botKampf.js`, `botsArena.js`, `botWege.js`.

@@ -6,7 +6,7 @@ const PFAD: String = "user://einstellungen.cfg"
 const ABSCHNITT: String = "spiel"
 const NAMEN: Array[StringName] = [
 	&"empfindlichkeit", &"empfindlichkeit_zielen", &"empfindlichkeit_fernrohr", &"bildwinkel", &"lautstaerke", &"musik", &"kopfwippen", &"tempoeffekt", &"vollbild",
-	&"spielername", &"ausruestung", &"startwaffe", &"letzte_adresse", &"port"
+	&"spielername", &"hauptwaffe", &"pistole", &"startwaffe", &"letzte_adresse", &"port"
 ]
 
 static var empfindlichkeit: float = 1.0
@@ -24,8 +24,9 @@ static var tempoeffekt: bool = true
 static var vollbild: bool = false
 ## So heißt man bei den anderen.
 static var spielername: String = ""
-## Kennung der Ausrüstung, siehe waffen/ausruestungsdaten.gd
-static var ausruestung: String = "sturm"
+## Im Shop gewählte Waffen, siehe waffen/warenliste.gd
+static var hauptwaffe: String = "grenzer"
+static var pistole: String = "stechling"
 ## Platz der Waffe, die man beim Einstieg in der Hand hält
 static var startwaffe: int = 0
 ## Adresse des Servers, dem man zuletzt beigetreten ist, auch mit Port

@@ -45,7 +45,7 @@ theme_override_colors/font_color = Color(0.75, 0.79, 0.81, 1)
 text = "W A S D laufen   Umschalt rennen   Leertaste springen und klettern
 C oder Strg ducken, im Sprint rutschen   Z oder Y hinlegen
 Linke Maustaste schießen   Rechte Maustaste zielen   R nachladen
-1 und 2 oder Mausrad Waffe wechseln   Tabulator Tabelle"
+1 und 2 oder Mausrad Waffe wechseln   Tabulator Tabelle   B Shop"
 
 [node name="Einladung" type="Label" parent="Mitte/Feld/Spalte"]
 unique_name_in_owner = true
@@ -61,6 +61,12 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 42)
 layout_mode = 2
 text = "Weiterspielen"
+
+[node name="Shop" type="Button" parent="Mitte/Feld/Spalte/Knoepfe"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 42)
+layout_mode = 2
+text = "Shop"
 
 [node name="Verlassen" type="Button" parent="Mitte/Feld/Spalte/Knoepfe"]
 unique_name_in_owner = true

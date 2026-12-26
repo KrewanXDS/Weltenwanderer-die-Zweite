@@ -1,17 +1,16 @@
 class_name Ausruestung
 extends PanelContainer
-## Reiter Ausrüstung: oben die Ausrüstungen, darunter ihre beiden Waffen mit den Werten. Die gewählte Waffe
+## Reiter Waffen: die beiden gewählten Waffen mit ihren Werten, dazu der Weg in den Shop. Die gewählte Waffe
 ## liegt auf der Werkbank und ist beim Einstieg in der Hand.
 
 signal gewaehlt
+signal will_in_den_shop
 
 ## Anzeigetext, voller Balken
 const WERTE: Array[Array] = [
 	["Schaden", 100.0], ["Schuss je Sekunde", 12.0], ["Magazin", 100.0], ["Reichweite", 900.0], ["Nachladen", 5.0],
 ]
 
-var _wahl: Ausruestungswahl = Ausruestungswahl.new()
-var _beschreibung: Label = _label(&"Leise")
 var _kacheln: Array[Button] = []
 var _name: Label = _label(&"Titel")
 var _art: Label = _label(&"Leise")
@@ -23,7 +22,6 @@ func _ready() -> void:
 	spalte.add_theme_constant_override(&"separation", 14)
 	add_child(spalte)
 	_name.add_theme_font_size_override(&"font_size", 40)
-	_beschreibung.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_werte.columns = 3
 	_werte.add_theme_constant_override(&"h_separation", 20)
 	_werte.add_theme_constant_override(&"v_separation", 12)
@@ -42,19 +40,29 @@ func _ready() -> void:
 	var hinweis: Label = _label(&"Leise")
 	hinweis.text = "Du hast beide Waffen dabei. Die markierte ist beim Einstieg in deiner Hand."
 	hinweis.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for teil: Control in [_wahl, _beschreibung, reihe, _name, _art, _werte, hinweis]:
+	var shop: Button = Button.new()
+	shop.name = "Shop"
+	shop.text = "Shop öffnen  (B)"
+	shop.pressed.connect(will_in_den_shop.emit)
+	for teil: Control in [reihe, _name, _art, _werte, hinweis, shop]:
 		spalte.add_child(teil)
-	_wahl.gewaehlt.connect(_melde)
-	_zeige()
+	zeige()
 
 
 ## Nummer der Waffe, die man beim Einstieg in der Hand hält
 static func waffe_in_der_hand() -> int:
-	return Ausruestungswahl.gewaehlte().nummern()[Einstellungen.startwaffe]
+	return nummern()[Einstellungen.startwaffe]
 
 
-func waehle(kennung: StringName) -> void:
-	_wahl.waehle(kennung)
+## Hauptwaffe und Pistole aus dem Shop als Nummern. Steht in den Einstellungen Unsinn, die übliche Ausrüstung.
+static func nummern() -> Array[int]:
+	var liste: Array[int] = [Waffenregel.nummer_von(Einstellungen.hauptwaffe), Waffenregel.nummer_von(Einstellungen.pistole)]
+	return liste if Warenliste.ist_erlaubt(liste[0], liste[1]) else Waffenregel.STANDARD.duplicate()
+
+
+## Sagt dem Server, womit man in die Runde will.
+static func schicke() -> void:
+	Netz.waehle_waffen(nummern()[0], nummern()[1], Einstellungen.startwaffe)
 
 
 func waehle_waffe(platz: int) -> void:
@@ -64,15 +72,13 @@ func waehle_waffe(platz: int) -> void:
 
 
 func _melde() -> void:
-	_zeige()
+	zeige()
 	gewaehlt.emit()
 
 
-func _zeige() -> void:
-	var a: Ausruestungsdaten = Ausruestungswahl.gewaehlte()
-	_beschreibung.text = a.beschreibung
+func zeige() -> void:
 	for platz: int in _kacheln.size():
-		_kacheln[platz].text = Waffenregel.WAFFEN[a.nummern()[platz]].anzeigename
+		_kacheln[platz].text = Waffenregel.WAFFEN[nummern()[platz]].anzeigename
 		_kacheln[platz].set_pressed_no_signal(platz == Einstellungen.startwaffe)
 	var w: Waffendaten = Waffenregel.WAFFEN[waffe_in_der_hand()]
 	_name.text = w.anzeigename

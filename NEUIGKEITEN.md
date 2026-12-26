@@ -2,14 +2,14 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
-## 26.12.2026: Vier große Waffen und freie Wahl der Ausrüstung
+## 26.12.2026: Vier große Waffen und ein Shop
 
 - **BR-7:** Battle Rifle mit Feuerstoß. Ein Druck auf den Abzug gibt drei Schüsse ab.
 - **LMG-249:** Leichtes Maschinengewehr mit Gurtkasten. Beim Nachladen klappt der Deckel auf, und der ganze Kasten wird getauscht. Das dauert, dafür schießt es lange.
 - **AWR .300:** Scharfschützengewehr mit echtem Fernrohrbild. Nach jedem Schuss lädt die rechte Hand von Hand durch. In den Einstellungen gibt es dafür einen eigenen Regler für die Maus.
 - **XM-E1:** Energiegewehr mit Zelle statt Magazin.
-- **Ausrüstung wählen:** Im Hauptmenü und in der Pause suchst du dir aus, womit du spielst. Zur Wahl stehen die fünf Ausrüstungen aus dem alten Weltenwanderer und drei neue: Scharfschütze, Jäger und Prototyp. In einer laufenden Runde gilt die Wahl ab dem nächsten Einstieg.
-- **Bots:** tragen jetzt auch verschiedene Ausrüstungen.
+- **Shop:** Mit B öffnest du im Lager und in der Runde ein Fenster mit allen zehn Waffen, gebaut wie der Shop im Sprengsatz-Modus des alten Weltenwanderers. Du nimmst eine Hauptwaffe und eine Pistole, alles ist frei. In einer laufenden Runde gilt die Wahl ab dem nächsten Einstieg, in der Testhalle sofort.
+- **Bots:** tragen jetzt auch verschiedene Waffen.
 - **Klang:** Die vier Waffen klingen beim Schießen und Nachladen genau wie im alten Weltenwanderer.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
