@@ -21,6 +21,8 @@ var bereit: bool = false
 var traegt: Array[int] = Waffenregel.STANDARD.duplicate()
 ## Platz der Waffe, mit der in der Hand jedes Leben beginnt
 var waffe: int = 0
+## Gehört zur laufenden Runde, auch wenn er noch lädt. Wer nur im Lager steht, zählt nicht.
+var eingeteilt: bool = false
 ## 1 oder 2, solange er in einer Runde mit Teams steht, sonst 0
 var team: int = 0
 ## Im Lager gewählte Seite, 0 = dort, wo die anderen Menschen sind
@@ -64,6 +66,7 @@ func verlasse_runde() -> void:
 		spieler.queue_free()
 		spieler = null
 	team = 0
+	eingeteilt = false
 	leben = 0.0
 	wieder_ab = 0
 	schutz_bis = 0
