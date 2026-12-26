@@ -2,6 +2,8 @@
 
 Weltenwanderer entsteht neu als Windows-Programm in Godot 4. Das alte Spiel (`DerSigi/weltenwanderer-spiel`) ist nur Vorlage, dort wird nichts geändert. Werte und Regeln stehen in `SPIELREGELN.md`, hier steht der Aufbau.
 
+**Leitbild von Torben:** Dieses Spiel (WW2) ist für das alte Weltenwanderer (WW1), was Counter-Strike 2 für seinen Vorgänger ist: dasselbe Spiel auf besserer Engine, mit mehr Leistung, besserer Grafik und von Anfang an sauberem Aufbau. Werte, Regeln, Klänge und Karten kommen aus WW1, Stand 3.0. Vor jeder Aufgabe wird dort nachgesehen, wie es gelöst ist. Eine Abweichung ist ein Fehler, außer sie ist hier begründet.
+
 Drei Grundsätze:
 1. **Wenig, aber richtig gut.** Eine Stufe wird fertig, bevor die nächste beginnt.
 2. **Der Server entscheidet.** Der Spieler schickt nur, was er drückt und wohin er schaut.
@@ -32,7 +34,9 @@ Drei Grundsätze:
 | Hauptmenü mit Lobby, Anzeigen, Einstellungen | Angelehnt an das Lager aus dem alten Spiel, neu in Godot gebaut |
 | Bau der Exe und Selbst-Update | Ersetzt die Electron-App |
 
-### Weggelassen
+### Weggelassen (Stand vor dem Leitbild)
+Torben entscheidet noch, was davon zu „dasselbe Spiel“ gehört und zurückkommt. Bis dahin wird nichts davon gebaut.
+
 | Was | Warum |
 |---|---|
 | Browser-Version | Ziel ist die Windows-Exe |
@@ -145,7 +149,7 @@ Die Bewegung ist ein eigener Baustein: aus Zustand, Eingabe und Zeitschritt wird
 | `testkarte` | 1 | Laufen, Update prüfen |
 | `testhalle` | 2 | Schießen auf Papier, Stahl und Klappscheiben in bekannten Entfernungen, Stufen, Kanten und Rampen |
 | `calvarienberg` (Calvarienberg) | 5 | erste echte Karte, 132 × 132 m, von Torben am 26.12.2026 zugesagt |
-| `lindenau` (Lindenau-Insel) | 11 | Vorschlag fürs Battle Royale, 1600 × 1600 m, noch nicht zugesagt |
+| `lindenau` (Lindenau-Insel) | ruht | Vorschlag fürs Battle Royale, 1600 × 1600 m, noch nicht zugesagt |
 
 Der **Calvarienberg** ist ein Klosterberg über der Ahr in Ahrweiler. Vorlage im alten Repo:
 - `src/world/extra-maps/calvarienberg.mjs`: Gelände, Wege, Objekte, Startplätze, Flaggen, Punkte und Bombenplätze
@@ -161,7 +165,7 @@ Aufbau jeder Karte:
 - `NavigationRegion3D` für die Wege der Bots, vorab berechnet.
 - Startplätze, Bombenplätze und Punkte sind Markierungen in der Szene und damit im Editor sichtbar.
 - Der Untergrund (Straße, Wiese, Sand) hängt als Eigenschaft an der Kollision.
-- Licht: Die Sonne ist echt, das Umgebungslicht kommt aus zwei vorab gerechneten Raumgittern (außen 1 m, innen 0,5 m). Lightmaps bräuchten für diese Karte ein Vielfaches an Speicher. Für die Insel wird das in Stufe 11 neu entschieden.
+- Licht: Die Sonne ist echt, das Umgebungslicht kommt aus zwei vorab gerechneten Raumgittern (außen 1 m, innen 0,5 m). Lightmaps bräuchten für diese Karte ein Vielfaches an Speicher. Für die Insel wird das vor dem Battle Royale neu entschieden.
 - Ein Test je Karte prüft Startplätze, Wege zwischen allen Zielen und Löcher im Boden.
 
 Eine Karte aus dem alten Spiel neu bauen (Beispiel Calvarienberg, braucht das alte Repo, Node mit Playwright und `bpy`):
@@ -189,7 +193,7 @@ Ein Bot ist auf dem Server ein Spieler, dessen Eingaben nicht aus dem Netz komme
 2. **Entscheiden:** angreifen, Deckung suchen, zurückziehen, Ziel des Modus verfolgen. Die Persönlichkeit gewichtet das.
 3. **Handeln:** Weg über die Navigation, mit begrenztem Tempo drehen, mit Fehlwinkel zielen, abdrücken.
 
-In `spiel/bots/`: `botsinne.gd` nimmt wahr, `bottaktik.gd` entscheidet im Gefecht, `botdeckung.gd` findet Deckung mit Sichtstrahlen auf dem Wegenetz, `botweg.gd` führt, `bot.gd` macht daraus Eingaben. Neue Karten brauchen für die Deckung keine Angaben. Die drei Charaktere stürmisch, taktisch und vorsichtig stehen in `spiel/regeln/bots/`. Zehn Teilnehmer sind dort das Maß. Für das Battle Royale sind 100 das Ziel. Wir messen vor Stufe 11, wie viele Bots ein normaler Rechner trägt. In einem Probelauf brauchten 90 bewegte Körper auf leerer Fläche etwa 1,7 ms je Takt, das Denken und die Sichtprüfung kommen noch dazu. Auf dem Calvarienberg brauchen zehn Bots mit allem etwa 2 ms je Takt.
+In `spiel/bots/`: `botsinne.gd` nimmt wahr, `bottaktik.gd` entscheidet im Gefecht, `botdeckung.gd` findet Deckung mit Sichtstrahlen auf dem Wegenetz, `botweg.gd` führt, `bot.gd` macht daraus Eingaben. Neue Karten brauchen für die Deckung keine Angaben. Die drei Charaktere stürmisch, taktisch und vorsichtig stehen in `spiel/regeln/bots/`. Zehn Teilnehmer sind dort das Maß. Für das Battle Royale sind 100 das Ziel. Wir messen vor dem Battle Royale, wie viele Bots ein normaler Rechner trägt. In einem Probelauf brauchten 90 bewegte Körper auf leerer Fläche etwa 1,7 ms je Takt, das Denken und die Sichtprüfung kommen noch dazu. Auf dem Calvarienberg brauchen zehn Bots mit allem etwa 2 ms je Takt.
 
 Für die Fehlersuche spielt `tests/botrunde.tscn` eine Runde nur mit Bots im Zeitraffer und meldet, wer wo hängen bleibt.
 
@@ -212,22 +216,26 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 | 3 | Netzwerk mit Vorhersage und Zurückspulen, Figuren, Leben, Beitreten | erledigt, `tests/test_zu_zweit.gd` prüft es bei 100 ms Verzögerung |
 | 4 | Hauptmenü und Lobby als Lager, angelehnt an das alte Spiel | erledigt, `tests/test_menue.gd` und `test_lobby.gd` gehen den Weg ab |
 | 5 | Calvarienberg, Team-Deathmatch 5 gegen 5, einfache Bots | erledigt, `tests/test_bots.gd` spielt eine ganze Runde im Zeitraffer |
-| 6 | kluge Bots, Rundenanzeige, Auswertung, Zuschauen | eine Runde allein gegen Bots Spaß macht |
-| 7 | MPK-9, Model 87, .44 Magnum, Messer, Deathmatch | jede Waffe Modell, Klang, Animation und Test hat |
-| 8 | übrige fünf Waffen und Shop (fertig), Gungame | alle zehn Waffen gleich gut sind |
-| 9 | Sprengsatz mit Kaufphase, Rauch und Markierungen | eine ganze Partie bis sieben Siege läuft |
-| 10 | Fortschritt, Reisepass, zweite kleine Karte, Abstimmung | es sich lohnt, noch eine Runde zu spielen |
-| 11 | Battle Royale mit Absprung, Beute und Zone | eine Runde flüssig läuft |
-| 12 | Rüstung, Aufsätze, Inventar, Aufträge, Händler | zwischen Landung und Finale kein Leerlauf entsteht |
-| danach | Gadgets, Fahrzeuge, Zombies, weitere Modi | wird einzeln geplant |
+| 6 | kluge Bots, Rundenanzeige, Auswertung, Zuschauen | erledigt |
+| 7 | MPK-9, Model 87, .44 Magnum, SxS 12, Messer, Deathmatch | erledigt |
+| 8 | BR-7, LMG-249, AWR .300, XM-E1 und Shop | erledigt, Gungame ruht |
+| 9 | Waffen wie in WW1: Schussverhalten, Handhaltung, Durchschuss durch Holztüren, Waffe ansehen | jede Waffe im direkten Vergleich mindestens so gut ist wie in WW1 |
+| 10 | Bild und Leistung: Messung auf echtem Windows, Grafikstufen, Bildratenanzeige, Licht und Texturen | das Spiel auf Torbens PC schneller läuft als WW1 und besser aussieht |
+| 11 | Patch Notes im Menü, Tastenbelegung, Lautstärke je Gruppe, Tastenhinweise, Geräusch-Anzeige | alle Einstellungen aus WW1 da sind, die es für die vorhandenen Teile gibt |
+| 12 | Killcam, Markierungen, Chat, Serie, Siegerszene | eine Runde Team-Deathmatch so vollständig ist wie in WW1 |
+| 13 | Stufen, Statistiken, Reisepass, Werkbank mit Aufsätzen | es sich lohnt, noch eine Runde zu spielen |
+| 14 | zweite Karte nach Rückfrage, Reisekarte, Abstimmung | die Karte im Bildvergleich dem Original entspricht |
+| ruht | Sprengsatz, Gungame, Capture the Flag, King of the Hill, Herrschaft, Marken sammeln, Geldraub, Zombies, Battle Royale | Torben nimmt sie einzeln wieder auf |
+
+**Keine neuen Spielmodi:** Das hat Torben am 26.12.2026 festgelegt. Vorarbeiten dafür, etwa Preise im Shop und Bombenplätze, bleiben erhalten.
+
+**Bekannte Abweichung:** Türen halten bisher jeden Schuss auf. In WW1 gehen Kugeln durch Holztüren, außer aus der P9 (`src/game/durchschuss.js`). Das wird in Stufe 9 behoben.
 
 **Hauptmenü und Lobby:** Vorlage ist das Lager aus Version 3.0 (`src/ui/basislager.js`, `lagerKamera.js`, `spielarten.js`, `lobby.js`). Die Figur steht in der Mitte, dahinter das Portal mit dem Bild der gewählten Karte. Zu jedem Reiter fährt die Kamera an einen Ort: Spielen (Portal), Ausrüstung (Werkbank), Karriere (Tisch am Feuer). Der Shop liegt als Fenster darüber und lässt sich mit B auch in der Runde öffnen. Freunde stehen mit im Lager. Der Rundenstart führt durch das Portal, das zugleich Ladebildschirm ist.
 
 **Anzeige in der Runde:** Vorlage ist `src/ui/hud.js`, `hud.css` und `modusHud.js` aus Version 3.0. Jeder Teil hat in `oberflaeche/` eine eigene Datei: `lebensanzeige`, `waffenanzeige`, `ladeanzeige`, `rundenstand`, `abschussliste`, `punktetabelle`, `kompass` und `minikarte`. Schriften und Farben kommen aus `anzeigestil.gd`, die Umrisse der Waffen aus `waffensymbole.gd`. `anzeige.gd` setzt sie nur zusammen. Rundenstand und Tabelle lesen Teams und Ziel aus der Spielart, neue Spielarten brauchen dort nichts.
 
 **Neue Karte im Menü:** in `karten/kartenliste.gd` eintragen und ein Bild `bild.jpg` (1280 × 720) in ihren Ordner legen. Ab zwei Karten erscheinen die Pfeile zum Blättern von selbst.
-
-Das Battle Royale kommt spät, weil es die größte Karte, die meisten Bots und die meiste Beute braucht.
 
 ## 11. Was Version 3.0 des alten Spiels anders macht
 
@@ -237,12 +245,13 @@ Version 3.0 ist seit dem 26.12.2026 im alten Spiel veröffentlicht. `SPIELREGELN
 
 | Neu in 3.0 | Umgang im Neubau |
 |---|---|
-| Feste Teilnehmerzahl: 5 gegen 5, ohne Teams zehn, Battle Royale 100, Bots füllen auf | 5 gegen 5 und zehn übernehmen wir gleich. Die 100 sind das Ziel, vor Stufe 11 wird gemessen, was ein PC schafft |
-| Westen und Helme in drei Stufen, Reparatursatz | Stufe 12 |
-| Zwölf Waffenaufsätze, nie mehr Schaden | Stufe 12. Das Waffenmodell bekommt dafür feste Ansatzpunkte |
-| Inventarfenster, Aufträge, Händler, Rückkehrportal, Lieferungen, mehr Truhen | mehr Truhen in Stufe 11, der Rest in Stufe 12 |
+| Feste Teilnehmerzahl: 5 gegen 5, ohne Teams zehn, Battle Royale 100, Bots füllen auf | 5 gegen 5 und zehn übernehmen wir gleich. Die 100 sind das Ziel, vor dem Battle Royale wird gemessen, was ein PC schafft |
+| Westen und Helme in drei Stufen, Reparatursatz | mit dem Battle Royale, ruht |
+| Zwölf Waffenaufsätze, nie mehr Schaden | Stufe 13, denn über die Werkbank gelten sie auch im Team-Deathmatch. Das Waffenmodell bekommt dafür feste Ansatzpunkte |
+| Inventarfenster, Aufträge, Händler, Rückkehrportal, Lieferungen, mehr Truhen | mit dem Battle Royale, ruht |
 | Basislager-Menü | erledigt in Stufe 4 |
 | Rundenauswertung | erledigt in Stufe 6. Der Server zählt mit (`server/rundenwerte.gd`), Rekorde liegen beim Spieler (`kern/rekorde.gd`) |
-| Kartenabstimmung, Reisepass | Stufe 10 |
+| Reisepass | Stufe 13 |
+| Reisekarte, Kartenabstimmung | Stufe 14 |
 | Musik | im Lager, am Portal und zum Rundenende seit Stufe 4. Eine Karte bekommt ihr eigenes Stück, sobald `assets/musik/welt_<id>.ogg` da ist |
-| Waffen-Skins, Erzähler | nicht geplant |
+| Waffen-Skins, Erzähler | offen, Torben entscheidet |
