@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rechnet die Töne nach, die das alte Weltenwanderer beim Nachladen und für das Energiegewehr live erzeugt.
-Die Schüsse der anderen Waffen liegen dort als Dateien, siehe werkzeuge/alte_schuesse.sh.
+Die Schüsse der anderen Waffen liegen dort als Dateien, siehe werkzeuge/alte_klaenge.py.
 Vorlage: src/game/sound.js, Funktionen click, beep, reloadStep und shot (Profil energy), mit denselben Zahlen.
 Aufruf: python3 werkzeuge/ladeklaenge_erzeugen.py     Schreibt nach spiel/assets/klaenge. Braucht numpy und scipy."""
 import os

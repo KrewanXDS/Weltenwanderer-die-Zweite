@@ -15,10 +15,16 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
 ## 26.12.2026: Vier Waffen für die Nähe
 
-- **MPK-9, Model 87 Pumpgun, .44 Magnum und SxS 12 Doppelflinte:** Die vier Waffen aus dem alten Weltenwanderer sind fertig gebaut, mit denselben Werten, neuen Modellen und den Klängen von damals beim Schießen und Nachladen. Auch P9 und AR-556 laden wieder mit den alten Tönen nach. Aussuchen kannst du sie, sobald mit einem der nächsten Updates die neuen Ausrüstungen ins Lager kommen.
+- **MPK-9, Model 87 Pumpgun, .44 Magnum und SxS 12 Doppelflinte:** Die vier Waffen aus dem alten Weltenwanderer sind fertig gebaut, mit denselben Werten, neuen Modellen und den Klängen von damals beim Schießen und Nachladen. Aussuchen kannst du sie, sobald mit einem der nächsten Updates die neuen Ausrüstungen ins Lager kommen.
 - **Schrot:** Pumpgun und Doppelflinte verschießen 9 und 12 Körner auf einmal. Aus der Nähe ist das verheerend, auf Entfernung kaum noch zu spüren. Ein Schuss kann auch mehrere Gegner treffen.
 - **Nachladen:** Die Pumpgun lädt Patrone für Patrone, und du kannst jederzeit schießen, statt zu warten, bis sie voll ist. Beim Revolver klappt die Trommel heraus, bei der Doppelflinte kippen die Läufe.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
+## 26.12.2026: Klänge aus dem alten Weltenwanderer
+
+- **Wie im Original:** Schüsse, Nachladen, Schritte, Landung, Treffer und die Scheiben in der Testhalle klingen jetzt genau wie im alten Weltenwanderer, auch in der Lautstärke zueinander.
+- **Entfernung:** Weit entfernte Schüsse haben wieder ihren eigenen, dumpferen Klang. Schaden hörst du aus der Richtung, aus der er kommt.
+- **Weg:** Der künstliche Raumhall und alle Geräusche, die es im alten Spiel nicht gab: Einschläge in Wände und Papier, der Klick beim leeren Magazin und der Waffenwechsel.
 
 ## 26.12.2026: Deathmatch
 

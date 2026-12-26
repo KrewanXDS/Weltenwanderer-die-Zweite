@@ -3,9 +3,9 @@ extends Ladeplan
 
 
 func klaenge() -> Dictionary[float, StringName]:
-	var liste: Dictionary[float, StringName] = {0.15: &"laden_raus", _sitzt() - 0.05: &"laden_rein"}
+	var liste: Dictionary[float, StringName] = {0.16: &"laden_raus", _sitzt(): &"laden_rein"}
 	if not taktisch:
-		liste[_durchladen()] = &"laden_schlitten" if klangart == "pistole" else &"laden_durchladen"
+		liste[_durchladen()] = _durchladeklang()
 	return liste
 
 
@@ -15,7 +15,11 @@ func _sitzt() -> float:
 
 
 func _durchladen() -> float:
-	return 0.7
+	return 0.72
+
+
+func _durchladeklang() -> StringName:
+	return &"laden_durchladen"
 
 
 func haltung(k: float) -> Transform3D:
