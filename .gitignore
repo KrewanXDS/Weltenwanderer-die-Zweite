@@ -1,0 +1,5 @@
+# Godot
+.godot/
+/bau/
+# Python
+__pycache__/
