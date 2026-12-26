@@ -58,7 +58,7 @@ func _ready() -> void:
 	_lager.am_portal.connect(func() -> void:
 		_am_portal = true
 		_springe())
-	_lager.zeige_waffe(Waffenregel.STANDARD[Einstellungen.startwaffe])
+	_lager.zeige_waffe(Ausruestung.waffe_in_der_hand())
 	(%Einstellungen as Control).hide()
 	_melde("")
 	_zeige_raum()
@@ -98,7 +98,7 @@ func _verbinde_knoepfe() -> void:
 	(%Einstellen as Button).pressed.connect(_oeffne_einstellungen.bind(true))
 	(%EinstellungenFertig as Button).pressed.connect(_oeffne_einstellungen.bind(false))
 	(%Beenden as Button).pressed.connect(func() -> void: get_tree().quit())
-	(%Ausruestung as Ausruestung).gewaehlt.connect(_waehle_waffe)
+	(%Ausruestung as Ausruestung).gewaehlt.connect(_waehle_ausruestung)
 
 
 func _process(_dt: float) -> void:
@@ -301,10 +301,10 @@ func _faerbe(farbe: Color) -> void:
 		_arten[kennung].icon = Symbole.symbol(kennung, farbe)
 
 
-func _waehle_waffe(platz: int) -> void:
-	_lager.zeige_waffe(Waffenregel.STANDARD[platz])
+func _waehle_ausruestung() -> void:
+	_lager.zeige_waffe(Ausruestung.waffe_in_der_hand())
 	if _in_gruppe():
-		Netz.waehle_waffe(platz)
+		Netz.waehle_ausruestung(Ausruestungen.nummer_von(Einstellungen.ausruestung), Einstellungen.startwaffe)
 	else:
 		_zeige_leute()
 
@@ -313,7 +313,7 @@ func _waehle_waffe(platz: int) -> void:
 func _zeige_leute() -> void:
 	if geht:
 		return
-	var da: Array = [[Sitzung.nr, Waffenregel.STANDARD[Einstellungen.startwaffe]]]
+	var da: Array = [[Sitzung.nr, Ausruestung.waffe_in_der_hand()]]
 	if _in_gruppe():
 		for t: Array in Sitzung.leute:
 			if t[Teilnehmer.Spalte.NR] != Sitzung.nr and not t[Teilnehmer.Spalte.DRIN]:

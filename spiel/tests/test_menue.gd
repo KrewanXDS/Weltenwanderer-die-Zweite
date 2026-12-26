@@ -11,7 +11,9 @@ func test_training_und_zurueck() -> void:
 	_taste(KEY_E)
 	pruefe(await warte_bis(func() -> bool: return (_teil("Ausruestung") as Control).visible, 60) and not (_teil("Spielseite") as Control).visible, "E blättert zur Ausrüstung")
 	var waffe: int = Einstellungen.startwaffe
-	(_teil("Ausruestung") as Ausruestung).waehle(1)
+	var vorher: String = Einstellungen.ausruestung
+	(_teil("Ausruestung") as Ausruestung).waehle(&"schuetze")
+	(_teil("Ausruestung") as Ausruestung).waehle_waffe(1)
 	_taste(KEY_E)
 	pruefe(await warte_bis(func() -> bool: return (_teil("Karriere") as Control).visible, 60), "noch einmal zur Karriere")
 	_knopf("ReiterSpielen").pressed.emit()
@@ -21,7 +23,7 @@ func test_training_und_zurueck() -> void:
 	var offen: Runde = baum.current_scene as Runde
 	if offen != null:
 		pruefe(offen.leben == 100 and offen.karte.name == "Calvarienberg", "mit 100 Leben auf der ersten Karte")
-		pruefe(offen.spieler.waffen.platz == 1, "mit der gewählten Waffe in der Hand")
+		pruefe(offen.spieler.waffen.platz == 1 and offen.spieler.waffen.traegt == Ausruestungen.ALLE[3].nummern(), "mit der gewählten Ausrüstung und Waffe in der Hand")
 		pruefe(await warte_bis(func() -> bool: return not Weltensprung.visible, 300), "der Ladebildschirm öffnet sich")
 		druecke(&"ui_cancel", true)
 		await takte(3)
@@ -31,6 +33,7 @@ func test_training_und_zurueck() -> void:
 	pruefe(await warte_bis(_im_lager), "zurück im Lager")
 	pruefe(Sitzung.server_pid < 0, "der Server im Hintergrund ist beendet")
 	Einstellungen.startwaffe = waffe
+	Einstellungen.ausruestung = vorher
 	Einstellungen.speichere()
 	await _raeume_auf()
 

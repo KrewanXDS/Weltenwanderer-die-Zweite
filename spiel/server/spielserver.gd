@@ -95,7 +95,7 @@ func _ready() -> void:
 	Netz.spieler_gegangen.connect(_entferne)
 	Netz.eingaben_erhalten.connect(_merke_eingaben)
 	Netz.bereit_gemeldet.connect(_merke_bereit)
-	Netz.waffe_gewaehlt.connect(_merke_waffe)
+	Netz.ausruestung_gewaehlt.connect(_merke_ausruestung)
 	Netz.team_gewaehlt.connect(_merke_team)
 	Netz.runde_verlassen.connect(_lass_hinaus)
 	Netz.raum_gewaehlt.connect(_waehle_raum)
@@ -330,7 +330,7 @@ func _nimm_auf(kennung: int, angaben: Dictionary) -> void:
 	t.kennung = kennung
 	t.nr = _freie_nr()
 	t.name = _freier_name(Teilnehmer.saeubere_namen(angaben.get("name")))
-	t.waehle_waffe(angaben.get("waffe"))
+	t.waehle_ausruestung(angaben.get("ausruestung"), angaben.get("waffe"))
 	t.gastgeber = _allein or (not _schluessel.is_empty() and angaben.get("schluessel") is String and angaben.schluessel == _schluessel)
 	_teilnehmer[kennung] = t
 	Netz.sende_angenommen(kennung, t.nr, _raum())
@@ -398,8 +398,8 @@ func _merke_bereit(kennung: int, an: bool) -> void:
 		_sende_leute()
 
 
-func _merke_waffe(kennung: int, platz: int) -> void:
-	_teilnehmer[kennung].waehle_waffe(platz)
+func _merke_ausruestung(kennung: int, nr: int, platz: int) -> void:
+	_teilnehmer[kennung].waehle_ausruestung(nr, platz)
 	_sende_leute()
 
 
@@ -510,6 +510,7 @@ func _hole_bot(team: int) -> void:
 	b.nr = _freie_nr()
 	b.name = _freier_name(Bot.NAMEN.pick_random())
 	b.team = team
+	b.waehle_ausruestung(Ausruestungen.nummer_von(Ausruestungen.FUER_BOTS.pick_random()), 0)
 	b.spieler = SPIELER.instantiate()
 	add_child(b.spieler)
 	b.bot = Bot.new(b, _karte)

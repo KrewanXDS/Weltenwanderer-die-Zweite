@@ -5,13 +5,15 @@ extends RefCounted
 const PFAD: String = "user://einstellungen.cfg"
 const ABSCHNITT: String = "spiel"
 const NAMEN: Array[StringName] = [
-	&"empfindlichkeit", &"empfindlichkeit_zielen", &"bildwinkel", &"lautstaerke", &"musik", &"kopfwippen", &"tempoeffekt", &"vollbild",
-	&"spielername", &"startwaffe", &"letzte_adresse", &"port"
+	&"empfindlichkeit", &"empfindlichkeit_zielen", &"empfindlichkeit_fernrohr", &"bildwinkel", &"lautstaerke", &"musik", &"kopfwippen", &"tempoeffekt", &"vollbild",
+	&"spielername", &"ausruestung", &"startwaffe", &"letzte_adresse", &"port"
 ]
 
 static var empfindlichkeit: float = 1.0
 ## Zusätzlicher Faktor beim Zielen
 static var empfindlichkeit_zielen: float = 1.0
+## Dasselbe im Zielfernrohr
+static var empfindlichkeit_fernrohr: float = 1.0
 ## Senkrechter Bildwinkel in Grad
 static var bildwinkel: float = 72.0
 static var lautstaerke: float = 0.8
@@ -22,6 +24,8 @@ static var tempoeffekt: bool = true
 static var vollbild: bool = false
 ## So heißt man bei den anderen.
 static var spielername: String = ""
+## Kennung der Ausrüstung, siehe waffen/ausruestungsdaten.gd
+static var ausruestung: String = "sturm"
 ## Platz der Waffe, die man beim Einstieg in der Hand hält
 static var startwaffe: int = 0
 ## Adresse des Servers, dem man zuletzt beigetreten ist, auch mit Port
@@ -39,6 +43,7 @@ static func lade(pfad: String = PFAD) -> void:
 				(Einstellungen as GDScript).set(name, wert)
 	empfindlichkeit = clampf(empfindlichkeit, 0.05, 10.0)
 	empfindlichkeit_zielen = clampf(empfindlichkeit_zielen, 0.05, 10.0)
+	empfindlichkeit_fernrohr = clampf(empfindlichkeit_fernrohr, 0.05, 10.0)
 	bildwinkel = clampf(bildwinkel, 55.0, 90.0)
 	lautstaerke = clampf(lautstaerke, 0.0, 1.0)
 	musik = clampf(musik, 0.0, 1.0)

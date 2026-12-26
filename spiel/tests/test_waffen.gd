@@ -156,6 +156,68 @@ func test_streuung() -> void:
 	pruefe(absf(regel.streuwinkel(stand) - 1.3 * 0.75 * 2.5) < 0.001, "in der Luft")
 
 
+func test_feuerstoss() -> void:
+	var regel: Waffenregel = Waffenregel.new([4, 0])
+	var takte_je_schuss: Array[int] = []
+	for i: int in 60:
+		# Ein kurzer Druck genügt, danach kommen die übrigen von selbst
+		if _schritt(regel, Eingabe.Taste.FEUER_NEU if i == 0 or i == 36 else 0):
+			takte_je_schuss.append(i)
+	pruefe(takte_je_schuss.size() == 6, "Zweimal drücken gibt sechs Schüsse: %s" % [takte_je_schuss])
+	pruefe(takte_je_schuss[2] in [8, 9, 10], "0,07 s zwischen den Schüssen: %s" % [takte_je_schuss])
+	regel = Waffenregel.new([4, 0])
+	var schuesse: int = 0
+	for i: int in 120:
+		schuesse += int(_schritt(regel, Eingabe.Taste.FEUER_NEU))
+	pruefe(schuesse in [12, 13], "Nach dem Feuerstoß gilt die normale Pause: %d Schüsse in 2 s" % schuesse)
+
+
+func test_feuerstoss_bricht_ab() -> void:
+	var regel: Waffenregel = Waffenregel.new([4, 0])
+	_schritt(regel, Eingabe.Taste.FEUER_NEU)
+	var drueben: Waffenregel = Waffenregel.new()
+	drueben.entpacke(regel.packe())
+	pruefe(drueben.salve_rest == 2, "Der Rest des Feuerstoßes reist mit")
+	_schritt(regel, Eingabe.Taste.PLATZ_2)
+	pruefe(regel.salve_rest == 0 and regel.pausen[0] > 0.4, "Wechseln bricht ab, die volle Pause bleibt: %f" % regel.pausen[0])
+	regel = Waffenregel.new([4, 0])
+	regel.magazine[0] = 2
+	_schritt(regel, Eingabe.Taste.FEUER_NEU)
+	_warte(regel, 0.3)
+	pruefe(regel.magazine[0] == 0 and regel.laedt(), "Ist das Magazin leer, lädt es nach")
+
+
+func test_fernrohr_ist_genau() -> void:
+	var regel: Waffenregel = Waffenregel.new([7, 0])
+	var stand: Bewegungszustand = Bewegungszustand.new()
+	stand.am_boden = true
+	pruefe(is_equal_approx(regel.streuwinkel(stand), 4.0), "aus der Hüfte 4 Grad")
+	regel.zielt = true
+	pruefe(absf(regel.streuwinkel(stand) - 0.04) < 0.0001, "durch das Fernrohr 0,04 Grad: %f" % regel.streuwinkel(stand))
+
+
+func test_jede_waffe_steht_in_einer_ausruestung() -> void:
+	var gesehen: Dictionary[int, bool] = {}
+	for a: Ausruestungsdaten in Ausruestungen.ALLE:
+		var nummern: Array[int] = a.nummern()
+		pruefe(nummern.size() == 2 and not nummern.has(-1) and nummern[0] != nummern[1], "%s hat zwei verschiedene Waffen: %s" % [a.anzeigename, a.waffen])
+		for nr: int in nummern:
+			gesehen[nr] = true
+	pruefe(gesehen.size() == Waffenregel.WAFFEN.size(), "alle Waffen sind zu haben: %s" % [gesehen.keys()])
+	pruefe(Ausruestungen.ALLE[0].nummern() == Waffenregel.STANDARD, "vorn steht die Ausrüstung, mit der man anfängt")
+	for kennung: StringName in Ausruestungen.FUER_BOTS:
+		pruefe(Ausruestungen.ALLE[Ausruestungen.nummer_von(kennung)].kennung == kennung, "Bots kennen %s" % kennung)
+
+
+func test_server_nimmt_nur_echte_ausruestungen() -> void:
+	var t: Teilnehmer = Teilnehmer.new()
+	t.waehle_ausruestung(4, 1)
+	pruefe(t.traegt == [6, 0] and t.waffe == 1, "Feuerschutz mit der P9 in der Hand: %s" % [t.traegt])
+	for unsinn: Variant in [-1, 99, "sturm", null, 2.5]:
+		t.waehle_ausruestung(unsinn, unsinn)
+	pruefe(t.traegt == [6, 0] and t.waffe == 1, "Unsinn ändert nichts: %s" % [t.traegt])
+
+
 func test_schuesse_verteilen_sich_gleichmaessig_im_kegel() -> void:
 	var innen: int = 0
 	for i: int in 4000:

@@ -6,6 +6,7 @@ extends GridContainer
 const REGLER: Array[Array] = [
 	[&"empfindlichkeit", "Mausempfindlichkeit", 0.1, 4.0, 0.05],
 	[&"empfindlichkeit_zielen", "Faktor beim Zielen", 0.2, 3.0, 0.05],
+	[&"empfindlichkeit_fernrohr", "Faktor im Fernrohr", 0.2, 3.0, 0.05],
 	[&"bildwinkel", "Bildwinkel (senkrecht)", 55.0, 90.0, 1.0],
 	[&"lautstaerke", "Lautstärke gesamt", 0.0, 1.0, 0.05],
 	[&"musik", "Musik", 0.0, 1.0, 0.05],

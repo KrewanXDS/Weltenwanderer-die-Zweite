@@ -1,19 +1,7 @@
 class_name Ausruestungsdaten
 extends Resource
 ## Zwei Waffen, mit denen man in die Runde geht. Je Ausrüstung eine Datei in regeln/ausruestungen/.
-## Verschickt wird nur die Nummer in ALLE, so kann niemand etwas anderes mitbringen.
-
-## Die ersten fünf stammen aus dem alten Spiel. Mit den letzten drei ist jede Waffe zu haben.
-const ALLE: Array[Ausruestungsdaten] = [
-	preload("res://regeln/ausruestungen/sturm.tres"),
-	preload("res://regeln/ausruestungen/stoss.tres"),
-	preload("res://regeln/ausruestungen/flinte.tres"),
-	preload("res://regeln/ausruestungen/schuetze.tres"),
-	preload("res://regeln/ausruestungen/schwer.tres"),
-	preload("res://regeln/ausruestungen/fernrohr.tres"),
-	preload("res://regeln/ausruestungen/jaeger.tres"),
-	preload("res://regeln/ausruestungen/prototyp.tres"),
-]
+## Alle zusammen stehen in waffen/ausruestungen.gd.
 
 @export var kennung: StringName
 @export var anzeigename: String
@@ -22,9 +10,8 @@ const ALLE: Array[Ausruestungsdaten] = [
 @export var waffen: Array[StringName] = []
 
 
-## Nummer in ALLE, unbekannte Kennungen ergeben die erste Ausrüstung.
-static func nummer_von(kennung_gesucht: StringName) -> int:
-	for i: int in ALLE.size():
-		if ALLE[i].kennung == kennung_gesucht:
-			return i
-	return 0
+## Die Waffen als Nummern nach Waffenregel.WAFFEN
+func nummern() -> Array[int]:
+	var liste: Array[int] = []
+	liste.assign(waffen.map(Waffenregel.nummer_von))
+	return liste

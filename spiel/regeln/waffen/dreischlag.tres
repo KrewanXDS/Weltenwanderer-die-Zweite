@@ -11,6 +11,7 @@ schaden = 30
 kugeln = 1
 schuss_je_sekunde = 2.2
 dauerfeuer = false
+salve = 3
 magazin = 24
 vorrat = 144
 nachladen = 2.5

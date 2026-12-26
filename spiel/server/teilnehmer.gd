@@ -73,6 +73,13 @@ func verlasse_runde() -> void:
 	_guthaben = 2.0
 
 
+## nr = Nummer in Ausruestungen.ALLE. Gilt ab dem nächsten Einstieg.
+func waehle_ausruestung(nr: Variant, platz: Variant) -> void:
+	if nr is int and nr >= 0 and nr < Ausruestungen.ALLE.size():
+		traegt = Ausruestungen.ALLE[nr].nummern()
+	waehle_waffe(platz)
+
+
 func waehle_waffe(platz: Variant) -> void:
 	if platz is int and platz >= 0 and platz < traegt.size():
 		waffe = platz

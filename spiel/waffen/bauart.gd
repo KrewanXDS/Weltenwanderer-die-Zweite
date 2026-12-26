@@ -21,14 +21,20 @@ extends Resource
 @export var huelse_schrot: bool = false
 ## Mitte der linken Hand, wie sie am Modell liegt
 @export var hand: Vector3 = Vector3.ZERO
+## Mitte der rechten Hand am Griff. Nur nötig, wenn sie den Verschluss führt.
+@export var hand_rechts: Vector3 = Vector3.ZERO
 ## Wohin die linke Hand beim Nachladen greift: Name -> Ort, Drehung (rad)
 @export var griffe: Dictionary[StringName, PackedVector3Array] = {}
 ## Teil, das beim Schuss zurückläuft, und sein Weg. Leer = keines
 @export var verschluss: StringName = &""
 @export var verschluss_weg: float = 0.0
 @export var verschluss_dauer: float = 0.09
+## Kammerverschluss: Erst dreht er sich so weit (rad), dann gleitet er zurück. Die rechte Hand führt ihn.
+@export var verschluss_dreh: float = 0.0
 ## Wird nach dem Schuss von Hand durchgeladen: so viel später läuft der Verschluss (Sekunden), 0 = selbsttätig
 @export var verschluss_nach: float = 0.0
+## Bewegungen der Waffe nach dem Schuss, solange nicht gezielt wird: von, bis (Sekunden), Drehung x, y, z, Ort x, y, z
+@export var nach: Array[PackedFloat32Array] = []
 ## Klang beim Durchladen von Hand
 @export var verschluss_klang: StringName = &""
 ## Teil, das die linke Hand vorn festhält und mitnimmt, zum Beispiel pumpe oder laeufe
@@ -43,6 +49,18 @@ static func von(kennung: StringName) -> Bauart:
 	if not _alle.has(kennung):
 		_alle[kennung] = load("res://waffen/bauarten/%s.tres" % kennung)
 	return _alle[kennung]
+
+
+## Haltung aus den Bewegungen nach dem Schuss, weich hin und zurück
+func nachhaltung(seit_schuss: float) -> Transform3D:
+	var dreh: Vector3 = Vector3.ZERO
+	var ort: Vector3 = Vector3.ZERO
+	for b: PackedFloat32Array in nach:
+		var k: float = (seit_schuss - b[0]) / (b[1] - b[0])
+		var wie: float = smoothstep(0.0, 1.0, k * 2.6) * smoothstep(0.0, 1.0, (1.0 - k) * 1.7)
+		dreh += Vector3(b[2], b[3], b[4]) * wie
+		ort += Vector3(b[5], b[6], b[7]) * wie
+	return Transform3D(Basis.from_euler(dreh), ort)
 
 
 func griff(name: StringName) -> Transform3D:

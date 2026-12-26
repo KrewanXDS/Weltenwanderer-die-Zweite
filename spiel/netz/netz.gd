@@ -27,7 +27,7 @@ signal spieler_bereit(kennung: int)
 signal spieler_gegangen(kennung: int)
 signal eingaben_erhalten(kennung: int, eingaben: Array[Eingabe])
 signal bereit_gemeldet(kennung: int, an: bool)
-signal waffe_gewaehlt(kennung: int, platz: int)
+signal ausruestung_gewaehlt(kennung: int, nr: int, platz: int)
 signal team_gewaehlt(kennung: int, team: int)
 signal runde_verlassen(kennung: int)
 ## Nur vom Anführer, das prüft der Server
@@ -36,7 +36,7 @@ signal runde_gestartet(kennung: int)
 signal runde_beendet(kennung: int)
 
 ## Bei jeder Änderung an den Nachrichten erhöhen.
-const PROTOKOLL: int = 6
+const PROTOKOLL: int = 7
 const NUR_HIER: String = "127.0.0.1"
 const PORT: int = 27420
 const KANAL_EINGABE: int = 1
@@ -134,9 +134,9 @@ func melde_bereit(an: bool) -> void:
 	_bereit.rpc_id(1, an)
 
 
-## Platz der Waffe, die man beim Einstieg in der Hand hält
-func waehle_waffe(platz: int) -> void:
-	_waffe.rpc_id(1, platz)
+## nr = Nummer in Ausruestungen.ALLE, platz = welche Waffe daraus man beim Einstieg in der Hand hält
+func waehle_ausruestung(nr: int, platz: int) -> void:
+	_ausruestung.rpc_id(1, nr, platz)
 
 
 ## 0 = zu den anderen Menschen
@@ -200,9 +200,9 @@ func _bereit(an: bool) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _waffe(platz: int) -> void:
+func _ausruestung(nr: int, platz: int) -> void:
 	if _absender() != 0:
-		waffe_gewaehlt.emit(_absender(), platz)
+		ausruestung_gewaehlt.emit(_absender(), nr, platz)
 
 
 @rpc("any_peer", "call_remote", "reliable")

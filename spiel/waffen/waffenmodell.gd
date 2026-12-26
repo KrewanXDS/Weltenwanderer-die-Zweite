@@ -12,7 +12,11 @@ const PUMPWEG: float = 0.075
 const TROMMELSCHRITT: float = PI / 3.0
 const TROMMELDAUER: float = 0.12
 ## Diese Teile bewegt nur das Nachladen. Zu Beginn jedes Bildes stehen sie in Ruhe.
-const LADETEILE: Array[StringName] = [&"magazin", &"trommel", &"laeufe", &"hebel", &"patronen_1", &"patronen_2", &"patronen_3", &"patrone_l", &"patrone_r", &"patrone"]
+const LADETEILE: Array[StringName] = [&"magazin", &"deckel", &"trommel", &"laeufe", &"hebel", &"patronen_1", &"patronen_2", &"patronen_3", &"patrone_l", &"patrone_r", &"patrone"]
+## Anteil der Bewegung, in dem sich ein Kammerverschluss nur dreht
+const DREHTEIL: float = 0.3
+## Die rechte Hand greift so viele Sekunden vor dem Durchladen zum Verschluss und ist so lange danach zurück.
+const GREIFEN: float = 0.15
 ## Lose Patrone in der Hand, sonst unsichtbar
 const LOSE: StringName = &"patrone"
 
@@ -97,6 +101,11 @@ func bewege_teile(plan: Ladeplan, k: float, leer: bool, seit_schuss: float) -> v
 	if teile.has(&"abzug"):
 		teile[&"abzug"].rotation.x = 0.28 * (1.0 - smoothstep(0.05, 0.12, seit_schuss))
 	links.transform = mitnahme(art.hand_teil)
+	var am_verschluss: float = 0.0
+	if art.verschluss_dreh > 0.0 and plan == null and not leer:
+		var ende: float = art.verschluss_nach + art.verschluss_dauer + GREIFEN
+		am_verschluss = smoothstep(art.verschluss_nach - GREIFEN, art.verschluss_nach, seit_schuss) * (1.0 - smoothstep(ende - 0.2, ende, seit_schuss))
+	fuehre_rechts(am_verschluss)
 	if plan != null:
 		plan.bewege(self, k)
 		_hand_zuletzt = links.transform
@@ -113,7 +122,9 @@ func loese_hand(anteil: float) -> void:
 ## 0 = zu, 1 = ganz hinten
 func schiebe_verschluss(offen: float) -> void:
 	if teile.has(art.verschluss):
-		teile[art.verschluss].position = ruhe[art.verschluss].origin + Vector3(0, 0, art.verschluss_weg * offen)
+		var weg: float = smoothstep(DREHTEIL, 1.0, offen) if art.verschluss_dreh > 0.0 else offen
+		var dreh: Basis = Basis(Vector3.BACK, art.verschluss_dreh * smoothstep(0.0, DREHTEIL, offen))
+		versetze(art.verschluss, Transform3D(dreh, Vector3(0, 0, art.verschluss_weg * weg)))
 
 
 ## Bewegt ein Teil aus seiner Ruhelage: gedreht um seinen eigenen Drehpunkt, dann verschoben.
@@ -141,6 +152,17 @@ func mitnahme(name: StringName) -> Transform3D:
 ## Platz der linken Hand vorn an der Waffe, als Ziel für fuehre_hand()
 func vorn() -> Transform3D:
 	return mitnahme(art.hand_teil) * Transform3D(Basis.IDENTITY, art.hand)
+
+
+## Legt die rechte Hand vom Griff an den Verschluss. Sie wandert mit dem Hebel, dreht sich aber kaum.
+func fuehre_rechts(anteil: float) -> void:
+	if art.verschluss_dreh <= 0.0:
+		return
+	var ziel: Transform3D = art.griff(&"verschluss")
+	ziel.origin = mitnahme(art.verschluss) * ziel.origin
+	var bogen: Vector3 = Vector3(0.03, 0.01, 0.0) * sin(anteil * PI)
+	var lage: Transform3D = Transform3D(Basis.IDENTITY, art.hand_rechts).interpolate_with(ziel, anteil)
+	rechts.transform = Transform3D(Basis.IDENTITY, bogen) * lage * Transform3D(Basis.IDENTITY, -art.hand_rechts)
 
 
 ## Führt die linke Hand von ihrem Platz vorn der Reihe nach zu den Zielen: [Lage der Hand, Anteil 0 bis 1]

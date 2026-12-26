@@ -26,6 +26,7 @@ layout_mode = 2
 theme_override_constants/separation = 18
 
 [node name="Titel" type="Label" parent="Mitte/Feld/Spalte"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Ueberschrift"
 text = "Pause"

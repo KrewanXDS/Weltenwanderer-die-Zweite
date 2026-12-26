@@ -23,6 +23,7 @@ const TAKTISCH: float = 0.82
 ## Hier gibt es kein Durchladen, das entfallen könnte.
 const IMMER_GLEICH: Array[StringName] = [&"einzeln", &"trommel", &"kipplauf"]
 const STREUUNG_ZIELEN: float = 0.35
+const STREUUNG_FERNROHR: float = 0.01
 const STREUUNG_BEWEGT: float = 1.6
 const STREUUNG_LUFT: float = 2.5
 const STREUUNG_HALTUNG: Dictionary[Bewegung.Haltung, float] = {
@@ -46,6 +47,8 @@ var laden_rest: float = 0.0
 var laden_dauer: float = 0.0
 ## Zählt jeden Schuss. Zusammen mit dem Startwert ergibt sie die Streuung.
 var schussnummer: int = 0
+## So viele Schüsse des laufenden Feuerstoßes kommen noch von selbst.
+var salve_rest: int = 0
 var zielt: bool = false
 ## In der Testhalle geht der Vorrat nie aus. Steht in der Karte, nicht im verschickten Zustand.
 var vorrat_endlos: bool = false
@@ -81,6 +84,7 @@ func laedt() -> bool:
 func bereite_vor(e: Eingabe, zustand: Bewegungszustand) -> void:
 	for i: int in 2:
 		if e.hat(Eingabe.Taste.PLATZ_1 if i == 0 else Eingabe.Taste.PLATZ_2) and i != platz:
+			_beende_salve()
 			platz = i
 			laden_rest = 0.0
 	if e.hat(Eingabe.Taste.NACHLADEN):
@@ -101,21 +105,33 @@ func schritt(e: Eingabe, zustand: Bewegungszustand, dt: float) -> bool:
 		if laden_rest == 0.0:
 			_fuelle_magazin()
 		return false
-	var druckt: bool = e.hat(Eingabe.Taste.FEUER) or e.hat(Eingabe.Taste.FEUER_NEU) if waffe().dauerfeuer else e.hat(Eingabe.Taste.FEUER_NEU)
+	if zustand.klettert:
+		_beende_salve()
+	var druckt: bool = e.hat(Eingabe.Taste.FEUER) or e.hat(Eingabe.Taste.FEUER_NEU) if waffe().dauerfeuer else salve_rest > 0 or e.hat(Eingabe.Taste.FEUER_NEU)
 	if not druckt or zustand.klettert or pausen[platz] > 0.00001:
 		return false
 	if magazine[platz] <= 0:
+		salve_rest = 0
 		beginne_nachladen()
 		return false
 	magazine[platz] -= 1
-	pausen[platz] += waffe().pause()
+	salve_rest = (salve_rest if salve_rest > 0 else waffe().salve) - 1
+	pausen[platz] += waffe().salvenpause if salve_rest > 0 else waffe().pause()
 	schussnummer += 1
 	return true
+
+
+## Bricht ein Feuerstoß ab, gilt trotzdem die volle Pause. Sonst schösse man mit schnellem Wechseln schneller.
+func _beende_salve() -> void:
+	if salve_rest > 0:
+		salve_rest = 0
+		pausen[platz] = waffe().pause()
 
 
 func beginne_nachladen() -> void:
 	if laedt() or magazine[platz] >= waffe().magazin or vorraete[platz] <= 0:
 		return
+	_beende_salve()
 	laden_dauer = waffe().nachladen * (TAKTISCH if magazine[platz] > 0 and not waffe().ladeart in IMMER_GLEICH else 1.0)
 	laden_rest = laden_dauer
 
@@ -134,7 +150,7 @@ func _fuelle_magazin() -> void:
 func streuwinkel(zustand: Bewegungszustand) -> float:
 	var winkel: float = waffe().streuung * STREUUNG_HALTUNG[zustand.echte_haltung()]
 	if zielt:
-		winkel *= STREUUNG_ZIELEN
+		winkel *= STREUUNG_FERNROHR if waffe().fernrohr else STREUUNG_ZIELEN
 	if zustand.laeuft:
 		winkel *= STREUUNG_BEWEGT
 	if not zustand.am_boden:
@@ -158,7 +174,7 @@ static func schussrichtung(blick: Basis, winkel: float, startwert: int, nummer: 
 
 
 func packe() -> Array:
-	return [platz, magazine, vorraete, pausen, laden_rest, laden_dauer, schussnummer, zielt, traegt].duplicate(true)
+	return [platz, magazine, vorraete, pausen, laden_rest, laden_dauer, schussnummer, zielt, traegt, salve_rest].duplicate(true)
 
 
 func entpacke(werte: Array) -> void:
@@ -171,3 +187,4 @@ func entpacke(werte: Array) -> void:
 	schussnummer = werte[6]
 	zielt = werte[7]
 	traegt.assign(werte[8])
+	salve_rest = werte[9]

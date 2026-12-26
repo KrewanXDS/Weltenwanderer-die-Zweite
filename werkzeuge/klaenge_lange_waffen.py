@@ -49,6 +49,8 @@ def alle(o: Path) -> dict:
     # Kammerverschluss: Mosin-Nagant. Auf = Griff hoch und zurück, zu = vor und Griff herunter
     k["kammer_auf"] = lambda: ks.mische(t(267895, 1.08, 0.13), t(267895, 1.55, 0.22, ab=0.14))
     k["kammer_zu"] = lambda: ks.mische(t(267895, 1.90, 0.20), t(267895, 2.26, 0.24, ab=0.17))
+    # Nach dem Schuss in einem Zug, passend zur Bewegung in waffen/bauarten/falkenauge.tres
+    k["kammer_repetiert"] = lambda: ks.mische(t(267895, 1.08, 0.13), t(267895, 1.55, 0.22, ab=0.26), t(267895, 1.90, 0.20, ab=0.46), t(267895, 2.26, 0.24, ab=0.64))
     k["kammer_magazin_raus"] = lambda: ks.mische(t(263513, 0.15, 0.34, tempo=0.9))
     k["kammer_magazin_rein"] = lambda: ks.mische(t(263513, 2.80, 0.30, tempo=0.88))
     # Energiezelle: Akku einer Kamera, darunter das Einrasten eines echten Magazins

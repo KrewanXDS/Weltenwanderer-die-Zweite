@@ -23,6 +23,7 @@ var _ausgeschieden: bool = false
 
 @onready var fadenkreuz: Fadenkreuz = %Fadenkreuz
 @onready var schaden: Schadensanzeige = %Schaden
+@onready var _fernrohr: Fernrohr = %Fernrohr
 @onready var _spielfeld: Control = %Spielfeld
 @onready var _waffe: Label = %Waffe
 @onready var _magazin: Label = %Magazin
@@ -158,6 +159,8 @@ static func beschreibe(schuss: Dictionary) -> String:
 func bild(dt: float, runde: Runde) -> void:
 	var wer: Steuerung = runde.steuerung
 	_spielfeld.show()
+	_fernrohr.visible = not _ausgeschieden and wer.ansicht.durchs_fernrohr()
+	fadenkreuz.im_fernrohr = _fernrohr.visible
 	fadenkreuz.visible = not _ausgeschieden
 	_zeige_waffe(wer.spieler.waffen)
 	_leben.text = str(runde.leben)
