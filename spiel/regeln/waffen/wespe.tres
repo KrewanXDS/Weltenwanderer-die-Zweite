@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Waffendaten" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://waffen/waffendaten.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kennung = &"wespe"
+anzeigename = "MPK-9"
+munition = "9 mm"
+schaden = 15
+kugeln = 1
+schuss_je_sekunde = 11.0
+dauerfeuer = true
+magazin = 30
+vorrat = 180
+nachladen = 1.9
+ladeart = &"magazin"
+ladeklang = &"gewehr"
+streuung = 2.6
+reichweite = 75.0
+zoom = 1.3
+kopf_faktor = 2.0
+rueckstoss = 0.006
