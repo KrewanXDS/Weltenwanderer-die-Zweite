@@ -1,0 +1,211 @@
+# Plan für den Neubau in Godot 4
+
+Weltenwanderer entsteht neu als Windows-Programm in Godot 4. Das alte Spiel (`DerSigi/weltenwanderer-spiel`) ist nur Vorlage, dort wird nichts geändert. Werte und Regeln stehen in `SPIELREGELN.md`, hier steht der Aufbau.
+
+Drei Grundsätze:
+1. **Wenig, aber richtig gut.** Eine Stufe wird fertig, bevor die nächste beginnt.
+2. **Der Server entscheidet.** Der Spieler schickt nur, was er drückt und wohin er schaut.
+3. **Werte stehen an einer Stelle.** Waffen, Haltungen und Modi sind Daten, kein Code.
+
+## 1. Übersicht: übernommen, neu gebaut, weggelassen
+
+### Übernommen
+| Was | Woher |
+|---|---|
+| Bewegung: Haltungen, Tempo, Sprung, Rutschen, Klettern, Untergründe | `SPIELREGELN.md` 1 |
+| Kamera, Zoom, Mausgefühl | `SPIELREGELN.md` 2 |
+| Alle zehn Waffen und das Messer mit Namen, Schaden, Streuung, Rückstoß, Nachladen | `SPIELREGELN.md` 3 bis 5 |
+| Regeln der Runden-Modi, Sprengsatz mit Kaufphase, Battle Royale mit Zone, Heilen, Aufhelfen | `SPIELREGELN.md` 6, 8, 9 |
+| Persönlichkeiten und Reaktionszeiten der Bots | `SPIELREGELN.md` 7 |
+| Echte Aufnahmen für Schüsse, Türen, Truhen (alle CC0) | `klaenge/`, Herkunft kommt nach `QUELLEN.md` |
+| Maße der Waffen und der Grundriss des Speicherviertels als Vorlage | Code unter MIT-Lizenz |
+
+### Neu gebaut
+| Was | Warum |
+|---|---|
+| Der ganze Code, in Godot mit GDScript | Das alte Spiel ist JavaScript im Browser |
+| Netzwerk | Früher meldete der Client Position, Treffer und Schaden selbst. Damit war Schummeln leicht |
+| Trefferberechnung auf dem Server | Folgt daraus |
+| Schießen der Bots | Früher wurde gewürfelt, jetzt zielen sie wirklich und schießen wie Menschen |
+| Alle Modelle: Waffen, Hände, Figuren, Karten | In Blender per Skript, als glTF. Die alten Modelle entstanden im Spielcode |
+| Karten | Eigene Szenen mit gebackener Beleuchtung und Wegen für die Bots |
+| Menü, Anzeigen, Einstellungen | Passend zur neuen Technik, zuerst nur das Nötige |
+| Bau der Exe und Selbst-Update | Ersetzt die Electron-App |
+
+### Weggelassen
+| Was | Warum |
+|---|---|
+| Browser-Version | Ziel ist die Windows-Exe |
+| Eingebautes Tailscale („Spielrunde“) | Eine normal installierte Tailscale-Verbindung funktioniert weiter |
+| Surf, Panzer, Kampfjet, Emotes, Werkstatt | Viel Aufwand, wenig Nutzen für den Kern |
+| Clans, tägliche Aufgaben, Kisten, Kosmetik-Shop, Skins nach Prominenten | Lohnt erst mit vielen Spielern. Bei echten Personen kommen Rechte dazu |
+
+### Zurückgestellt, nicht gestrichen
+- Karten nach echten Orten (zum Beispiel Himeji, Alcatraz, Ahrweiler) und die Großkarten Frostfjord, Rotfels, Mangrovendelta und Eisenhafen. Darüber entscheiden wir Karte für Karte. Der Modus Geldraub hängt an der Karte Notenbank und wartet mit ihr.
+- Capture the Flag, King of the Hill, Herrschaft und Marken sammeln. Die Regeln sind gesichert.
+- Gadgets, Autos, Boote, Hubschrauber, Zombies, Erfahrungspunkte: Stufe 8.
+
+## 2. Technik
+
+| Punkt | Festlegung |
+|---|---|
+| Engine | Godot **4.7.2-stable**, Standardfassung ohne .NET. 4.8 ist erst seit dem 10.12.2026 draußen, Wechsel frühestens mit 4.8.1 |
+| Sprache | GDScript mit festen Typen |
+| Grafik | Forward+ |
+| Physik | Jolt, 60 Takte je Sekunde |
+| Modelle | Blender 5.3 als Python-Paket `bpy` (braucht Python 3.13), Ausgabe `.glb` |
+| Version | `0.1.<Laufnummer>`, Stände beim Entwickeln tragen einen Bindestrich |
+| Namen | deutsch, klein mit Unterstrich, ohne Umlaute. Klassen in PascalCase |
+
+## 3. Ordnerstruktur
+
+```
+PLAN.md  SPIELREGELN.md  QUELLEN.md  NEUIGKEITEN.md  README.md
+.github/workflows/      Tests, Bau der Exe, Release
+modelle/skripte/        Blender-Skripte, je Modell eine Datei
+werkzeuge/              Hilfsskripte für Bau und Prüfung
+spiel/                  Godot-Projekt
+  project.godot  export_presets.cfg
+  start/                start.tscn: liest Argumente, prüft Updates, öffnet Menü oder Server
+  aktualisierung/       Selbst-Update
+  kern/                 Version, Startargumente, Einstellungen
+  regeln/               Werte als .tres: waffen/, haltungen, modi/, bots/
+  netz/                 Verbindung, Nachrichten, Snapshots, Vorhersage, Zurückspulen
+  server/               Ablauf einer Runde auf dem Server
+  spieler/              spieler.tscn, Bewegung, Kamera
+  waffen/               Schusslogik, Ansicht in der Hand, Nahkampf
+  bots/                 Wahrnehmen, Entscheiden, Zielen
+  modi/                 je Spielart ein Skript
+  karten/<id>/          je Karte eine Szene <id>.tscn mit ihren Dateien
+  oberflaeche/          Menü, Anzeigen, Einstellungen
+  assets/               modelle/, texturen/, klaenge/
+  tests/                nicht in der Exe enthalten
+```
+
+- Was zusammengehört, liegt zusammen. Skript und Szene haben denselben Namen.
+- `regeln/` enthält nur Zahlen. Wer den Schaden der P9 ändert, fasst keinen Code an.
+- Nach `assets/` kommt nur, wovon Quelle und Lizenz in `QUELLEN.md` stehen.
+- Fertige `.glb`-Dateien werden mit eingecheckt, damit der Bau der Exe kein Blender braucht.
+
+## 4. Szenen
+
+```
+start.tscn
+├─ Menü      → oberflaeche/hauptmenue.tscn
+└─ Runde
+   ├─ Karte      karten/<id>/<id>.tscn
+   ├─ Spieler    je Teilnehmer eine spieler.tscn
+   ├─ Modus      Punktestand und Regeln
+   └─ Anzeigen   nur beim Spieler, nicht auf dem Server
+```
+
+**`spieler.tscn`** ist für Menschen und Bots dieselbe Szene:
+
+```
+Spieler (CharacterBody3D)
+├─ Koerper        Kapsel, Höhe folgt der Haltung
+├─ Trefferkopf    Kugel, nur für Schüsse
+├─ Trefferkoerper Kapsel, nur für Schüsse
+├─ Auge           Kamera und Waffe in der Hand, nur beim eigenen Spieler
+└─ Figur          sichtbares Modell, nur bei anderen Spielern
+```
+
+Kollisionsebenen: 1 Welt, 2 Spieler, 3 Trefferkörper, 4 Türen, 5 Gegenstände.
+
+Die Bewegung ist ein eigener Baustein: aus Zustand, Eingabe und Zeitschritt wird der neue Zustand. Server und Client benutzen genau denselben Code, sonst klappt die Vorhersage nicht.
+
+## 5. Netzwerk
+
+**Ein Programm, zwei Rollen.** Mit `Weltenwanderer.exe --headless -- --server` läuft dieselbe Exe als Server ohne Bild. Auch wer allein spielt, bekommt im Hintergrund einen eigenen Server, der nur vom eigenen Rechner erreichbar ist. So gibt es nur einen Weg durch den Code. Der Server beendet sich, wenn 30 Sekunden niemand mehr da ist, und sucht beim Start nie nach Updates.
+
+| Richtung | Inhalt | Takt |
+|---|---|---|
+| Spieler → Server | Tasten, Blickrichtung, laufende Nummer, dazu die letzten zwei Eingaben noch einmal gegen Paketverlust | 60 je Sekunde |
+| Server → Spieler | Snapshot: Ort, Blick, Haltung, Waffe aller sichtbaren Spieler, dazu die letzte verarbeitete Eingabe | 30 je Sekunde |
+| Server → Spieler | Ereignisse: Treffer, Abschuss, Punktestand, Rundenende | sofort, zuverlässig |
+
+- **Übertragung:** ENet über UDP. Eingaben und Snapshots dürfen verloren gehen, Ereignisse nicht.
+- **Eigener Spieler:** bewegt sich sofort (Vorhersage). Weicht der Server mehr als wenige Zentimeter ab, wird ab dessen Stand neu gerechnet und das Bild weich angeglichen. Exakt gleich rechnen beide nie, das hat ein Probelauf gezeigt.
+- **Andere Spieler:** werden 100 ms verzögert und dazwischen weich gezeichnet.
+- **Treffer:** Der Server stellt die anderen dorthin zurück, wo der Schütze sie gesehen hat, höchstens 250 ms. Dann rechnet er Streuung, Strahl, Entfernung und Schaden.
+- **Streuung:** kommt aus einem gemeinsamen Startwert und der Schussnummer. Die Leuchtspur beim Schützen stimmt dadurch mit dem echten Schuss überein.
+- **Prüfungen:** Schusspause, Munition, Nachladen und Haltung führt der Server. Ungültige Eingaben verwirft er.
+- **Beitreten:** Client und Server vergleichen die Protokollnummer. Passt sie nicht, erscheint eine verständliche Meldung.
+- **Freunde:** im gleichen Netz oder über Tailscale per Adresse. Eine Vermittlung über das Internet kommt frühestens nach Stufe 6.
+
+## 6. Karten
+
+| Karte | Stufe | Zweck |
+|---|---|---|
+| `testkarte` | 1 | Laufen, Update prüfen |
+| `testhalle` | 2 | Schießen auf Papier, Stahl und Klappscheiben in bekannten Entfernungen, Stufen, Kanten und Rampen |
+| `viertel` (Speicherviertel) | 4 | erste echte Karte, 127 × 127 m |
+| `lindenau` (Lindenau-Insel) | 7 | Battle Royale, 1600 × 1600 m |
+
+Das **Speicherviertel** ist die erste echte Karte, weil es klein ist, für beide Teams gleich aufgebaut und auch zum Sprengsatz passt. In der Mitte steht das Diner, im Osten und Westen liegen die Lagerhäuser (Platz A und B), dazu Parkhäuser und je Team zehn Startplätze.
+
+Aufbau jeder Karte:
+- Modelle aus Blender als glTF. Einfache Kollisionskörper sind im Modell mit `-colonly` benannt, Godot übernimmt sie beim Import.
+- `NavigationRegion3D` für die Wege der Bots, vorab berechnet.
+- Startplätze, Bombenplätze und Punkte sind Markierungen in der Szene und damit im Editor sichtbar.
+- Der Untergrund (Straße, Wiese, Sand) hängt als Eigenschaft an der Kollision.
+- Licht: gebackene Lightmaps auf kleinen Karten. Für die Insel wird das in Stufe 7 neu entschieden.
+- Ein Test je Karte prüft Startplätze, Wege zwischen allen Zielen und Löcher im Boden.
+
+## 7. Waffen
+
+- Jede Waffe ist eine Datei in `regeln/waffen/`, zum Beispiel `grenzer.tres` für das AR-556. Die Kennungen bleiben wie im alten Spiel.
+- **Drei getrennte Teile:** Die *Regel* (Pause, Magazin, Nachladen, Streuung) läuft auf Server und Client. Der *Treffer* läuft nur auf dem Server. Die *Ansicht* (Hände, Mündungsfeuer, Hülsen, Klang) läuft nur beim Spieler.
+- Modelle entstehen in Blender im echten Maß. Magazin, Schlitten und Abzug sind eigene Teile, damit das Nachladen glaubwürdig aussieht.
+- Klänge kommen aus den alten CC0-Aufnahmen, nah und fern getrennt.
+- Reihenfolge: AR-556 und P9 in Stufe 2, die übrigen acht und das Messer in Stufe 5.
+
+## 8. Bots
+
+Ein Bot ist auf dem Server ein Spieler, dessen Eingaben nicht aus dem Netz kommen, sondern aus einem Skript. Er läuft, zielt und schießt nach denselben Regeln und kann nichts, was ein Mensch nicht kann.
+
+1. **Wahrnehmen:** Sichtlinie, Blickwinkel, Gehör, Reaktionszeit. Die Sicht wird verteilt über mehrere Takte geprüft, damit der Server nicht stockt.
+2. **Entscheiden:** angreifen, Deckung suchen, zurückziehen, Ziel des Modus verfolgen. Die Persönlichkeit gewichtet das.
+3. **Handeln:** Weg über die Navigation, mit begrenztem Tempo drehen, mit Fehlwinkel zielen, abdrücken.
+
+In Stufe 4 gibt es drei Persönlichkeiten: stürmisch, taktisch und vorsichtig. Zehn Teilnehmer sind dort das Maß. Für das Battle Royale messen wir vor Stufe 7, wie viele Bots ein normaler Rechner trägt. In einem Probelauf brauchten 90 bewegte Körper auf leerer Fläche etwa 1,7 ms je Takt, das Denken und die Sichtprüfung kommen noch dazu.
+
+## 9. Tests, Bau und Release
+
+- Tests laufen ohne Zusatzpaket: `godot --headless --path spiel -s res://tests/lauf.gd`. Schlägt einer fehl, endet der Aufruf mit einem Fehler und der Bau stoppt.
+- Zu jeder Änderung gehört ein Test. Werte werden gegen die Zahlen aus `SPIELREGELN.md` geprüft, zum Beispiel: AR-556 schaltet mit fünf Körpertreffern aus, der Sprung ist 1,09 m hoch.
+- Für das Netzwerk startet der Test einen Server und einen Client als eigene Prozesse, auch mit künstlicher Verzögerung und Paketverlust.
+- Zu jeder Änderung gehört ein Eintrag in `NEUIGKEITEN.md`, auf Deutsch und aus Sicht der Spieler.
+- Jeder Merge auf `main` baut die Windows-Exe und veröffentlicht sie als Release. Das Spiel aktualisiert sich beim Start selbst und startet ohne Internet einfach die vorhandene Version.
+
+## 10. Fahrplan
+
+| Stufe | Inhalt | Fertig, wenn |
+|---|---|---|
+| 1 | Grundprojekt, Testkarte, Exe, Selbst-Update | ein Update von Version A auf B im Test klappt |
+| 2 | Bewegung, Kamera, AR-556, P9, Testhalle | sich Laufen und Schießen gut anfühlt und der Server jeden Treffer berechnet |
+| 3 | Netzwerk mit Vorhersage und Zurückspulen, Beitreten per Adresse | zwei Spieler sich bei 100 ms Verzögerung sauber treffen |
+| 4 | Speicherviertel, Team-Deathmatch, Bots | eine Runde 5 gegen 5 allein oder mit Freunden Spaß macht |
+| 5 | übrige Waffen, Messer, Deathmatch, Gungame | alle zehn Waffen Modell, Klang und Test haben |
+| 6 | Sprengsatz mit Kaufphase und Rauch | eine ganze Partie bis sieben Siege läuft |
+| 7 | Lindenau-Insel, Battle Royale | eine Runde mit Absprung, Beute und Zone flüssig läuft |
+| 8 | Gadgets, Fahrzeuge, Zombies, Fortschritt | wird einzeln geplant |
+
+Stufe 2 benutzt schon die Trennung in Server und Client, aber noch die einfache Fassung: ein Spieler, keine Verzögerung. Vorhersage, Zurückspulen und mehrere Spieler kommen in Stufe 3 dazu.
+
+Das Battle Royale kommt spät, weil es die größte Karte, die meisten Bots und die meiste Beute braucht. Mit den kleinen Runden ist das Spiel viel früher spielbar.
+
+## 11. Was Version 3.0 des alten Spiels anders macht
+
+Version 3.0 liegt im alten Repo auf dem Branch `version-3` (geprüft: `f3aa269`), ist aber noch nicht veröffentlicht, und ihre Werte sind noch nicht endgültig. `SPIELREGELN.md` folgt deshalb dem veröffentlichten Stand.
+
+**Gleich geblieben** sind die Werte für Bewegung, Kamera, Waffen, Messer, Kaufpreise, Zone, Gadgets, Fahrzeuge und Zombies. Die Stufen 1 bis 3 sind also nicht betroffen.
+
+| Neu in 3.0 | Umgang im Neubau |
+|---|---|
+| Feste Teilnehmerzahl: 5 gegen 5, ohne Teams zehn, Battle Royale 100, Bots füllen auf | 5 gegen 5 und zehn übernehmen wir gleich. Über die 100 entscheidet die Messung vor Stufe 7 |
+| Westen und Helme in drei Stufen, Reparatursatz | vor Stufe 7 entscheiden |
+| Zwölf Waffenaufsätze, nie mehr Schaden | frühestens nach Stufe 5. Das Waffenmodell bekommt dafür feste Ansatzpunkte |
+| Inventarfenster, Aufträge, Händler, Rückkehrportal, Lieferungen, mehr Truhen | vor Stufe 7 entscheiden |
+| Kartenabstimmung, Rundenauswertung, Musik und Erzähler | nach Stufe 4 möglich |
+| Waffen-Skins, Reisepass, Basislager-Menü | nicht geplant |
