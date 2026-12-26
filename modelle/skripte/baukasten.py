@@ -33,6 +33,8 @@ STOFFE = {
     "leder": (0x2A2623, 0.72, 0.0, 0, 0.35, 1.0),
     "holz": (0x8A6A45, 0.70, 0.0, 0, 0.3, 1.0),
     "papier": (0xD9D3C2, 0.95, 0.0, 0, 0.0, 0.3),
+    "visier": (0x1A2024, 0.10, 0.0, 0, 0.0, 0.1),
+    "gewebe": (0x55543F, 0.95, 0.0, 0, 0.15, 1.0),
     "farbe": (0xB8372A, 0.50, 0.0, 0, 0.8, 0.8),
 }
 NAMEN = list(STOFFE)
@@ -390,6 +392,24 @@ def _knoten(baum, art, *ein, **eig):
     return k
 
 
+def _tarnmuster(t, ort, farbknoten):
+    """Fleckmuster aus vier Tönen, wo das Attribut "farbe" Alpha 0 hat. Sonst bleibt die Farbe."""
+    ton = farbknoten.outputs["Color"]
+    for i, (faktor, grenze) in enumerate((((0.50, 0.55, 0.50), 0.53), ((1.75, 1.55, 1.30), 0.585), ((0.22, 0.23, 0.22), 0.625))):
+        lage = _knoten(t, "ShaderNodeMapping", ort, (3.7 * i, 1.9 * i, 5.3 * i), None, (1.0, 1.0, 1.7)).outputs[0]
+        fleck = _knoten(t, "ShaderNodeTexNoise", lage, None, 11 + 3 * i, 3).outputs[0]
+        kante = _knoten(t, "ShaderNodeMapRange", fleck, grenze, grenze + 0.012, 0.0, 1.0).outputs[0]
+        neu = _knoten(t, "ShaderNodeVectorMath", farbknoten.outputs["Color"], faktor, operation="MULTIPLY").outputs[0]
+        misch = _knoten(t, "ShaderNodeMix", kante, data_type="RGBA")
+        t.links.new(ton, misch.inputs[6])
+        t.links.new(neu, misch.inputs[7])
+        ton = misch.outputs[2]
+    wahl = _knoten(t, "ShaderNodeMix", farbknoten.outputs["Alpha"], data_type="RGBA")
+    t.links.new(ton, wahl.inputs[6])
+    t.links.new(farbknoten.outputs["Color"], wahl.inputs[7])
+    return wahl.outputs[2]
+
+
 def _backmaterial():
     """Material, das aus den Attributen Farbe, Rauheit, Metall und Normale mit Abnutzung rechnet."""
     mat = bpy.data.materials.new("backen")
@@ -398,12 +418,13 @@ def _backmaterial():
     t.nodes.clear()
     rechne = lambda op, *a: _knoten(t, "ShaderNodeMath", *a, operation=op).outputs[0]
     attr = lambda n: _knoten(t, "ShaderNodeAttribute", attribute_name=n)
-    farbe, werte, mehr = attr("farbe").outputs["Color"], attr("werte"), attr("mehr")
+    farbknoten, werte, mehr = attr("farbe"), attr("werte"), attr("mehr")
     w = _knoten(t, "ShaderNodeSeparateColor", werte.outputs["Color"]).outputs  # Rauheit, Metall, Abrieb
     m = _knoten(t, "ShaderNodeSeparateColor", mehr.outputs["Color"]).outputs  # Körnung, Muster, Leuchten
     ort = _knoten(t, "ShaderNodeTexCoord").outputs["Object"]
     rausch = lambda sk, det=4: _knoten(t, "ShaderNodeTexNoise", ort, None, sk, det).outputs[0]
     fein, mittel, grob = rausch(900, 2), rausch(120), rausch(22)
+    farbe = _tarnmuster(t, ort, farbknoten)
     ao = _knoten(t, "ShaderNodeAmbientOcclusion", None, 0.03, samples=8).outputs["AO"]
     eng = _knoten(t, "ShaderNodeAmbientOcclusion", None, 0.006, samples=8).outputs["AO"]
     # Kanten: Abweichung zwischen echter und abgerundeter Normale, nur außen (enge Verdeckung schließt Fugen aus)
@@ -449,15 +470,27 @@ def _backmaterial():
     return mat, t, aus, wege
 
 
-def backen(obj, name, textur, proben, mit_glut=False):
-    """Backt die Texturen für obj (UVs vorhanden) und gibt das fertige glTF-Material zurück."""
+def backen(obj, name, textur, proben, mit_glut=False, fein=None):
+    """Backt die Texturen für obj (UVs vorhanden) und gibt das fertige glTF-Material zurück.
+
+    fein = feineres Netz mit den Attributen. Seine Form landet dann als Normalen auf obj."""
     s = bpy.context.scene
     s.cycles.samples = proben
     mat, t, aus, wege = _backmaterial()
+    ziel = t
+    bpy.ops.object.select_all(action="DESELECT")
+    if fein is not None:
+        leer = bpy.data.materials.new("ziel")
+        leer.use_nodes = True
+        ziel = leer.node_tree
+        fein.data.materials.clear()
+        fein.data.materials.append(mat)
+        fein.select_set(True)
     obj.data.materials.clear()
-    obj.data.materials.append(mat)
+    obj.data.materials.append(mat if fein is None else leer)
     bpy.context.view_layer.objects.active = obj
     obj.select_set(True)
+    auswahl = {} if fein is None else {"use_selected_to_active": True, "cage_extrusion": 0.012, "max_ray_distance": 0.03}
     bilder = {}
     for art, quelle in wege.items():
         if art == "glut" and not mit_glut:
@@ -465,12 +498,12 @@ def backen(obj, name, textur, proben, mit_glut=False):
         g = textur if art != "glut" else textur // 4
         bild = bpy.data.images.new(f"{name}_{art}", g, g, alpha=False)
         bild.colorspace_settings.name = "sRGB" if art in ("farbe", "glut") else "Non-Color"
-        k = t.nodes.new("ShaderNodeTexImage")
+        k = ziel.nodes.new("ShaderNodeTexImage")
         k.image = bild
-        t.nodes.active = k
+        ziel.nodes.active = k
         t.links.new(quelle, aus.inputs[0])
         s.cycles.samples = proben if art != "glut" else 1
-        bpy.ops.object.bake(type="NORMAL" if art == "normal" else "EMIT")
+        bpy.ops.object.bake(type="NORMAL" if art == "normal" else "EMIT", **auswahl)
         bilder[art] = bild
     fertig = bpy.data.materials.new(name)
     fertig.use_nodes = True
@@ -504,8 +537,8 @@ def backen(obj, name, textur, proben, mit_glut=False):
     return fertig
 
 
-def attribute_setzen(netz, farben, stoffe):
-    """Farbe und Werkstoffwerte je Fläche ans Netz hängen."""
+def attribute_setzen(netz, farben, stoffe, tarn=None):
+    """Farbe und Werkstoffwerte je Fläche ans Netz hängen. tarn = Flächen mit Tarnmuster (wahr/falsch)."""
     tab = np.array([[s[1], s[2], s[4], s[5], s[3] / 10, 1.0 if n == "glut" else 0.0] for n, s in STOFFE.items()])[np.array(stoffe)]
     n = len(netz.polygons)
     for name, werte in (("farbe", np.asarray(farben)), ("werte", tab[:, 0:3]), ("mehr", tab[:, 3:6])):
@@ -513,6 +546,8 @@ def attribute_setzen(netz, farben, stoffe):
         lae = np.empty(n, int)
         netz.polygons.foreach_get("loop_total", lae)
         voll = np.concatenate([werte, np.ones((n, 1))], axis=1)
+        if name == "farbe" and tarn is not None:
+            voll[np.asarray(tarn), 3] = 0.0
         a.data.foreach_set("color", np.repeat(voll, lae, axis=0).astype(np.float32).ravel())
 
 
@@ -603,8 +638,8 @@ def _fertigstellen(k, name, ziel, textur, proben, kantenwinkel):
     return wurzel
 
 
-def ausgeben(ziel):
+def ausgeben(ziel, **mehr):
     os.makedirs(os.path.dirname(ziel), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=ziel, export_format="GLB", export_image_format="JPEG", export_jpeg_quality=92,
-                              export_apply=True, export_yup=True, export_animations=False, export_tangents=True)
+                              export_apply=True, export_yup=True, export_animations=False, export_tangents=True, **mehr)
     print("geschrieben:", ziel, os.path.getsize(ziel) // 1024, "KB")
