@@ -5,6 +5,8 @@ extends Node3D
 
 ## strahl kommt aus Trefferrechnung.finde()
 signal geschossen(strahl: Dictionary)
+## Das Messer holt aus. strahl ist beim Treffer das, was Nahkampf.finde() liefert, vorher leer.
+signal geschlagen(strahl: Dictionary)
 signal schritt_getan(staerke: float)
 signal gelandet(tempo: float)
 
@@ -20,7 +22,7 @@ const WIPPEN: Vector2 = Vector2(0.014, 0.016)
 const EINMAL: Dictionary[StringName, Eingabe.Taste] = {
 	&"springen": Eingabe.Taste.SPRINGEN, &"ducken": Eingabe.Taste.DUCKEN, &"liegen": Eingabe.Taste.LIEGEN,
 	&"feuer": Eingabe.Taste.FEUER_NEU, &"nachladen": Eingabe.Taste.NACHLADEN,
-	&"platz_1": Eingabe.Taste.PLATZ_1, &"platz_2": Eingabe.Taste.PLATZ_2, &"benutzen": Eingabe.Taste.BENUTZEN,
+	&"platz_1": Eingabe.Taste.PLATZ_1, &"platz_2": Eingabe.Taste.PLATZ_2, &"platz_3": Eingabe.Taste.PLATZ_3, &"benutzen": Eingabe.Taste.BENUTZEN,
 }
 const GEHALTEN: Dictionary[StringName, Eingabe.Taste] = {
 	&"sprinten": Eingabe.Taste.SPRINTEN, &"feuer": Eingabe.Taste.FEUER, &"zielen": Eingabe.Taste.ZIELEN
@@ -130,7 +132,9 @@ func _unhandled_input(ereignis: InputEvent) -> void:
 		if ereignis.is_action_pressed(name):
 			_gedrueckt |= EINMAL[name]
 	if ereignis.is_action_pressed(&"platz_wechseln"):
-		_gedrueckt |= Eingabe.Taste.PLATZ_2 if spieler.waffen.platz == 0 else Eingabe.Taste.PLATZ_1
+		var rad: InputEventMouseButton = ereignis as InputEventMouseButton
+		var weiter: int = -1 if rad != null and rad.button_index == MOUSE_BUTTON_WHEEL_UP else 1
+		_gedrueckt |= Waffenregel.TASTEN[posmod(spieler.waffen.platz + weiter, spieler.waffen.traegt.size())]
 
 
 func _drehe(maus: Vector2) -> void:
@@ -153,6 +157,9 @@ func _physics_process(dt: float) -> void:
 	if schoss:
 		geschossen.emit(Trefferrechnung.finde(spieler, startwert, sichtbare.call()))
 		nick = minf(nick + spieler.waffen.rueckstoss(zustand), Eingabe.NICK_MAX)
+	elif spieler.waffen.klinge != Waffenregel.Klinge.NICHTS:
+		var trifft: bool = spieler.waffen.klinge == Waffenregel.Klinge.TRIFFT
+		geschlagen.emit(Nahkampf.finde(spieler, spieler.waffen.sticht, sichtbare.call()) if trifft else {})
 	_merke(e)
 
 	_ruhe.takt(dt, zustand.ort.y - ort_alt.y, zustand.am_boden, spieler.auge().y - zustand.ort.y)

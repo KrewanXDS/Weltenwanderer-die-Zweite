@@ -33,6 +33,7 @@ func _ready() -> void:
 	Netz.stand_erhalten.connect(_merke_stand)
 	Netz.schuss_erhalten.connect(_melde_schuss)
 	Netz.fremdschuss_erhalten.connect(_merke_fremdschuss)
+	Netz.fremdhieb_erhalten.connect(_merke_fremdhieb)
 	Netz.schaden_erhalten.connect(_nimm_schaden)
 	Netz.ausgeschaltet.connect(_melde_ausgeschaltet)
 	Netz.ziel_erhalten.connect(_stelle_ziel)
@@ -41,6 +42,7 @@ func _ready() -> void:
 	Sitzung.raum_geaendert.connect(_merke_raum)
 	Sitzung.leute_geaendert.connect(_merke_leute)
 	steuerung.geschossen.connect(_zeige_schuss)
+	steuerung.geschlagen.connect(_zeige_hieb)
 	steuerung.schritt_getan.connect(func(staerke: float) -> void: Klang.spiele(&"schritt", self, linear_to_db(staerke) - 6.0, 0.08))
 	steuerung.gelandet.connect(func(tempo: float) -> void: Klang.spiele(&"landung", self, linear_to_db(clampf(tempo / 7.0, 0.2, 1.0)) - 5.0))
 	steuerung.ansicht.klang.connect(_spiele_waffenklang)
@@ -191,6 +193,28 @@ func _zeige_schuss(strahl: Dictionary) -> void:
 		Klang.spiele(&"leer", self, -8.0)
 
 
+## Das eigene Messer holt aus (strahl ist leer) oder trifft.
+func _zeige_hieb(strahl: Dictionary) -> void:
+	if not strahl.is_empty():
+		wirkung.zeige_hieb(strahl)
+		return
+	var bahn: int = Messerbahn.von(spieler.waffen)
+	steuerung.ansicht.schlage(bahn)
+	Klang.spiele(&"messer_stich" if bahn == Messerbahn.STICH else &"messer_hieb", self, -4.0, 0.06)
+
+
+func _merke_fremdhieb(nr: int, takt: int, was: int, ort: Vector3) -> void:
+	if mitspieler.has(nr):
+		mitspieler[nr].merke_schuss({"takt": takt, "hieb": was, "ort": ort})
+
+
+func _zeige_fremdhieb(wer: Mitspieler, hieb: Dictionary) -> void:
+	if hieb.hieb <= Messerbahn.STICH:
+		Klang.spiele_am_ort(&"messer_stich" if hieb.hieb == Messerbahn.STICH else &"messer_hieb", hieb.ort, self, -5.0)
+	else:
+		wirkung.zeige_hieb(_finde_einschlag(wer.lage, {"ort": hieb.ort, "am_koerper": hieb.hieb == Messerbahn.TREFFER}))
+
+
 func _melde_schuss(schuss: Dictionary) -> void:
 	if _zaehlt:
 		Bilanz.zaehle_schuss(schuss)
@@ -207,6 +231,9 @@ func _merke_fremdschuss(nr: int, takt: int, waffe: int, ort: Vector3, am_koerper
 
 
 func _zeige_fremdschuss(wer: Mitspieler, schuss: Dictionary) -> void:
+	if schuss.has("hieb"):
+		_zeige_fremdhieb(wer, schuss)
+		return
 	var muendung: Vector3 = wer.figur.muendung()
 	var waffe: Waffendaten = Waffenregel.WAFFEN[clampi(schuss.waffe, 0, Waffenregel.WAFFEN.size() - 1)]
 	Klang.spiele_am_ort(waffe.kennung, muendung, self, 4.0)

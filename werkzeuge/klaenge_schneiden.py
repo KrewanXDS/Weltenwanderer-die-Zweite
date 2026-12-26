@@ -21,6 +21,7 @@ ZIEL = Path(__file__).resolve().parent.parent / "spiel/assets/klaenge"
 # Lautheit der lautesten 80 ms in dB. Schüsse stehen vorn, Schritte und Griffe bleiben darunter.
 LAUTHEIT = {
     "grenzer": -13, "stechling": -14, "magazin": -20, "schlitten": -19, "leer": -23, "waffe_ziehen": -25,
+    "messer_hieb": -21, "messer_stich": -20, "messer_treffer": -16, "messer_wand": -18, "messer_ziehen": -25,
     "beton": -17, "stahl": -13, "papier": -21, "koerper": -17, "klapp": -16, "schritt": -24, "landung": -20,
 }
 _geladen: dict = {}
@@ -176,6 +177,17 @@ def alle(o: Path) -> dict:
             t(465299, v, 0.24, tief=60), t(456428, s, 0.16, -7, tief=500), druck=1.4)
     for i, von in enumerate((0.44, 1.97, 4.93), 1):
         k[f"landung_{i}"] = lambda v=von: mische(t(558477, v, 0.4, tief=45), t(465299, 5.03, 0.24, -4, tempo=0.8), druck=1.5)
+    # Messer: Luftzug beim Ausholen, Schnitt mit dumpfem Körper darunter, Klinge gegen Wand
+    for i, von in enumerate((0.98, 2.17, 4.71), 1):
+        k[f"messer_hieb_{i}"] = lambda v=von: t(507470, v, 0.26, tempo=1.15, tief=200)[1]
+    k["messer_stich"] = lambda: mische(t(507466, 0.24, 0.30, tief=200), t(507470, 2.17, 0.30, -6, tempo=0.85, tief=120))
+    for i, (von, dumpf) in enumerate(((45.60, 0.90), (32.82, 2.55), (40.61, 4.12)), 1):
+        k[f"messer_treffer_{i}"] = lambda v=von, d=dumpf: mische(
+            t(635049, v, 0.22, tief=150), t(344409, d, 0.20, -3), druck=1.6)
+    for i, tempo in enumerate((1.0, 0.88), 1):
+        k[f"messer_wand_{i}"] = lambda p=tempo: mische(
+            t(259547, 0.10, 0.40, tempo=p, tief=250), t(321478, 0.44, 0.25, -7, tempo=p), druck=1.5)
+    k["messer_ziehen"] = lambda: t(615789, 0.05, 0.40, tief=250)[1]
     # Schüsse: mehrere echte Schüsse je Waffe, jede Fassung aus einem anderen Paar
     ar, ppq = o / "schuesse/AR-15", o / "schuesse/Walther PPQ"
     for i, (nah, fern, tempo) in enumerate(((0.70, 0.54, 1.0), (5.64, 3.91, 1.0), (0.70, 3.91, 0.97), (5.64, 0.54, 0.97)), 1):

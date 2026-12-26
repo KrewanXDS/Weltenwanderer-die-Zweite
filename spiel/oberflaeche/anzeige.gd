@@ -285,6 +285,8 @@ static func rang(leute: Array, ich: int, ziel: int) -> String:
 
 func _zeige_waffe(waffen: Waffenregel) -> void:
 	_waffe.text = waffen.waffe().anzeigename
+	_magazin.visible = not waffen.waffe().ist_nahkampf()
+	_vorrat.visible = _magazin.visible
 	_magazin.text = str(waffen.magazine[waffen.platz])
 	_magazin.modulate = WARNUNG if waffen.magazine[waffen.platz] * 4 <= waffen.waffe().magazin else Color.WHITE
 	var vorrat: String = "∞" if waffen.vorrat_endlos else str(waffen.vorraete[waffen.platz])

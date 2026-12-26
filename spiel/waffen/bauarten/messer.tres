@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Bauart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://waffen/bauart.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+gewehr = false
+huefte = Vector3(0.15, -0.165, -0.4)
+blitz = 0.0
+huelse = 0.0
+faengt = false

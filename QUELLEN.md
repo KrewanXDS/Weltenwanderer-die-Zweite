@@ -52,6 +52,13 @@ Alle Aufnahmen stehen unter CC0 1.0 (gemeinfrei). Die Nennung ist freiwillig.
 | `schritt_*`, `landung_*` | [Concrete Footsteps](https://freesound.org/s/465299/) | SoftDistortionFX |
 | `schritt_*` | [footsteps on surfaced road in boots](https://freesound.org/s/456428/) | Frigus_XIII |
 | `landung_*` | [Footsteps_Mountain_Boots_Rock_Jump_Sequence_Mono](https://freesound.org/s/558477/) | Nox_Sound |
+| `messer_hieb_*`, `messer_stich` | [Several low fast swooshes](https://freesound.org/s/507470/) | Danjocross |
+| `messer_stich` | [Clean fast Swoosh](https://freesound.org/s/507466/) | Danjocross |
+| `messer_treffer_*` | [Flesh Stabs and Slashes 2](https://freesound.org/s/635049/) | sillygrizzlies |
+| `messer_treffer_*` | [Three Flesh Impacts](https://freesound.org/s/344409/) | jawbutch |
+| `messer_wand_*` | [Knife jab to steel](https://freesound.org/s/259547/) | nicktermer |
+| `messer_wand_*` | [Concrete Hit 2](https://freesound.org/s/321478/) | dslrguide |
+| `messer_ziehen` | [Unsheathing Dagger](https://freesound.org/s/615789/) | zajichavez |
 
 ## Altes Weltenwanderer
 

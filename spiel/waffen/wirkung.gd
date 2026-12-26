@@ -65,6 +65,21 @@ func zeige_schuss(strahl: Dictionary, muendung: Vector3) -> void:
 	Klang.spiele_am_ort(KLAENGE[stoff], strahl.ort, self, 0.0 if stoff == Stoff.STAHL else -4.0)
 
 
+## Die Klinge trifft. strahl kommt aus Nahkampf.finde().
+func zeige_hieb(strahl: Dictionary) -> void:
+	if not strahl.has("normale"):
+		return
+	var ziel: Ziel = Ziel.von_koerper(strahl.get("koerper"))
+	var stoff: Stoff = Stoff.KOERPER if strahl.has("gegner") else Stoff.BETON
+	if ziel != null:
+		stoff = Stoff.PAPIER if ziel.art == Ziel.Art.PAPIER else Stoff.STAHL
+		ziel.zeige_treffer(strahl.ort, 1.0)
+	elif strahl.get("koerper") != null:
+		stoff = STOFFE.get(StringName((strahl.koerper as Node).get_meta(&"stoff", &"")), Stoff.BETON)
+	_zeige_splitter(strahl.ort, strahl.normale, stoff)
+	Klang.spiele_am_ort(&"messer_treffer" if strahl.has("gegner") else &"messer_wand", strahl.ort, self, -3.0)
+
+
 func wirf_huelse(ort: Vector3, basis_kamera: Basis, tempo: Vector3, laenge: float) -> void:
 	var huelse: Huelse = HUELSE.instantiate()
 	add_child(huelse)

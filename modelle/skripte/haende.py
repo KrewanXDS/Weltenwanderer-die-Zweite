@@ -379,11 +379,11 @@ def haltungen(name, K):
     return r, l
 
 
-def marke(name, h):
-    """Leeres Objekt am Handgelenk, umgerechnet aus den Achsen von Godot."""
+def marke(name, h, ort=None):
+    """Leeres Objekt am Handgelenk oder an ort, umgerechnet aus den Achsen von Godot."""
     A = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
     o = bpy.data.objects.new(name, None)
-    o.matrix_world = Matrix.Translation(A @ h.ort) @ (A @ h.R @ A.transposed()).to_4x4()
+    o.matrix_world = Matrix.Translation(A @ Vector(ort or h.ort)) @ (A @ h.R @ A.transposed()).to_4x4()
     bpy.context.scene.collection.objects.link(o)
 
 
@@ -394,31 +394,46 @@ def baue(name, textur, proben, ziel, figur=False):
     ellbogen = {"stechling": ((0.18, -0.45, 0.20), (-0.25, -0.45, 0.10)), "grenzer": ((0.20, -0.26, 0.33), (-0.17, -0.34, 0.02))}[name]
     # Zu starker Bogen hebt den Ärmel beim Zielen ins Bild
     bogen = {"stechling": 0.18, "grenzer": 0.35}[name]
-    if figur:
-        R, L = (objekt(n, [baue_hand(h)], 0.045) for n, h in (("rechts", r), ("links", l)))
-    else:
-        R = objekt("rechts", [baue_hand(r), baue_aermel(r, ellbogen[0], bogen)])
-        L = objekt("links", [baue_hand(l), baue_aermel(l, ellbogen[1], bogen)])
-    # Beide zusammen auf eine UV-Karte backen und danach wieder trennen
-    for o, w in ((R, 0), (L, 1)):
+    schreibe(name, {"rechts": (r, ellbogen[0]), "links": (l, ellbogen[1])}, bogen, textur, proben, ziel, figur)
+
+
+def schreibe(name, haende, bogen, textur, proben, ziel, figur=False, lose=False):
+    """Hände formen, backen und ausgeben. haende: Name -> (Haltung, Ort des Ellbogens)
+
+    Mit lose wird der Ärmel ein eigenes Teil „aermel“ mit den Marken gelenk und ellbogen, damit sich das
+    Handgelenk bewegen kann. Das geht nur mit einer Hand.
+    """
+    objekte = []
+    for n, (h, ellbogen) in haende.items():
+        if lose:
+            objekte += [objekt(n, [baue_hand(h)]), objekt("aermel", [baue_aermel(h, ellbogen, bogen)])]
+            continue
+        objekte.append(objekt(n, [baue_hand(h)], 0.045) if figur else objekt(n, [baue_hand(h), baue_aermel(h, ellbogen, bogen)]))
+    # Alle zusammen auf eine UV-Karte backen und danach wieder trennen
+    for w, o in enumerate(objekte):
         a = o.data.attributes.new("seite", "INT", "FACE")
         a.data.foreach_set("value", [w] * len(o.data.polygons))
     bpy.ops.object.select_all(action="DESELECT")
-    L.select_set(True)
-    R.select_set(True)
-    bpy.context.view_layer.objects.active = R
-    bpy.ops.object.join()
-    auspacken(R, winkel=60, rand=0.003)
+    for o in objekte:
+        o.select_set(True)
+    ganz = objekte[0]
+    bpy.context.view_layer.objects.active = ganz
+    if len(objekte) > 1:
+        bpy.ops.object.join()
+    auspacken(ganz, winkel=60, rand=0.003)
     datei = f"figurhaende_{name}" if figur else f"haende_{name}"
-    backen(R, datei, textur, proben)
+    backen(ganz, datei, textur, proben)
     import bmesh
-    seite = np.empty(len(R.data.polygons), np.int32)
-    R.data.attributes["seite"].data.foreach_get("value", seite)
-    links = R.copy()
-    links.data = R.data.copy()
-    links.name = "links"
-    bpy.context.scene.collection.objects.link(links)
-    for o, w in ((R, 0), (links, 1)):
+    seite = np.empty(len(ganz.data.polygons), np.int32)
+    ganz.data.attributes["seite"].data.foreach_get("value", seite)
+    teile = [ganz]
+    for n in ["aermel"] if lose else list(haende)[1:]:
+        o = ganz.copy()
+        o.data = ganz.data.copy()
+        o.name = n
+        bpy.context.scene.collection.objects.link(o)
+        teile.append(o)
+    for w, o in enumerate(teile):
         bm = bmesh.new()
         bm.from_mesh(o.data)
         bm.faces.ensure_lookup_table()
@@ -430,8 +445,12 @@ def baue(name, textur, proben, ziel, figur=False):
             o.data.attributes.remove(o.data.attributes[a])
         print(o.name, len(o.data.polygons), "Dreiecke")
     if figur:
-        marke("gelenk_rechts", r)
-        marke("gelenk_links", l)
+        for n, (h, _) in haende.items():
+            marke("gelenk_" + n, h)
+    if lose:
+        h, ellbogen = next(iter(haende.values()))
+        marke("gelenk", h)
+        marke("ellbogen", h, ellbogen)
     ausgeben(os.path.abspath(f"{ziel}/{datei}.glb"))
 
 

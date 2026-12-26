@@ -6,6 +6,7 @@ extends Node3D
 const MODELL: String = "res://assets/modelle/waffen/%s.glb"
 const HAENDE_ICH: String = "waffen/haende_"
 const HAENDE_FIGUR: String = "figur/figurhaende_"
+const STRECKUNG: float = 0.45
 
 var nummer: int
 var waffe: Waffendaten
@@ -16,6 +17,8 @@ var teile: Dictionary[StringName, Node3D] = {}
 var ruhe: Dictionary[StringName, Transform3D] = {}
 var rechts: Node3D
 var links: Node3D
+## Nur beim Messer ein eigenes Teil, sonst gehört er zur Hand
+var aermel: Node3D
 
 static var _szenen: Dictionary[String, PackedScene] = {}
 
@@ -36,7 +39,9 @@ static func baue(nr: int, haende: String) -> Waffenmodell:
 	for knoten: Node in hand.get_children():
 		m.ruhe[knoten.name] = (knoten as Node3D).transform
 	m.rechts = hand.get_node("rechts")
-	m.links = hand.get_node("links")
+	# Beim Messer bleibt die eigene linke Hand unten und ist nicht zu sehen
+	m.links = hand.get_node_or_null("links")
+	m.aermel = hand.get_node_or_null("aermel")
 	return m
 
 
@@ -73,10 +78,30 @@ func bewege_teile(plan: Ladeplan, k: float, leer: bool, seit_schuss: float) -> v
 	schiebe_verschluss(offen)
 	if teile.has(&"abzug"):
 		teile[&"abzug"].rotation.x = 0.28 * (1.0 - smoothstep(0.05, 0.12, seit_schuss))
-	links.transform = Transform3D.IDENTITY
+	if links != null:
+		links.transform = Transform3D.IDENTITY
 	versetze(&"magazin", Transform3D.IDENTITY)
 	if plan != null:
 		plan.bewege(self, k)
+
+
+## Der lose Ärmel zeigt vom Handgelenk zum Ellbogen, egal wie sich die Hand dreht. ellbogen im Raum der Waffe.
+## knick = so weit biegt sich das Handgelenk höchstens
+func richte_aermel(ellbogen: Vector3, knick: float) -> void:
+	var gelenk: Vector3 = marke(&"gelenk")
+	var arm: Vector3 = (marke(&"ellbogen") - gelenk).normalized()
+	var bogen: Quaternion = Quaternion(arm, (ellbogen - gelenk).normalized())
+	var weit: float = bogen.get_angle()
+	var dreh: Basis = Basis(Quaternion.IDENTITY.slerp(bogen, minf(1.0, knick / maxf(weit, 0.001))))
+	# Etwas gestreckt, damit das Ende des Ärmels auch im weiten Hieb außerhalb des Bildes bleibt
+	var laenger: Vector3 = arm * STRECKUNG * minf(1.0, weit / knick)
+	dreh = dreh * Basis(Vector3.RIGHT + laenger * arm.x, Vector3.UP + laenger * arm.y, Vector3.BACK + laenger * arm.z)
+	aermel.transform = Transform3D(dreh, gelenk - dreh * gelenk)
+
+
+## Neigt nur die Waffe, die Hand bleibt stehen.
+func kippe_waffe(winkel: float) -> void:
+	(get_child(0) as Node3D).rotation.x = winkel
 
 
 ## 0 = zu, 1 = ganz hinten

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="Waffendaten" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://waffen/waffendaten.gd" id="1"]
+[ext_resource type="Script" path="res://waffen/schlag.gd" id="2"]
+
+[sub_resource type="Resource" id="hieb"]
+script = ExtResource("2")
+schaden = 55
+schaden_ruecken = 200
+pause = 0.5
+treffer_nach = 0.13
+reichweite = 1.95
+faecher = PackedFloat32Array(0, 9, -9, 18, -18, 27, -27)
+
+[sub_resource type="Resource" id="stich"]
+script = ExtResource("2")
+schaden = 100
+schaden_ruecken = 200
+pause = 1.1
+treffer_nach = 0.26
+reichweite = 1.8
+faecher = PackedFloat32Array(0, 7, -7)
+
+[resource]
+script = ExtResource("1")
+kennung = &"messer"
+anzeigename = "Messer"
+munition = ""
+magazin = 0
+vorrat = 0
+reichweite = 1.95
+zoom = 1.0
+kopf_faktor = 1.0
+tempo = 1.2
+hieb = SubResource("hieb")
+stich = SubResource("stich")

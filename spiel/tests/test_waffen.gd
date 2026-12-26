@@ -35,8 +35,8 @@ func test_andere_ausruestung_reist_mit() -> void:
 	_schritt(regel, Eingabe.Taste.FEUER_NEU)
 	var drueben: Waffenregel = Waffenregel.new()
 	drueben.entpacke(regel.packe())
-	pruefe(drueben.waffe().kennung == &"donnerhahn" and drueben.magazine == [30, 5], "Waffen und Magazine: %s %s" % [drueben.traegt, drueben.magazine])
-	pruefe(drueben.vorraete == [180, 48], "Vorrat je Platz: %s" % [drueben.vorraete])
+	pruefe(drueben.waffe().kennung == &"donnerhahn" and drueben.magazine == [30, 5, 0], "Waffen und Magazine: %s %s" % [drueben.traegt, drueben.magazine])
+	pruefe(drueben.vorraete == [180, 48, 0], "Vorrat je Platz: %s" % [drueben.vorraete])
 
 
 func test_treffer_bis_zum_ausschalten() -> void:
