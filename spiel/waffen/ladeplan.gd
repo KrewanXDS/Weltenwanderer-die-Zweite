@@ -18,9 +18,10 @@ func _init(ist_gewehr: bool, ist_taktisch: bool) -> void:
 
 ## Klänge als Zeitpunkt -> Name
 func klaenge() -> Dictionary[float, StringName]:
-	var liste: Dictionary[float, StringName] = {0.15: &"magazin_raus", sitzt - 0.05: &"magazin_rein"}
+	var art: String = "gewehr" if gewehr else "pistole"
+	var liste: Dictionary[float, StringName] = {0.15: StringName("magazin_raus_" + art), sitzt - 0.05: StringName("magazin_rein_" + art)}
 	if not taktisch:
-		liste[0.7 if gewehr else 0.77] = &"schlitten"
+		liste[0.7 if gewehr else 0.77] = StringName("schlitten_" + art)
 	return liste
 
 

@@ -32,9 +32,15 @@ func zeige_schuss(schuss: Dictionary) -> void:
 	if not schuss.has("ziel"):
 		return
 	fadenkreuz.zeige_treffer(schuss.kopf, schuss.has("umgefallen"))
-	Klang.spiele(&"treffer", self, -12.0, 0.0)
+	Klang.spiele(trefferklang(schuss), self, -12.0, 0.0, Klang.BUS_TROCKEN)
 	_info.text = beschreibe(schuss)
 	_info_rest = INFO_DAUER
+
+
+static func trefferklang(schuss: Dictionary) -> StringName:
+	if schuss.has("umgefallen"):
+		return &"treffer_kill"
+	return &"treffer_kopf" if schuss.kopf else &"treffer_leben"
 
 
 static func beschreibe(schuss: Dictionary) -> String:

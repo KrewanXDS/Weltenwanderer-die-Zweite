@@ -2,6 +2,16 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Neue Klänge
+
+- **Echte Aufnahmen statt künstlicher Töne:** Fast alle Geräusche sind neu und stammen aus echten, frei nutzbaren Aufnahmen.
+- **Nachladen:** AR-556 und P9 klingen jetzt verschieden. Magazin und Verschluss sind an einem echten AR-15 und einer echten Glock 17 aufgenommen.
+- **Schüsse:** kräftiger und klarer, aus den Originalaufnahmen neu geschnitten.
+- **Einschläge:** Beton splittert, Stahl klingt nach Schießstand, Papier reißt trocken. Jeder Treffer klingt etwas anders.
+- **Schritte und Landung:** schwere Stiefel auf Beton.
+- **Treffer:** Körper, Kopf und Ausschalten haben eigene Töne.
+- **Weg:** Fallende Patronenhülsen machen kein Geräusch mehr.
+
 ## 26.12.2026: Laufen, Zielen, Schießen
 
 - **Zwei Waffen in der Hand:** AR-556 mit Rotpunktvisier und P9 Dienstpistole, mit Rückstoß, Mündungsfeuer, Hülsen und Nachladen von Hand. Schaden, Streuung und Tempo sind wie im alten Spiel.
