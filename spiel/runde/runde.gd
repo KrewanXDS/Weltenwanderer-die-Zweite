@@ -26,6 +26,8 @@ var _seit_ms: int = Time.get_ticks_msec()
 @onready var steuerung: Steuerung = $Steuerung
 @onready var wirkung: Wirkung = $Wirkung
 @onready var anzeige: Anzeige = $Anzeige
+@onready var zuschauer: Zuschauer = $Zuschauer
+@onready var _rundenende: Rundenende = $Rundenende
 @onready var _pause: Pause = $Pause
 
 
@@ -39,6 +41,7 @@ func _ready() -> void:
 	Netz.schaden_erhalten.connect(_nimm_schaden)
 	Netz.ausgeschaltet.connect(_melde_ausgeschaltet)
 	Netz.ziel_erhalten.connect(_stelle_ziel)
+	Netz.auswertung_erhalten.connect(_werte_aus)
 	Netz.tuer_erhalten.connect(_stelle_tuer)
 	Sitzung.gescheitert.connect(_beende)
 	Sitzung.raum_geaendert.connect(_merke_raum)
@@ -75,6 +78,7 @@ func _process(dt: float) -> void:
 	var takt: float = steuerung.uhr.ruecke_vor(Taktuhr.eigene_zeit())
 	for m: Mitspieler in mitspieler.values():
 		m.zeige(takt, dt)
+	zuschauer.bild(dt)
 	anzeige.bild(dt, self)
 
 
@@ -92,6 +96,7 @@ func _beginne(startwert: int, ziele: PackedByteArray, tueren: PackedByteArray) -
 
 
 func _steige_ein(einstieg: int, stand: Array, gier: float) -> void:
+	zuschauer.beende()
 	steuerung.steige_ein(einstieg, stand, gier)
 	leben = roundi(Teilnehmer.LEBEN)
 	anzeige.steige_ein()
@@ -158,6 +163,15 @@ func _merke_raum() -> void:
 		_gezaehlt = true
 		Bilanz.zaehle(&"runden")
 		Bilanz.zaehle(&"siege", int(Sitzung.hat_gewonnen()))
+
+
+## Die Zahlen kommen mit dem Rundenende vom Server.
+func _werte_aus(bilanz: Dictionary) -> void:
+	if not Auswertung.lohnt_sich(bilanz):
+		return
+	var art: String = Sitzung.raum.get("spielart", "")
+	Auswertung.letzte = {"bilanz": bilanz, "rekorde": Rekorde.pruefe(art, bilanz), "spielart": art, "karte": Sitzung.raum.get("karte", "")}
+	_rundenende.fuelle()
 
 
 func _exit_tree() -> void:
@@ -237,6 +251,9 @@ func _zeige_fremdschuss(wer: Mitspieler, schuss: Dictionary) -> void:
 		_zeige_fremdhieb(wer, schuss)
 		return
 	var muendung: Vector3 = wer.figur.muendung()
+	if wer.aus_den_augen:
+		steuerung.ansicht.schiesse(steuerung.sicht.zielen)
+		muendung = steuerung.ansicht.ort_in_der_welt(&"muendung")
 	var waffe: Waffendaten = Waffenregel.WAFFEN[clampi(schuss.waffe, 0, Waffenregel.WAFFEN.size() - 1)]
 	Klang.spiele_am_ort(waffe.kennung, muendung, self)
 	wirkung.zeige_schuss(_finde_einschlag(wer.lage, schuss), muendung)
@@ -281,6 +298,7 @@ func _melde_ausgeschaltet(taeter: int, opfer: int, kopf: bool, waffe: int) -> vo
 			Bilanz.zaehle(&"tode")
 		steuerung.scheide_aus()
 		anzeige.scheide_aus(Sitzung.name_von(taeter))
+		zuschauer.beginne()
 	elif mitspieler.has(opfer):
 		var von: Vector3 = spieler.auge() if taeter == Sitzung.nr else Vector3.ZERO
 		if mitspieler.has(taeter) and mitspieler[taeter].lage != null:
@@ -289,6 +307,9 @@ func _melde_ausgeschaltet(taeter: int, opfer: int, kopf: bool, waffe: int) -> vo
 
 
 func _spiele_waffenklang(name: StringName) -> void:
+	if zuschauer.ziel != 0:
+		# Das Nachladen des Beobachteten spielt schon seine Figur
+		return
 	Klang.spiele(name, self, linear_to_db(Klang.EIGENES), 0.0)
 
 

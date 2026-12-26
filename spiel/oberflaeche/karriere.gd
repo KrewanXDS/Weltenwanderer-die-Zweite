@@ -1,8 +1,11 @@
 class_name Karriere
 extends PanelContainer
-## Reiter Karriere: was man bisher mit anderen gespielt hat. Stufen und Reisepass kommen später.
+## Reiter Karriere: was man bisher mit anderen gespielt hat, dazu die letzte Runde in Zahlen. Stufen und Reisepass kommen später.
 
 var _zellen: GridContainer = GridContainer.new()
+var _bilanz: VBoxContainer = VBoxContainer.new()
+var _letzte: Auswertung = Auswertung.new()
+var _umschalter: Button = Button.new()
 
 
 func _ready() -> void:
@@ -19,9 +22,25 @@ func _ready() -> void:
 	hinweis.theme_type_variation = &"Leise"
 	hinweis.text = "Gezählt wird, was du mit Freunden spielst. Das Training allein zählt nicht."
 	hinweis.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bilanz.add_theme_constant_override(&"separation", 20)
 	for teil: Control in [titel, _zellen, hinweis]:
+		_bilanz.add_child(teil)
+	_umschalter.theme_type_variation = &"Schlicht"
+	_umschalter.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_umschalter.pressed.connect(func() -> void: _zeige_letzte(_bilanz.visible))
+	for teil: Control in [_bilanz, _letzte, _umschalter]:
 		spalte.add_child(teil)
+	_umschalter.visible = not Auswertung.letzte.is_empty()
+	if _umschalter.visible:
+		_letzte.fuelle(Auswertung.letzte)
+	_zeige_letzte(false)
 	zeige()
+
+
+func _zeige_letzte(an: bool) -> void:
+	_bilanz.visible = not an
+	_letzte.visible = an
+	_umschalter.text = "Deine Bilanz ansehen" if an else "Letzte Runde ansehen"
 
 
 func zeige() -> void:

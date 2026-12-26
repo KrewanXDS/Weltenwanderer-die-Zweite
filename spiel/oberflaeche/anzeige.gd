@@ -6,9 +6,10 @@ const INFO_DAUER: float = 3.0
 ## In dieser Zeit zählen Treffer auf denselben Gegner in eine Schadenszahl.
 const ZAHL_DAUER: float = 0.75
 const FOLGE_DAUER: float = 4.5
-## So viel bleibt am Rundenende rechts neben der Tabelle frei, dort steht die eigene Auswertung.
-const PLATZ_AUSWERTUNG: float = 460.0
 const EIGEN: Color = Color(1.0, 0.86, 0.5)
+
+## Man sieht einem anderen zu: Die eigenen Werte sind weg, seine zeigt die Zuschauerleiste.
+var schaut: bool = false
 
 var _info_rest: float = 0.0
 var _zahl_rest: float = 0.0
@@ -137,12 +138,19 @@ static func beschreibe(schuss: Dictionary) -> String:
 func bild(dt: float, runde: Runde) -> void:
 	var wer: Steuerung = runde.steuerung
 	_spielfeld.show()
-	fadenkreuz.visible = not _ausgeschieden
+	# Beim Zuschauen und neben der Endtabelle stören die eigenen Werte nur
+	var vorbei: bool = Sitzung.phase() == Spielserver.Phase.ENDE
+	var eigenes: bool = not schaut and not vorbei
+	_leben.visible = eigenes
+	_waffen.visible = eigenes
+	_verlauf.visible = not vorbei
+	_aus.visible = _ausgeschieden and not schaut
+	fadenkreuz.visible = not _ausgeschieden and not vorbei
 	_waffen.zeige(wer.spieler.waffen)
-	_laden.visible = not _ausgeschieden
+	_laden.visible = not _ausgeschieden and not vorbei
 	_laden.zeige(wer.spieler.waffen)
 	_leben.zeige(runde.leben)
-	schaden.bild(dt, wer.kamera.global_transform, 1.0 - runde.leben / Teilnehmer.LEBEN)
+	schaden.bild(dt, wer.kamera.global_transform, 1.0 - runde.leben / Teilnehmer.LEBEN if eigenes else 0.0)
 	_info_rest = maxf(0.0, _info_rest - dt)
 	_info.modulate.a = clampf(_info_rest * 2.0, 0.0, 1.0)
 	_folge_rest = maxf(0.0, _folge_rest - dt)
@@ -172,7 +180,8 @@ func _zeige_rundenstand(bedienbar: bool) -> void:
 	_ergebnis_zeit.visible = vorbei
 	_ergebnis_zeit.text = "Zurück ins Lager in %d" % ceili(rest)
 	_tabelle.visible = (vorbei and not ehrung) or (Input.is_action_pressed(&"tabelle") and bedienbar)
-	_tabelle.offset_left = -PLATZ_AUSWERTUNG * 0.5 if vorbei else 0.0
+	# Rechts daneben steht die eigene Auswertung
+	_tabelle.offset_left = -Rundenende.PLATZ * 0.5 if vorbei else 0.0
 	_tabelle.offset_right = _tabelle.offset_left
 	if vorbei:
 		_ergebnis.text = endstand()

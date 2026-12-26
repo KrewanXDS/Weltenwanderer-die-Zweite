@@ -30,6 +30,12 @@ func test_runde_mit_bots() -> void:
 	pruefe(Sitzung.raum.sieger == Spielart.siegerteam(Sitzung.raum.punkte), "das Team mit mehr Punkten gewinnt")
 	await takte(5)
 	pruefe((runde.anzeige.get_node("%Mitte") as Control).visible and not (runde.anzeige.get_node("%Tabelle") as Control).visible, "erst die Ehrung, dann die Tabelle")
+	pruefe(not (runde.get_node("Rundenende") as CanvasLayer).visible, "auch die Auswertung wartet")
+	pruefe(await warte_bis(func() -> bool: return (runde.get_node("Rundenende") as CanvasLayer).visible, 720), "nach der Ehrung ist sie dran")
+	var vorbei: Array[String] = []
+	runde.zu_ende.connect(func(grund: String) -> void: vorbei.append(grund))
+	druecke(&"ui_text_submit", true)
+	pruefe(await warte_bis(func() -> bool: return not vorbei.is_empty(), 60), "Enter überspringt den Rest, allein sofort")
 	beende()
 
 
