@@ -1,0 +1,33 @@
+class_name Karte
+extends Node3D
+## Wurzel jeder Karte. Kennt Startplätze (Marker3D unter "Startplaetze") und Ziele (unter "Ziele").
+
+const STANDARD: String = "testhalle"
+
+## Zum Üben: Der Munitionsvorrat wird beim Nachladen nicht kleiner.
+@export var vorrat_endlos: bool = false
+
+var ziele: Array[Ziel] = []
+
+
+## Lädt karten/<id>/<id>.tscn. Unbekannte Namen ergeben null.
+static func lade(id: String) -> Karte:
+	var name_sicher: String = STANDARD if id.is_empty() else id
+	var pfad: String = "res://karten/%s/%s.tscn" % [name_sicher, name_sicher]
+	if not name_sicher.is_valid_identifier() or not ResourceLoader.exists(pfad):
+		printerr("Die Karte '%s' gibt es nicht." % id)
+		return null
+	return (load(pfad) as PackedScene).instantiate() as Karte
+
+
+func _enter_tree() -> void:
+	ziele.clear()
+	if has_node("Ziele"):
+		for kind: Node in $Ziele.get_children():
+			(kind as Ziel).kennung = ziele.size()
+			ziele.append(kind)
+
+
+func startplatz(nummer: int) -> Transform3D:
+	var plaetze: Array[Node] = $Startplaetze.get_children()
+	return (plaetze[nummer % plaetze.size()] as Marker3D).global_transform

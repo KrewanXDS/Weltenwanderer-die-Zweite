@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 EXE = "Weltenwanderer.exe"
-KARTE = "Testkarte"
+KARTE = "Runde"
 
 
 class GitHub(BaseHTTPRequestHandler):

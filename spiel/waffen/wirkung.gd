@@ -1,0 +1,118 @@
+class_name Wirkung
+extends Node3D
+## Sichtbare Folgen eines Schusses in der Welt: Leuchtspur, Einschussloch, Splitter, Rauch, Hülse.
+
+const LOECHER: int = 160
+const HUELSEN: int = 24
+const SPUR_TEMPO: float = 420.0
+const SPUR_LAENGE: float = 7.0
+const HUELSE: PackedScene = preload("res://waffen/huelse.tscn")
+const SPLITTER: PackedScene = preload("res://waffen/splitter.tscn")
+
+enum Stoff { BETON, PAPIER, STAHL }
+
+const BILDER: Dictionary[Stoff, Texture2D] = {
+	Stoff.BETON: preload("res://assets/texturen/einschuss_beton.png"),
+	Stoff.PAPIER: preload("res://assets/texturen/einschuss_papier.png"),
+	Stoff.STAHL: preload("res://assets/texturen/einschuss_stahl.png"),
+}
+const RELIEFS: Dictionary[Stoff, Texture2D] = {
+	Stoff.BETON: preload("res://assets/texturen/einschuss_beton_normal.png"),
+	Stoff.STAHL: preload("res://assets/texturen/einschuss_stahl_normal.png"),
+}
+const GROESSEN: Dictionary[Stoff, float] = {Stoff.BETON: 0.15, Stoff.PAPIER: 0.024, Stoff.STAHL: 0.09}
+const KLAENGE: Dictionary[Stoff, StringName] = {Stoff.BETON: &"beton", Stoff.PAPIER: &"papier", Stoff.STAHL: &"stahl"}
+
+var _loecher: Array[Decal] = []
+var _huelsen: Array[Huelse] = []
+
+
+## Hält alle Einschussbilder von Anfang an im gemeinsamen Bildspeicher der Decals. Kommt dort mitten
+## im Spiel ein neues Bild dazu, bleiben Löcher sonst unsichtbar.
+func _ready() -> void:
+	for stoff: Stoff in BILDER:
+		var probe: Decal = Decal.new()
+		probe.texture_albedo = BILDER[stoff]
+		probe.texture_normal = RELIEFS.get(stoff)
+		probe.size = Vector3.ONE * 0.01
+		probe.position = Vector3(0.0, -50.0, 0.0)
+		add_child(probe)
+
+
+## strahl kommt aus Trefferrechnung.finde(), muendung ist der sichtbare Ort der Mündung.
+func zeige_schuss(strahl: Dictionary, muendung: Vector3) -> void:
+	_zeige_spur(muendung, strahl.ort)
+	if not strahl.has("normale"):
+		return
+	var ziel: Ziel = Ziel.von_koerper(strahl.koerper)
+	var stoff: Stoff = Stoff.BETON
+	if ziel != null:
+		stoff = Stoff.PAPIER if ziel.art == Ziel.Art.PAPIER else Stoff.STAHL
+		ziel.zeige_treffer(strahl.ort, 1.0)
+	_setze_loch(strahl.ort, strahl.normale, stoff, ziel.teil if ziel != null else self)
+	_zeige_splitter(strahl.ort, strahl.normale, stoff)
+	Klang.spiele_am_ort(KLAENGE[stoff], strahl.ort, self, 0.0 if stoff == Stoff.STAHL else -4.0)
+
+
+func wirf_huelse(ort: Vector3, basis_kamera: Basis, tempo: Vector3, laenge: float) -> void:
+	var huelse: Huelse = HUELSE.instantiate()
+	add_child(huelse)
+	huelse.wirf(ort, basis_kamera, tempo, laenge)
+	_huelsen.append(huelse)
+	if _huelsen.size() > HUELSEN:
+		_huelsen.pop_front().queue_free()
+
+
+func _zeige_spur(von: Vector3, nach: Vector3) -> void:
+	var weit: float = von.distance_to(nach)
+	if weit < 4.0:
+		return
+	var spur: MeshInstance3D = MeshInstance3D.new()
+	var form: BoxMesh = BoxMesh.new()
+	form.size = Vector3(0.012, 0.012, 1.0)
+	spur.mesh = form
+	spur.material_override = preload("res://waffen/leuchtspur.tres")
+	spur.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(spur)
+	var richtung: Vector3 = (nach - von) / weit
+	var oben: Vector3 = Vector3.UP if absf(richtung.y) < 0.99 else Vector3.RIGHT
+	var setze: Callable = func(spitze: float) -> void:
+		var ende: float = maxf(0.0, spitze - SPUR_LAENGE)
+		var laenge: float = maxf(0.01, minf(spitze, weit) - ende)
+		spur.global_transform = Transform3D(Basis.looking_at(richtung, oben).scaled_local(Vector3(1, 1, laenge)), von + richtung * (ende + laenge * 0.5))
+	setze.call(1.5)
+	var bewegung: Tween = spur.create_tween()
+	bewegung.tween_method(setze, 1.5, weit + SPUR_LAENGE, (weit + SPUR_LAENGE) / SPUR_TEMPO)
+	bewegung.tween_callback(spur.queue_free)
+
+
+func _setze_loch(ort: Vector3, normale: Vector3, stoff: Stoff, traeger: Node3D) -> void:
+	var loch: Decal = Decal.new()
+	var g: float = GROESSEN[stoff] * randf_range(0.85, 1.15)
+	loch.size = Vector3(g, 0.05, g)
+	loch.texture_albedo = BILDER[stoff]
+	loch.texture_normal = RELIEFS.get(stoff)
+	loch.upper_fade = 0.01
+	loch.lower_fade = 0.01
+	loch.distance_fade_enabled = true
+	loch.distance_fade_begin = 45.0
+	loch.distance_fade_length = 15.0
+	traeger.add_child(loch)
+	var quer: Vector3 = normale.cross(Vector3.UP if absf(normale.y) < 0.9 else Vector3.RIGHT).normalized()
+	loch.global_transform = Transform3D(Basis(quer, normale, quer.cross(normale)).rotated(normale, randf() * TAU), ort)
+	_loecher.append(loch)
+	if _loecher.size() > LOECHER:
+		_loecher.pop_front().queue_free()
+
+
+func _zeige_splitter(ort: Vector3, normale: Vector3, stoff: Stoff) -> void:
+	if stoff == Stoff.PAPIER:
+		return
+	var splitter: Node3D = SPLITTER.instantiate()
+	add_child(splitter)
+	var oben: Vector3 = Vector3.UP if absf(normale.y) < 0.99 else Vector3.RIGHT
+	splitter.global_transform = Transform3D(Basis.looking_at(normale, oben), ort + normale * 0.01)
+	(splitter.get_node("Staub") as GPUParticles3D).emitting = stoff == Stoff.BETON
+	(splitter.get_node("Brocken") as GPUParticles3D).emitting = stoff == Stoff.BETON
+	(splitter.get_node("Funken") as GPUParticles3D).emitting = stoff == Stoff.STAHL
+	get_tree().create_timer(1.6).timeout.connect(splitter.queue_free)

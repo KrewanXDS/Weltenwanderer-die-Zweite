@@ -1,0 +1,408 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://karten/karte.gd" id="1"]
+[ext_resource type="PackedScene" path="res://karten/testhalle/testhalle.glb" id="2"]
+[ext_resource type="PackedScene" path="res://karten/testhalle/ziele/papier.tscn" id="papier"]
+[ext_resource type="PackedScene" path="res://karten/testhalle/ziele/stahl.tscn" id="stahl"]
+[ext_resource type="PackedScene" path="res://karten/testhalle/ziele/klapp.tscn" id="klapp"]
+
+[sub_resource type="Environment" id="umgebung"]
+background_mode = 1
+background_color = Color(0.02, 0.022, 0.025, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.86, 0.9, 1, 1)
+ambient_light_energy = 0.4
+tonemap_mode = 4
+tonemap_exposure = 1.3
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.4
+ssil_enabled = true
+ssil_radius = 5.0
+ssil_intensity = 1.0
+glow_enabled = true
+glow_intensity = 0.35
+glow_bloom = 0.02
+glow_hdr_threshold = 1.4
+
+[node name="Testhalle" type="Node3D"]
+script = ExtResource("1")
+vorrat_endlos = true
+
+[node name="Umgebung" type="WorldEnvironment" parent="."]
+environment = SubResource("umgebung")
+
+[node name="Halle" parent="." instance=ExtResource("2")]
+
+[node name="Spiegelung1" type="ReflectionProbe" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 2.75, -20)
+size = Vector3(14.4, 5.6, 64)
+origin_offset = Vector3(0, -0.6, 16)
+box_projection = true
+interior = true
+ambient_mode = 0
+
+[node name="Spiegelung2" type="ReflectionProbe" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 2.75, -22)
+size = Vector3(7.8, 5.6, 62)
+origin_offset = Vector3(0, 0.2, 16)
+box_projection = true
+interior = true
+ambient_mode = 0
+
+[node name="Startplaetze" type="Node3D" parent="."]
+
+[node name="Start1" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0.02, 4)
+
+[node name="Leuchten" type="Node3D" parent="."]
+
+[node name="Ziele" type="Node3D" parent="."]
+
+[node name="Licht1" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -7.2, 4.90, 5.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht2" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.6, 4.90, 5.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht3" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -7.2, 4.90, -4.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht4" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.6, 4.90, -4.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht5" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -7.2, 4.90, -13.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht6" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.6, 4.90, -13.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht7" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -7.2, 4.90, -23.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht8" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.6, 4.90, -23.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht9" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -7.2, 4.90, -34.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht10" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.6, 4.90, -34.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht11" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -7.2, 4.90, -45.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht12" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.6, 4.90, -45.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht13" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.1, 4.90, 5.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht14" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.1, 4.90, -5.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht15" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.1, 4.90, -16.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht16" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.1, 4.90, -27.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht17" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.1, 4.90, -38.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Licht18" type="SpotLight3D" parent="Leuchten"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.1, 4.90, -48.5)
+light_color = Color(1, 0.955, 0.89, 1)
+light_energy = 9.0
+light_indirect_energy = 1.0
+light_size = 0.12
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.5
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_shadow = 38.0
+distance_fade_length = 8.0
+spot_range = 13.0
+spot_attenuation = 1.1
+spot_angle = 74.0
+spot_angle_attenuation = 0.55
+
+[node name="Papier10" parent="Ziele" instance=ExtResource("papier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -10)
+
+[node name="Papier25" parent="Ziele" instance=ExtResource("papier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, -25)
+
+[node name="Klapp10" parent="Ziele" instance=ExtResource("klapp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0, -10)
+
+[node name="Klapp25" parent="Ziele" instance=ExtResource("klapp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -25)
+
+[node name="Stahl15" parent="Ziele" instance=ExtResource("stahl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 0, -15)
+
+[node name="Stahl35" parent="Ziele" instance=ExtResource("stahl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 0, -35)
+
+[node name="Papier50" parent="Ziele" instance=ExtResource("papier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0, -50)
+
+[node name="Klapp50" parent="Ziele" instance=ExtResource("klapp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0, -50)

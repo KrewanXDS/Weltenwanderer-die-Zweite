@@ -17,6 +17,10 @@ python3 werkzeuge/bauen.py 0.0.1 bau/a                       # Windows-Exe bauen
 python werkzeuge/test_update.py bau/a bau/b                  # Update von A auf B testen, nur unter Windows
 ```
 
+Zum Ausprobieren ohne Hintergrund-Server: `godot --headless --path spiel -- --server` in einem Fenster und `godot --path spiel -- --verbinde=127.0.0.1` im anderen.
+
+Modelle, Klänge und Einschussbilder entstehen aus Skripten in `modelle/skripte/` (Python 3.13, `pip install bpy==5.3.1`) und `werkzeuge/`. Die Ergebnisse sind eingecheckt, zum Spielen und Bauen braucht man die Skripte nicht.
+
 ## Release und Updates
 
 - Jeder Merge auf `main` baut die Exe, testet das Update damit unter Windows und veröffentlicht sie als Release `v0.1.<Laufnummer>` (`.github/workflows/bau.yml`).

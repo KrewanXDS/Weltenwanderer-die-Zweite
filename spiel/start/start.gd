@@ -1,7 +1,8 @@
 extends Control
-## Erste Szene des Spiels: sucht ein Update und öffnet danach die Testkarte.
+## Erste Szene des Spiels: sucht ein Update und öffnet danach die Testhalle. Mit --server wird daraus der Server.
 
-const KARTE: String = "res://karten/testkarte/testkarte.tscn"
+const RUNDE: String = "res://runde/runde.tscn"
+const SERVER: String = "res://server/spielserver.tscn"
 ## Schreibt Version, Szene und Update-Ergebnis in eine Datei und beendet das Spiel. Nur für Tests.
 const ARG_PROTOKOLL: String = "--startprotokoll"
 const LESEZEIT_FEHLER: float = 3.0
@@ -17,8 +18,7 @@ func _ready() -> void:
 	_balken.hide()
 	_ueberspringen.hide()
 	if Startargumente.hat("--server"):
-		push_error("Der Spielserver ist noch nicht gebaut.")
-		get_tree().quit(1)
+		get_tree().change_scene_to_file.call_deferred(SERVER)
 		return
 
 	var bericht: String = "ohne Suche"
@@ -33,7 +33,7 @@ func _ready() -> void:
 		Aktualisierer.raeume_im_hintergrund_auf(get_tree())
 	_status.text = "Lade Karte …"
 	await get_tree().process_frame
-	_oeffne_karte(get_tree(), bericht)
+	_oeffne_runde(get_tree(), bericht)
 
 
 func _aktualisiere() -> Aktualisierer.Ergebnis:
@@ -56,10 +56,10 @@ func _zeige_fortschritt(anteil: float) -> void:
 
 
 ## Statisch, weil diese Szene beim Wechsel verschwindet und das Protokoll danach entsteht.
-static func _oeffne_karte(baum: SceneTree, bericht: String) -> void:
-	var fehler: Error = baum.change_scene_to_file(KARTE)
+static func _oeffne_runde(baum: SceneTree, bericht: String) -> void:
+	var fehler: Error = baum.change_scene_to_file(RUNDE)
 	if fehler != OK:
-		push_error("Die Karte lässt sich nicht laden.")
+		push_error("Die Runde lässt sich nicht laden.")
 		baum.quit(1)
 		return
 	var protokoll: String = Startargumente.wert(ARG_PROTOKOLL)

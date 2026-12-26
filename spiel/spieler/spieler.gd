@@ -1,43 +1,69 @@
 class_name Spieler
 extends CharacterBody3D
-## Einfache Lauffigur für die Testkarte. Die richtige Bewegung mit Waffen kommt später.
+## Der Körper eines Teilnehmers. Rechnet aus Eingaben Bewegung und Waffe, auf dem Server und
+## beim Spieler mit demselben Code. Woher die Eingaben kommen, ist ihm egal.
 
-const TEMPO: float = 5.0
-const SPRUNGKRAFT: float = 4.5
-const MAUS_GRAD_PRO_PIXEL: float = 0.12
+const RADIUS_KOPF: float = 0.2
+const KOPF_UNTER_SCHEITEL: float = 0.15
 
-@onready var _kamera: Camera3D = $Kamera
+var bewegung: Bewegung
+var waffen: Waffenregel = Waffenregel.new()
+## Letzter Blick, für Schüsse und Anzeige
+var blick: Basis = Basis.IDENTITY
+
+@onready var _trefferkopf: CollisionShape3D = $Trefferkopf/Form
+@onready var _trefferkoerper: CollisionShape3D = $Trefferkoerper/Form
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	bewegung = Bewegung.new(self, $Koerper as CollisionShape3D)
 
 
-func _exit_tree() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+## Ein Takt. Wahr, wenn dabei ein Schuss gefallen ist.
+func rechne(e: Eingabe, dt: float) -> bool:
+	waffen.bereite_vor(e, bewegung.zustand)
+	bewegung.schritt(e, waffen.zielt, waffen.laedt(), dt)
+	blick = e.blick()
+	_lege_trefferkoerper(e.gier)
+	return waffen.schritt(e, bewegung.zustand, dt)
 
 
-func _unhandled_input(ereignis: InputEvent) -> void:
-	if ereignis is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var bewegung: Vector2 = (ereignis as InputEventMouseMotion).screen_relative
-		rotate_y(deg_to_rad(-bewegung.x * MAUS_GRAD_PRO_PIXEL))
-		_kamera.rotation_degrees.x = clampf(
-			_kamera.rotation_degrees.x - bewegung.y * MAUS_GRAD_PRO_PIXEL, -89.0, 89.0
-		)
-	elif ereignis.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif ereignis is InputEventMouseButton and ereignis.is_pressed():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+func auge() -> Vector3:
+	return bewegung.zustand.ort + Vector3.UP * Bewegung.WERTE.auge_bei(bewegung.zustand.hoehe)
 
 
-func _physics_process(delta: float) -> void:
-	if not is_on_floor():
-		velocity += get_gravity() * delta
-	elif Input.is_action_just_pressed("springen"):
-		velocity.y = SPRUNGKRAFT
+func setze_an(platz: Transform3D) -> void:
+	bewegung.zustand = Bewegungszustand.new()
+	bewegung.zustand.ort = platz.origin
+	global_position = platz.origin
+	blick = platz.basis
 
-	var eingabe: Vector2 = Input.get_vector("links", "rechts", "vor", "zurueck")
-	var richtung: Vector3 = global_basis * Vector3(eingabe.x, 0.0, eingabe.y)
-	velocity.x = richtung.x * TEMPO
-	velocity.z = richtung.z * TEMPO
-	move_and_slide()
+
+## Alles, was eigene Schüsse nicht treffen dürfen.
+func eigene_koerper() -> Array[RID]:
+	return [get_rid(), ($Trefferkopf as Area3D).get_rid(), ($Trefferkoerper as Area3D).get_rid()]
+
+
+func packe() -> Array:
+	return [bewegung.zustand.packe(), waffen.packe()]
+
+
+func entpacke(werte: Array) -> void:
+	bewegung.setze(werte[0])
+	waffen.entpacke(werte[1])
+
+
+func _lege_trefferkoerper(gier: float) -> void:
+	var hoehe: float = bewegung.zustand.hoehe
+	var kapsel: CapsuleShape3D = _trefferkoerper.shape
+	if bewegung.zustand.echte_haltung() == Bewegung.Haltung.LIEGEN:
+		var vorn: Vector3 = Vector3(-sin(gier), 0.0, -cos(gier))
+		_trefferkopf.position = vorn * 0.75 + Vector3.UP * 0.35
+		kapsel.radius = 0.3
+		kapsel.height = 1.6
+		_trefferkoerper.transform = Transform3D(Basis.from_euler(Vector3(PI / 2.0, gier, 0.0)), Vector3.UP * 0.3 - vorn * 0.1)
+		return
+	_trefferkopf.position = Vector3.UP * (hoehe - KOPF_UNTER_SCHEITEL)
+	kapsel.radius = 0.32
+	kapsel.height = maxf(hoehe - KOPF_UNTER_SCHEITEL - RADIUS_KOPF, 0.64)
+	_trefferkoerper.transform = Transform3D(Basis.IDENTITY, Vector3.UP * kapsel.height * 0.5)

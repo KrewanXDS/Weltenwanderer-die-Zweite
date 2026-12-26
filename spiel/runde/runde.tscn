@@ -1,0 +1,20 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://runde/runde.gd" id="1"]
+[ext_resource type="PackedScene" path="res://spieler/steuerung.tscn" id="2"]
+[ext_resource type="Script" path="res://waffen/wirkung.gd" id="3"]
+[ext_resource type="PackedScene" path="res://oberflaeche/anzeige.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://oberflaeche/pause.tscn" id="5"]
+
+[node name="Runde" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Steuerung" parent="." instance=ExtResource("2")]
+
+[node name="Wirkung" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+script = ExtResource("3")
+
+[node name="Anzeige" parent="." instance=ExtResource("4")]
+
+[node name="Pause" parent="." instance=ExtResource("5")]
