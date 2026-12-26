@@ -57,7 +57,10 @@ extends Resource
 ## Teil, das die linke Hand vorn festhält und mitnimmt, zum Beispiel pumpe oder laeufe
 @export var hand_teil: StringName = &""
 ## Bleibt der Verschluss nach dem letzten Schuss offen stehen?
-@export var faengt: bool = true
+@export var faengt: bool = false
+## Eigener Hebel zum Durchladen, der beim Schießen still steht, und sein Weg. Leer = die Hand zieht am Verschluss.
+@export var spannhebel: StringName = &""
+@export var spannweg: float = 0.0
 
 static var _alle: Dictionary[StringName, Bauart] = {}
 

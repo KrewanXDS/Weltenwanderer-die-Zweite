@@ -1,16 +1,15 @@
 extends Ladeplan
 ## Revolver: Trommel nach links heraus, alle Hülsen ausstoßen, dreimal zwei Patronen einstecken, zuklappen.
 
-const HERAUS: Vector3 = Vector3(-0.034, -0.012, 0.0)
 const PAARE: Array[StringName] = [&"patronen_1", &"patronen_2", &"patronen_3"]
 const STECKT: Array[float] = [0.48, 0.58, 0.68]
 const FAELLT: float = 0.26
 
 
 func klaenge() -> Dictionary[float, StringName]:
-	var liste: Dictionary[float, StringName] = {0.1: &"laden_auf", 0.81: &"laden_zu"}
+	var liste: Dictionary[float, StringName] = {0.12: &"laden_auf", 0.84: &"laden_zu"}
 	for k: float in STECKT:
-		liste[k - 0.02] = &"laden_patrone"
+		liste[k] = &"laden_patrone"
 	return liste
 
 
@@ -30,7 +29,7 @@ func haltung(k: float) -> Transform3D:
 
 
 func bewege(m: Waffenmodell, k: float) -> void:
-	var heraus: Vector3 = HERAUS * smoothstep(0.09, 0.14, k) * (1.0 - smoothstep(0.8, 0.84, k))
+	var heraus: Vector3 = Waffenmodell.TROMMEL_HERAUS * smoothstep(0.09, 0.14, k) * (1.0 - smoothstep(0.8, 0.84, k))
 	var stoss: float = _buckel(0.22, 0.31, k)
 	m.versetze(&"trommel", Transform3D(Basis.IDENTITY, heraus))
 	for i: int in PAARE.size():

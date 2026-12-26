@@ -94,3 +94,68 @@ func test_boden_kennt_seine_art() -> void:
 func _takte(anzahl: int) -> void:
 	for takt: int in anzahl:
 		await get_tree().physics_frame
+
+
+func test_kugeln_gehen_durch_holztueren() -> void:
+	await _takte(3)
+	var tuer: Tuer = _karte.tueren[0]
+	var ziel: Lage = Lage.new()
+	ziel.nr = 2
+	ziel.ort = tuer.to_global(Vector3(0.2, 0.0, -1.2))
+	_stelle_vor(tuer)
+	for waffe: Waffendaten in Waffenregel.WAFFEN:
+		if waffe.ist_nahkampf():
+			continue
+		_spieler.waffen = Waffenregel.new([Waffenregel.nummer_von(waffe.kennung), 0])
+		var strahlen: Array[Dictionary] = Trefferrechnung.finde(_spieler, 3, [ziel])
+		var schuss: Dictionary = Trefferrechnung.werte_aus(_spieler, strahlen)
+		if waffe.kennung == &"stechling":
+			pruefe(not schuss.has("opfer") and strahlen[0].loecher.is_empty(), "Die P9 bleibt in der Tür stecken")
+			pruefe(Tuer.ist_holz(strahlen[0].koerper), "und trifft sie von vorn")
+			continue
+		pruefe(schuss.get("opfer") == 2, "%s trifft durch die Tür" % waffe.anzeigename)
+		var gesamt: int = 0
+		for strahl: Dictionary in strahlen:
+			if strahl.has("gegner"):
+				gesamt += waffe.schaden_bei(strahl.von.distance_to(strahl.ort), strahl.kopf)
+				pruefe(strahl.loecher.size() == 2, "%s: Loch auf beiden Seiten, nicht %d" % [waffe.anzeigename, strahl.loecher.size()])
+		pruefe(schuss.schaden == gesamt, "%s: voller Schaden, %d statt %d" % [waffe.anzeigename, schuss.schaden, gesamt])
+
+
+func test_durchschuss_zeigt_beide_seiten() -> void:
+	await _takte(3)
+	var tuer: Tuer = _karte.tueren[0]
+	var von: Vector3 = tuer.to_global(Vector3(0.2, 1.2, 1.0))
+	var strahl: Dictionary = Trefferrechnung.verfolge(_karte.get_world_3d(), von, tuer.to_global(Vector3(0.1, 1.1, -1.0)), true)
+	pruefe(strahl.loecher.size() == 2, "Ein- und Austritt: %d" % strahl.loecher.size())
+	var ein: Dictionary = strahl.loecher[0]
+	var aus: Dictionary = strahl.loecher[1]
+	pruefe(is_equal_approx(tuer.to_local(ein.ort).z, Tuer.DICKE * 0.5) and is_equal_approx(tuer.to_local(aus.ort).z, -Tuer.DICKE * 0.5), "auf den beiden Flächen: %s, %s" % [tuer.to_local(ein.ort), tuer.to_local(aus.ort)])
+	pruefe(ein.normale.dot(aus.normale) < -0.99, "Die Splitter fliegen nach beiden Seiten")
+	strahl = Trefferrechnung.verfolge(_karte.get_world_3d(), von, tuer.to_global(Vector3(0.2, 1.2, 0.0)), true)
+	pruefe(strahl.loecher.size() == 1, "Endet der Weg in der Tür, tritt nichts aus")
+	var wirkung: Wirkung = Wirkung.new()
+	add_child(wirkung)
+	var blaetter: int = tuer.find_children("*", "Decal", true, false).size()
+	wirkung.zeige_schuss([Trefferrechnung.verfolge(_karte.get_world_3d(), von, tuer.to_global(Vector3(0.2, 1.2, -1.0)), true)], von)
+	pruefe(tuer.find_children("*", "Decal", true, false).size() == blaetter + 2, "zwei Löcher haften an der Tür")
+	wirkung.free()
+
+
+func test_messer_geht_nicht_durch_die_tuer() -> void:
+	await _takte(3)
+	var tuer: Tuer = _karte.tueren[0]
+	var ziel: Lage = Lage.new()
+	ziel.nr = 2
+	ziel.ort = tuer.to_global(Vector3(0.2, 0.0, -0.4))
+	_stelle_vor(tuer, 0.6)
+	_spieler.waffen = Waffenregel.new([3, 0])
+	_spieler.waffen.platz = 2
+	pruefe(not Nahkampf.finde(_spieler, false, [ziel]).has("gegner"), "Die Klinge bleibt an der Tür hängen")
+
+
+## Der Spieler steht vor der geschlossenen Tür und zielt durch sie hindurch.
+func _stelle_vor(tuer: Tuer, weit: float = 1.0) -> void:
+	_spieler.setze_an(Transform3D(Basis.IDENTITY, tuer.to_global(Vector3(0.2, 0.0, weit))))
+	_spieler.bewegung.zustand.am_boden = true
+	_spieler.blick = Basis.looking_at(tuer.to_global(Vector3(0.2, 1.1, -1.2)) - _spieler.auge())

@@ -55,7 +55,7 @@ func _ready() -> void:
 
 
 ## strahlen kommen aus Trefferrechnung.finde(), muendung ist der sichtbare Ort der Mündung.
-## Bei Schrot hinterlässt jedes Korn ein Loch, Leuchtspuren und Splitter aber nur die ersten.
+## Durchschlagene Türen splittern auf beiden Seiten. Bei Schrot hinterlässt jedes Korn ein Loch, Leuchtspuren und Splitter aber nur die ersten.
 func zeige_schuss(strahlen: Array[Dictionary], muendung: Vector3) -> void:
 	var stoffe: Dictionary[Stoff, int] = {}
 	var geklungen: Array[Ziel.Art] = []
@@ -63,13 +63,15 @@ func zeige_schuss(strahlen: Array[Dictionary], muendung: Vector3) -> void:
 		var strahl: Dictionary = strahlen[i]
 		if i < SPUREN:
 			_zeige_spur(muendung, strahl.ort)
-		if not strahl.has("normale"):
-			continue
-		var stoff: Stoff = _zeige_einschlag(strahl)
-		var bisher: int = stoffe.get(stoff, 0)
-		stoffe[stoff] = bisher + 1
-		if bisher < SPLITTER_JE_STOFF:
-			_zeige_splitter(strahl.ort, strahl.normale, stoff)
+		var einschlaege: Array = strahl.get("loecher", [])
+		if strahl.has("normale"):
+			einschlaege = einschlaege + [strahl]
+		for einschlag: Dictionary in einschlaege:
+			var stoff: Stoff = _zeige_einschlag(einschlag)
+			var bisher: int = stoffe.get(stoff, 0)
+			stoffe[stoff] = bisher + 1
+			if bisher < SPLITTER_JE_STOFF:
+				_zeige_splitter(einschlag.ort, einschlag.normale, stoff)
 		var ziel: Ziel = Ziel.von_koerper(strahl.get("koerper"))
 		if ziel != null and KLAENGE.has(ziel.art) and not geklungen.has(ziel.art):
 			geklungen.append(ziel.art)

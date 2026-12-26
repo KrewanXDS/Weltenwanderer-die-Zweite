@@ -1,7 +1,8 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://spieler/steuerung.gd" id="1"]
 [ext_resource type="Script" path="res://waffen/waffenansicht.gd" id="2"]
+[ext_resource type="Script" path="res://waffen/funken.gd" id="3"]
 
 [sub_resource type="QuadMesh" id="flaeche"]
 
@@ -24,6 +25,30 @@ transparency = 1
 shading_mode = 0
 albedo_color = Color(3, 0.18, 0.1, 1)
 disable_receive_shadows = true
+
+[sub_resource type="Gradient" id="schein"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="scheinbild"]
+gradient = SubResource("schein")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="funke"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1.2, 3, 6, 1)
+albedo_texture = SubResource("scheinbild")
+disable_receive_shadows = true
+
+[sub_resource type="MultiMesh" id="funken"]
+transform_format = 1
+mesh = SubResource("flaeche")
 
 [node name="Steuerung" type="Node3D"]
 physics_interpolation_mode = 2
@@ -54,3 +79,9 @@ omni_attenuation = 1.4
 material_override = SubResource("punkt")
 cast_shadow = 0
 mesh = SubResource("kugel")
+
+[node name="Funken" type="MultiMeshInstance3D" parent="Kamera/Waffenansicht/Traeger"]
+material_override = SubResource("funke")
+cast_shadow = 0
+multimesh = SubResource("funken")
+script = ExtResource("3")

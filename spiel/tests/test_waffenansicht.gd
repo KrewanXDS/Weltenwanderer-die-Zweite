@@ -136,3 +136,109 @@ func test_unterarme_bleiben_an_den_haenden() -> void:
 					var ellbogen: Vector3 = _traeger() * (m.aermel[seite].transform * m.marke("ellbogen_" + seite))
 					pruefe(ellbogen.y < -0.35, "%s: Ellbogen %s bleibt unten: %s" % [kennung, seite, ellbogen])
 	_leere()
+
+
+func test_jede_waffe_laesst_sich_ansehen() -> void:
+	for waffe: Waffendaten in Waffenregel.WAFFEN:
+		_nimm(waffe.kennung)
+		var ansicht: Waffenansicht = _wer.ansicht
+		var m: Waffenmodell = ansicht._stuecke[0]
+		var ruhe: Transform3D = _traeger()
+		var name: String = waffe.anzeigename
+		pruefe(ansicht.sieh_an(_wer.spieler.waffen), "%s lässt sich ansehen" % name)
+		pruefe(not ansicht.sieh_an(_wer.spieler.waffen), "%s: läuft nicht doppelt" % name)
+		var weit: float = 0.0
+		var sprung: float = 0.0
+		var hand: Vector3 = _hand(m)
+		for i: int in roundi(Ansehablaeufe.ABLAEUFE[waffe.kennung].dauer / TAKT) - 2:
+			_laufe(TAKT)
+			weit = maxf(weit, ruhe.basis.get_rotation_quaternion().angle_to(_traeger().basis.get_rotation_quaternion()))
+			sprung = maxf(sprung, hand.distance_to(_hand(m)))
+			hand = _hand(m)
+		pruefe(ansicht.sieht_an(), "%s ist bis zum Ende zu sehen" % name)
+		pruefe(weit > 0.5, "%s dreht sich ins Bild: %.2f rad" % [name, weit])
+		pruefe(sprung < 0.09, "%s: Die linke Hand springt um %.3f m" % [name, sprung])
+		_laufe(0.3)
+		pruefe(not ansicht.sieht_an() and _traeger().origin.distance_to(ruhe.origin) < 0.01, "%s kommt zur Ruhe zurück" % name)
+		for teil: StringName in m.teile:
+			if teil != &"abzug":
+				pruefe(m.teile[teil].transform.is_equal_approx(m.ruhe[teil]), "%s: %s liegt wieder in Ruhe" % [name, teil])
+		pruefe(m.rechts.visible, "%s: Die Hand greift wieder zu" % name)
+	_leere()
+
+
+func test_ansehen_bricht_ab() -> void:
+	var stoeren: Dictionary[String, Callable] = {
+		"Schuss": func() -> void: _wer.ansicht.schiesse(0.0),
+		"Zielen": func() -> void: _wer.spieler.waffen.zielt = true,
+		"Nachladen": func() -> void:
+			_wer.spieler.waffen.magazine[0] = 3
+			_wer.spieler.waffen.beginne_nachladen(),
+		"Wechsel": func() -> void: _wer.spieler.waffen.platz = 1,
+	}
+	for was: String in stoeren:
+		_nimm(&"donnerhahn")
+		_wer.ansicht.sieh_an(_wer.spieler.waffen)
+		_laufe(2.7)
+		pruefe(_wer.ansicht._stuecke[0]._rechts_offen.visible, "Beim Wirbeln ist die Hand offen")
+		stoeren[was].call()
+		_laufe(TAKT)
+		pruefe(not _wer.ansicht.sieht_an(), "%s bricht ab" % was)
+		_laufe(0.3)
+		pruefe(not _wer.ansicht._ansehen.laeuft and _wer.ansicht._stuecke[0].rechts.visible, "%s: danach ist alles in der Hand" % was)
+		if was != "Schuss":
+			pruefe(not _wer.ansicht.sieh_an(_wer.spieler.waffen), "%s: Ansehen geht jetzt nicht" % was)
+	_leere()
+
+
+func test_ansehen_geht_auch_im_lauf() -> void:
+	_nimm(&"grenzer")
+	var z: Bewegungszustand = _wer.spieler.bewegung.zustand
+	z.sprintet = true
+	z.anlauf = 7.6
+	_laufe(1.0)
+	_wer.ansicht.sieh_an(_wer.spieler.waffen)
+	_laufe(1.0)
+	pruefe(_wer.ansicht.sieht_an() and _wer.ansicht._sprint < 0.01, "Die Waffe kommt nach vorn: %f" % _wer.ansicht._sprint)
+	_laufe(3.5)
+	pruefe(_wer.ansicht._sprint > 0.9, "Danach liegt sie wieder quer: %f" % _wer.ansicht._sprint)
+	_leere()
+
+
+func test_leeres_magazin_faellt() -> void:
+	for fall: Array in [[&"grenzer", 0, 1], [&"grenzer", 5, 0], [&"stechling", 0, 1], [&"hornisse", 0, 0]]:
+		_nimm(fall[0])
+		var waffen: Waffenregel = _wer.spieler.waffen
+		waffen.magazine[0] = fall[1]
+		waffen.beginne_nachladen()
+		waffen.laden_rest = waffen.laden_dauer * 0.72
+		_laufe(TAKT)
+		pruefe(_wer.ansicht._fallende.size() == fall[2], "%s mit %d Schuss: %d Magazine fallen" % [fall[0], fall[1], _wer.ansicht._fallende.size()])
+		_laufe(1.0)
+		pruefe(_wer.ansicht._fallende.is_empty(), "und verschwinden wieder")
+	_leere()
+
+
+func test_landung_und_hinlegen_bewegen_die_waffe() -> void:
+	_nimm(&"grenzer")
+	var z: Bewegungszustand = _wer.spieler.bewegung.zustand
+	z.am_boden = false
+	_laufe(0.6)
+	var hoehe: float = _traeger().origin.y
+	z.am_boden = true
+	_laufe(0.08)
+	pruefe(_traeger().origin.y < hoehe - 0.015, "Bei der Landung sackt sie durch: %f" % (_traeger().origin.y - hoehe))
+	_laufe(1.0)
+	var links: Vector3 = _hand(_wer.ansicht._stuecke[0])
+	z.hoehe = 0.9
+	_laufe(0.5)
+	pruefe(_hand(_wer.ansicht._stuecke[0]).distance_to(links) > 0.1, "Beim Hinlegen stützt sich die linke Hand ab")
+	z.hoehe = 0.6
+	_laufe(1.0)
+	pruefe(_wer.ansicht.haltung.liegen == 1.0 and _wer.ansicht.haltung.stuetz < 0.001, "Im Liegen ist sie wieder an der Waffe")
+	_leere()
+
+
+## Linke Hand vor dem Auge, beim Messer die rechte
+func _hand(m: Waffenmodell) -> Vector3:
+	return _traeger() * ((m.links if m.links != null else m.rechts).transform * m.art.hand)

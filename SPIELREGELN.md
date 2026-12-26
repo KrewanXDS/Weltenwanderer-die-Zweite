@@ -164,7 +164,10 @@ In den Runden-Modi beginnt man mit vollem Magazin und sechs Magazinen Vorrat, be
 - Stahlscheiben auf 15 und 35 m halten jeden Treffer aus.
 
 ### Durchschuss
-Kugeln gehen mit vollem Schaden durch Holztüren und Scheunentore, außer aus der P9. Stahltüren, Gitter, Palisaden und Wände halten alles auf.
+Kugeln gehen mit vollem Schaden durch Holztüren und Scheunentore, außer aus der P9. Stahltüren, Gitter, Palisaden und Wände halten alles auf. Das Messer geht nicht durch eine Tür.
+
+### Waffe ansehen
+Mit der Taste I sieht man sich die Waffe oder das Messer an, mit vollem Magazin und beim Messer auch mit R. Das geht auch im Laufen. Schießen, Zielen, Nachladen, Zustechen und Wechseln brechen ab. Es ist nur im eigenen Bild zu sehen und ändert keine Werte.
 
 ## 4. Treffer und Schaden
 Quelle: `src/main.js` (`hitRemote`, `fire`), `src/net/gamelogic.js`, `src/game/field/vitals.mjs`.

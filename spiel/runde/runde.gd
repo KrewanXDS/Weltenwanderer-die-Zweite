@@ -352,6 +352,9 @@ func _zeige_fremdschuss(wer: Mitspieler, schuss: Dictionary) -> void:
 	var strahlen: Array[Dictionary] = []
 	for i: int in schuss.orte.size():
 		strahlen.append(_finde_einschlag(wer.lage, schuss.orte[i], schuss.am_koerper & (1 << i) != 0))
+		if waffe.durchschlag:
+			# Durch welche Türen die Kugel ging, steht nicht in der Nachricht
+			strahlen[i].loecher = Trefferrechnung.verfolge(get_world_3d(), strahlen[i].von, strahlen[i].ort, true).loecher
 	wirkung.zeige_schuss(strahlen, muendung)
 	if not strahlen.is_empty():
 		wirkung.zeige_rauch(muendung, (strahlen[0].ort as Vector3) - muendung, Bauart.von(waffe.kennung).rauch)

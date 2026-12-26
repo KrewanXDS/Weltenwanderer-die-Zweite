@@ -8,6 +8,8 @@ extends RefCounted
 var taktisch: bool
 ## Schließt an das Laden der vorigen Patrone an (Ladeart einzeln)
 var folge: bool = false
+## Leergeschossen fällt das alte Magazin einfach heraus. Das Bild des fallenden Magazins macht die Ansicht.
+var abwurf: bool = false
 ## Endung der Klänge
 var klangart: String
 
@@ -49,6 +51,17 @@ static func magazinweg(f: float) -> Transform3D:
 		Basis.from_euler(Vector3(0.55 * weg, 0.0, -0.5 * weg)),
 		Vector3(-0.13 * weg, -0.11 * gerade - 0.2 * weg, 0.02 * gerade + 0.1 * weg)
 	)
+
+
+## Bewegt das Magazin: weg = 0 sitzt, 1 außer Sicht. raus = ab hier ist das alte weg, rein = ab hier kommt das neue.
+## Ergebnis: Lage der Hand am Magazin
+func fuehre_magazin(m: Waffenmodell, k: float, weg: float, raus: float, rein: float) -> Transform3D:
+	var bahn: Transform3D = magazinweg(weg)
+	m.versetze(&"magazin", bahn)
+	m.zeige(&"magazin", not abwurf or k < raus or k >= rein)
+	var hand: Transform3D = m.art.griff(&"magazin")
+	hand.origin += bahn.origin
+	return hand
 
 
 ## Weg der Hand mit losen Patronen: 1 = an der Tasche, 0 = Patrone steckt, zu den Zeiten in steckt.

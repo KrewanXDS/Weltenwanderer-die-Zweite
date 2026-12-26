@@ -29,4 +29,3 @@ griffe = Dictionary[StringName, PackedVector3Array]({
 })
 verschluss = &"verschluss"
 verschluss_weg = 0.05
-faengt = false

@@ -5,9 +5,9 @@ const DECKELWINKEL: float = -1.25
 
 
 func klaenge() -> Dictionary[float, StringName]:
-	var liste: Dictionary[float, StringName] = {0.1: &"laden_auf", 0.23: &"laden_raus", 0.49: &"laden_rein", 0.69: &"laden_zu"}
+	var liste: Dictionary[float, StringName] = {0.12: &"laden_auf", 0.24: &"laden_raus", 0.56: &"laden_rein", 0.7: &"laden_zu"}
 	if not taktisch:
-		liste[0.8] = &"laden_durchladen"
+		liste[0.84] = &"laden_durchladen"
 	return liste
 
 
@@ -24,18 +24,17 @@ func haltung(k: float) -> Transform3D:
 func bewege(m: Waffenmodell, k: float) -> void:
 	var auf: float = smoothstep(0.09, 0.14, k) * (1.0 - smoothstep(0.66, 0.7, k))
 	m.versetze(&"deckel", Transform3D(Basis(Vector3.RIGHT, DECKELWINKEL * auf), Vector3.ZERO))
-	var weg: Transform3D = magazinweg(smoothstep(0.22, 0.33, k) if k < 0.34 else 1.0 - smoothstep(0.34, 0.56, k))
-	m.versetze(&"magazin", weg)
-	m.schiebe_verschluss(0.0 if taktisch else smoothstep(0.8, 0.838, k) * (1.0 - smoothstep(0.86, 0.875, k)))
+	var weg: float = smoothstep(0.22, 0.33, k) if k < 0.34 else 1.0 - smoothstep(0.34, 0.56, k)
+	var am_kasten: Transform3D = fuehre_magazin(m, k, weg, 0.24, 0.34)
+	if not taktisch:
+		m.spanne(smoothstep(0.8, 0.838, k) * (1.0 - smoothstep(0.86, 0.875, k)))
 	# Die Hand fährt mit dem Deckel hoch, der Arm kommt dabei weiter von unten
 	var am_deckel: Transform3D = m.art.griff(&"deckel")
 	am_deckel.origin = m.mitnahme(&"deckel") * am_deckel.origin
-	var am_kasten: Transform3D = m.art.griff(&"magazin")
-	am_kasten.origin += weg.origin
 	var ziele: Array[Array] = [[am_deckel, smoothstep(0.0, 0.08, k)], [am_kasten, smoothstep(0.13, 0.21, k)], [am_deckel, smoothstep(0.58, 0.65, k)]]
 	if taktisch:
 		ziele.append([m.vorn(), smoothstep(0.72, 0.86, k)])
 	else:
-		ziele.append([m.mitnahme(m.art.verschluss) * m.art.griff(&"verschluss"), smoothstep(0.72, 0.79, k)])
+		ziele.append([m.am_verschluss(), smoothstep(0.72, 0.79, k)])
 		ziele.append([m.vorn(), smoothstep(0.88, 0.97, k)])
 	m.fuehre_hand(ziele)

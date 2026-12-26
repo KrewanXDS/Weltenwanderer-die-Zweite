@@ -3,7 +3,7 @@ extends Ladeplan
 
 
 func klaenge() -> Dictionary[float, StringName]:
-	return {0.13: &"laden_raus", 0.51: &"laden_rein", 0.62: &"laden_energie"}
+	return {0.15: &"laden_raus", 0.55: &"laden_rein", 0.62: &"laden_energie"}
 
 
 func haltung(k: float) -> Transform3D:
@@ -12,8 +12,6 @@ func haltung(k: float) -> Transform3D:
 
 
 func bewege(m: Waffenmodell, k: float) -> void:
-	var weg: Transform3D = magazinweg(smoothstep(0.14, 0.27, k) if k < 0.28 else 1.0 - smoothstep(0.28, 0.55, k))
-	m.versetze(&"magazin", weg)
-	var an_der_zelle: Transform3D = m.art.griff(&"magazin")
-	an_der_zelle.origin += weg.origin
+	var weg: float = smoothstep(0.14, 0.27, k) if k < 0.28 else 1.0 - smoothstep(0.28, 0.55, k)
+	var an_der_zelle: Transform3D = fuehre_magazin(m, k, weg, 0.15, 0.28)
 	m.fuehre_hand([[an_der_zelle, smoothstep(0.0, 0.12, k)], [m.vorn(), smoothstep(0.6, 0.8, k)]])

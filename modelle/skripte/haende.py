@@ -5,7 +5,8 @@ Waffen mit eigener Datei waffe_<kennung>.py bringen ihre Maße dort als HAND mit
 Die Form entsteht aus einer Abstandsfunktion (Maße nach src/game/haende.js des alten Spiels, MIT).
 Die Finger schließen sich so weit, bis sie die Waffe berühren. Ergebnis je Waffe: haende_<kennung>.glb
 mit den Objekten `rechts` und `links` im Raum der Waffe (Lauf nach -Z). Mit patrone=True in HAND kommt `links_patrone`
-dazu: dieselbe Hand am selben Ort, die Finger halten aber eine lose Patrone.
+dazu: dieselbe Hand am selben Ort, die Finger halten aber eine lose Patrone. Mit offen=(…) kommt `rechts_offen` dazu:
+Die rechte Hand lässt los, nur die genannten Finger (0 Zeigefinger bis 4 Daumen) bleiben, wie sie sind.
 Mit --figur entstehen dieselben Hände gröber und ohne Ärmel für die Spielfigur: figurhaende_<kennung>.glb,
 dazu die Marken `gelenk_rechts` und `gelenk_links` (Handgelenk, -Z zeigt zu den Fingern).
 Gerechnet wird in Metern mit y oben und z nach hinten, wie in Godot.
@@ -37,8 +38,14 @@ DAUMEN = dict(o=(-0.021, -0.007, -0.018), l=(0.046, 0.034, 0.0255), r=(0.0155, 0
 RASTER = 0.0015
 ABSEITS = 3.0
 MIT_PATRONE = "links_patrone"
+OFFEN = "rechts_offen"
+# Zum Backen liegen die Zweithände abseits, sonst verschatten sie sich mit den ersten
+VERSATZ = {MIT_PATRONE: ABSEITS, OFFEN: 2 * ABSEITS}
 # Fingerspitzen und Daumen treffen sich, wie beim Halten einer Patrone
 ZANGE = [[0.0, 0.55, 0.75, 0.3], [0, 0.62, 0.8, 0.35], [-0.02, 0.75, 0.9, 0.4], [-0.05, 0.85, 1.0, 0.5], [0, 0.45, 0.35, 0.4]]
+
+# Lose geöffnete Hand, während die Waffe um den Abzugsfinger wirbelt
+LOCKER = [[0.05, 0.05, 0.12, 0.1], [0.01, 0.12, 0.2, 0.15], [-0.03, 0.2, 0.28, 0.2], [-0.09, 0.28, 0.35, 0.25], [0.12, -0.05, 0.05, 0.05]]
 
 
 def richtung(finger, flaeche):
@@ -416,7 +423,7 @@ def handmasse(name):
                           daumen=((-0.028, 0.006, -0.026), (-0.030, -0.011, -0.058)), abzug=(0.002, -0.021, -0.053), ellbogen=((0.17, -0.44, 0.38), (-0.28, -0.44, 0.36)), bogen=0.12),
         "grenzer": dict(neig=0.42),
     }
-    lang = dict(kurz=False, patrone=False, kn=0.010, hoch=-0.043, abzug=(0.002, -0.014, -0.046), vorn=(-0.016, -0.004, -0.295),
+    lang = dict(kurz=False, patrone=False, offen=None, kn=0.010, hoch=-0.043, abzug=(0.002, -0.014, -0.046), vorn=(-0.016, -0.004, -0.295),
                 ellbogen=((0.20, -0.26, 0.33), (-0.17, -0.34, 0.02)), bogen=0.35)
     return lang | (masse[name] if name in masse else eigene(name).HAND)
 
@@ -470,27 +477,29 @@ def baue(name, textur, proben, ziel, figur=False):
     haende = {"rechts": (r, ellbogen[0]), "links": (l, ellbogen[1])}
     if handmasse(name)["patrone"] and not figur:
         haende[MIT_PATRONE] = (Haltung(-1, l.R, l.ort, ZANGE), ellbogen[1])
+    haelt = handmasse(name)["offen"]
+    if haelt is not None and not figur:
+        haende[OFFEN] = (Haltung(1, r.R, r.ort, [r.w[i] if i in haelt else LOCKER[i] for i in range(5)]), ellbogen[0])
     kurz = handmasse(name)["kurz"]
-    schreibe(name, haende, bogen, textur, proben, ziel, figur, lose=kurz and not figur, weiter=0.0 if kurz else 0.012)
+    schreibe(name, haende, bogen, textur, proben, ziel, figur, lose=not figur, weiter=0.0 if kurz else 0.012)
 
 
 def schreibe(name, haende, bogen, textur, proben, ziel, figur=False, lose=False, weiter=0.012):
     """Hände formen, backen und ausgeben. haende: Name -> (Haltung, Ort des Ellbogens)
 
     Mit lose werden die Ärmel eigene Teile „aermel_rechts“ und „aermel_links“ mit den Marken gelenk_… und ellbogen_…,
-    damit sich die Handgelenke bewegen können. Die Hand mit der Patrone teilt sich den Ärmel mit der linken.
+    damit sich die Handgelenke bewegen können. Die Zweithände teilen sich den Ärmel mit den ersten.
     """
     objekte = []
     for n, (h, ellbogen) in haende.items():
         if lose:
             objekte.append(objekt(n, [baue_hand(h)]))
-            if n != MIT_PATRONE:
+            if n not in VERSATZ:
                 objekte.append(objekt("aermel_" + n, [baue_aermel(h, ellbogen, bogen, weiter=weiter)], 0.4))
         else:
             objekte.append(objekt(n, [baue_hand(h)], 0.045) if figur else objekt(n, [baue_hand(h), baue_aermel(h, ellbogen, bogen, weiter=weiter)]))
-        if n == MIT_PATRONE:
-            # Zum Backen liegt sie abseits, sonst verschatten sich die beiden linken Hände
-            objekte[-1].data.transform(Matrix.Translation((ABSEITS, 0, 0)))
+        if n in VERSATZ:
+            objekte[-1].data.transform(Matrix.Translation((VERSATZ[n], 0, 0)))
     namen = [o.name for o in objekte]
     # Alle zusammen auf eine UV-Karte backen und danach wieder trennen
     for w, o in enumerate(objekte):
@@ -526,15 +535,15 @@ def schreibe(name, haende, bogen, textur, proben, ziel, figur=False, lose=False,
         bm.free()
         for a in ("farbe", "werte", "mehr", "seite"):
             o.data.attributes.remove(o.data.attributes[a])
-        if o.name == MIT_PATRONE:
-            o.data.transform(Matrix.Translation((-ABSEITS, 0, 0)))
+        if o.name in VERSATZ:
+            o.data.transform(Matrix.Translation((-VERSATZ[o.name], 0, 0)))
         print(o.name, len(o.data.polygons), "Dreiecke")
     if figur:
         for n, (h, _) in haende.items():
             marke("gelenk_" + n, h)
     if lose:
         for n, (h, ellbogen) in haende.items():
-            if n != MIT_PATRONE:
+            if n not in VERSATZ:
                 marke("gelenk_" + n, h)
                 marke("ellbogen_" + n, h, ellbogen)
     ausgeben(os.path.abspath(f"{ziel}/{datei}.glb"))

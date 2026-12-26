@@ -23,6 +23,14 @@ def huelle(n, sr, a, dauer, v):
     return np.where(t < a, steigt, np.where(t < dauer, faellt, 0.0001))
 
 
+def tiefpass(x, f, q):
+    """BiquadFilterNode vom Typ lowpass, dort zählt q in Dezibel"""
+    w = 2 * np.pi * f / SR
+    alpha = np.sin(w) / (2 * 10 ** (q / 20))
+    b = (1 - np.cos(w)) / 2
+    return lfilter([b, 2 * b, b], [1 + alpha, -2 * np.cos(w), 1 - alpha], x)
+
+
 def bandpass(x, f, q):
     """BiquadFilterNode vom Typ bandpass"""
     w = 2 * np.pi * f / SR
@@ -30,9 +38,9 @@ def bandpass(x, f, q):
     return lfilter([alpha, 0, -alpha], [1 + alpha, -2 * np.cos(w), 1 - alpha], x)
 
 
-def click(rausch, f, dauer, v, q=1.2, spaeter=0.0, a=0.002):
+def click(rausch, f, dauer, v, q=1.2, spaeter=0.0, a=0.002, filter=bandpass):
     n = int((dauer + 0.05) * SR)
-    return spaeter, bandpass(rausch[:n], f, q) * huelle(n, SR, a, dauer, v)
+    return spaeter, filter(rausch[:n], f, q) * huelle(n, SR, a, dauer, v)
 
 
 def beep(f, dauer, art, v, gleit, a=0.005, ende=None):
@@ -90,6 +98,16 @@ def main():
     }
     for name, teile in laden.items():
         schreibe("laden_" + name, mische(*teile))
+    # Töne beim Ansehen der Waffe: ansehenTon() in src/game/ansehen.js. Dort schwankt die Tonhöhe um 6 Prozent.
+    ansehen = {
+        "wirbel": lambda h: (click(r, 900 * h, 0.12, 0.16, q=1.4), click(r, 1500 * h, 0.1, 0.12, q=1.6, spaeter=0.05)),
+        "fang": lambda h: (click(r, 700 * h, 0.07, 0.32, filter=tiefpass), click(r, 2200 * h, 0.035, 0.12, q=1.4, spaeter=0.012)),
+        "ratsche": lambda h: [click(r, 3000 * h, 0.014, 0.16, q=4, spaeter=i * i * 0.0032 + i * 0.012) for i in range(16)],
+        "surren": lambda h: (beep(180 * h, 0.8, "sawtooth", 0.02, 2.6), beep(362 * h, 0.8, "sine", 0.03, 2.6)),
+    }
+    for name, teile in ansehen.items():
+        for i, hoehe in enumerate((0.95, 1.0, 1.05) if name == "wirbel" else (1.0,), 1):
+            schreibe(f"ansehen_{name}" + (f"_{i}" if name == "wirbel" else ""), mische(*teile(hoehe)))
     for i in (1, 2, 3):
         schuss = mische(click(rauschen(i), 600, 0.16, 1.0, q=6, a=0.003), beep(1400, 0.16, "sawtooth", 0.7, 1, a=0.002, ende=180))
         schreibe(f"sternbrecher_{i}", schuss)
