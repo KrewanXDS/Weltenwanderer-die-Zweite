@@ -222,6 +222,7 @@ Gemeinsam: 5 s Vorlauf, Wiedereinstieg nach 4 s, danach 2,5 s Schutz, der mit de
 |---|---|---|---|---|
 | Team-Deathmatch | 2 | 60 Abschüsse | 10 min | 5 |
 | Deathmatch | keine | 25 Abschüsse | 10 min | 7 |
+| Duell (neu, nur Menschen, ohne Bots) | keine | 25 Abschüsse | 10 min | 4 |
 | Gungame | keine | alle 10 Waffen, je 2 Abschüsse | 12 min | 8 |
 | Capture the Flag | 2 | 3 Eroberungen | 12 min | später |
 | King of the Hill | 2 | 150 Sekunden | 10 min | später |
