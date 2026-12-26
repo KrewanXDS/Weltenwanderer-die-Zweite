@@ -11,8 +11,8 @@ const FAELLT: float = 0.26
 
 func klaenge() -> Dictionary[float, StringName]:
 	return {
-		0.07: StringName("auf_" + klangart), STECKT[0] - 0.02: StringName("patrone_" + klangart),
-		STECKT[1] - 0.02: StringName("patrone_" + klangart), 0.77: StringName("zu_" + klangart),
+		0.07: &"laden_auf", STECKT[0] - 0.02: &"laden_patrone",
+		STECKT[1] - 0.02: &"laden_patrone", 0.77: &"laden_zu",
 	}
 
 

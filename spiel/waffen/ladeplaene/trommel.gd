@@ -8,9 +8,9 @@ const FAELLT: float = 0.26
 
 
 func klaenge() -> Dictionary[float, StringName]:
-	var liste: Dictionary[float, StringName] = {0.1: StringName("auf_" + klangart), 0.81: StringName("zu_" + klangart)}
+	var liste: Dictionary[float, StringName] = {0.1: &"laden_auf", 0.81: &"laden_zu"}
 	for k: float in STECKT:
-		liste[k - 0.02] = StringName("patrone_" + klangart)
+		liste[k - 0.02] = &"laden_patrone"
 	return liste
 
 

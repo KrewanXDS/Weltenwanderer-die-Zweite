@@ -8,7 +8,7 @@ const SCHUB: float = 0.05
 
 
 func klaenge() -> Dictionary[float, StringName]:
-	return {0.6: StringName("patrone_" + klangart)}
+	return {0.6: &"laden_patrone"}
 
 
 func haltung(k: float) -> Transform3D:
