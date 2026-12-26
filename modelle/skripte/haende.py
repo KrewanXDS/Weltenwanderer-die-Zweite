@@ -4,6 +4,8 @@ Aufruf:  python3 modelle/skripte/haende.py [stechling] [grenzer] [--textur=2048]
 Die Form entsteht aus einer Abstandsfunktion (Maße nach src/game/haende.js des alten Spiels, MIT).
 Die Finger schließen sich so weit, bis sie die Waffe berühren. Ergebnis je Waffe: haende_<kennung>.glb
 mit den Objekten `rechts` und `links` im Raum der Waffe (Lauf nach -Z).
+Mit --figur entstehen dieselben Hände gröber und ohne Ärmel für die Spielfigur: figurhaende_<kennung>.glb,
+dazu die Marken `gelenk_rechts` und `gelenk_links` (Handgelenk, -Z zeigt zu den Fingern).
 Gerechnet wird in Metern mit y oben und z nach hinten, wie in Godot.
 """
 import math
@@ -304,7 +306,7 @@ def baue_aermel(h, ellbogen, bogen, farbe=0x4B4E3E):
     return P, Q, np.tile(_linear(farbe), (len(Q), 1)), np.full(len(Q), NAMEN.index("stoff"))
 
 
-def objekt(name, teile):
+def objekt(name, teile, anteil=0.16):
     P, Q, C, S, n = [], [], [], [], 0
     for p, q, c, s in teile:
         P.append(p)
@@ -321,7 +323,7 @@ def objekt(name, teile):
     bpy.context.scene.collection.objects.link(o)
     bpy.context.view_layer.objects.active = o
     d = o.modifiers.new("d", "DECIMATE")
-    d.ratio = 0.16
+    d.ratio = anteil
     bpy.ops.object.modifier_apply(modifier="d")
     return o
 
@@ -377,15 +379,26 @@ def haltungen(name, K):
     return r, l
 
 
-def baue(name, textur, proben, ziel):
+def marke(name, h):
+    """Leeres Objekt am Handgelenk, umgerechnet aus den Achsen von Godot."""
+    A = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
+    o = bpy.data.objects.new(name, None)
+    o.matrix_world = Matrix.Translation(A @ h.ort) @ (A @ h.R @ A.transposed()).to_4x4()
+    bpy.context.scene.collection.objects.link(o)
+
+
+def baue(name, textur, proben, ziel, figur=False):
     leeren()
     K = getattr(waffen, name)()
     r, l = haltungen(name, K)
     ellbogen = {"stechling": ((0.18, -0.45, 0.20), (-0.25, -0.45, 0.10)), "grenzer": ((0.20, -0.26, 0.33), (-0.17, -0.34, 0.02))}[name]
     # Zu starker Bogen hebt den Ärmel beim Zielen ins Bild
     bogen = {"stechling": 0.18, "grenzer": 0.35}[name]
-    R = objekt("rechts", [baue_hand(r), baue_aermel(r, ellbogen[0], bogen)])
-    L = objekt("links", [baue_hand(l), baue_aermel(l, ellbogen[1], bogen)])
+    if figur:
+        R, L = (objekt(n, [baue_hand(h)], 0.045) for n, h in (("rechts", r), ("links", l)))
+    else:
+        R = objekt("rechts", [baue_hand(r), baue_aermel(r, ellbogen[0], bogen)])
+        L = objekt("links", [baue_hand(l), baue_aermel(l, ellbogen[1], bogen)])
     # Beide zusammen auf eine UV-Karte backen und danach wieder trennen
     for o, w in ((R, 0), (L, 1)):
         a = o.data.attributes.new("seite", "INT", "FACE")
@@ -396,7 +409,8 @@ def baue(name, textur, proben, ziel):
     bpy.context.view_layer.objects.active = R
     bpy.ops.object.join()
     auspacken(R, winkel=60, rand=0.003)
-    backen(R, f"haende_{name}", textur, proben)
+    datei = f"figurhaende_{name}" if figur else f"haende_{name}"
+    backen(R, datei, textur, proben)
     import bmesh
     seite = np.empty(len(R.data.polygons), np.int32)
     R.data.attributes["seite"].data.foreach_get("value", seite)
@@ -415,10 +429,14 @@ def baue(name, textur, proben, ziel):
         for a in ("farbe", "werte", "mehr", "seite"):
             o.data.attributes.remove(o.data.attributes[a])
         print(o.name, len(o.data.polygons), "Dreiecke")
-    ausgeben(os.path.abspath(f"{ziel}/haende_{name}.glb"))
+    if figur:
+        marke("gelenk_rechts", r)
+        marke("gelenk_links", l)
+    ausgeben(os.path.abspath(f"{ziel}/{datei}.glb"))
 
 
 if __name__ == "__main__":
     wert = lambda n, v: next((a.split("=")[1] for a in sys.argv if a.startswith(f"--{n}=")), v)
     for name in [a for a in sys.argv[1:] if not a.startswith("--")] or ["stechling", "grenzer"]:
-        baue(name, int(wert("textur", 2048)), int(wert("proben", 16)), wert("ziel", ZIEL))
+        figur = "--figur" in sys.argv
+        baue(name, int(wert("textur", 512 if figur else 2048)), int(wert("proben", 16)), wert("ziel", os.path.join(ZIEL, "../figur") if figur else ZIEL), figur)

@@ -2,6 +2,16 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Zusammen spielen
+
+- **Mit Freunden:** Im neuen Menü eröffnest du eine Runde oder trittst einer bei. Das Spiel zeigt dir die Adresse, die du deinen Freunden schickst. Es klappt im selben Heimnetz und über Tailscale, mit bis zu 16 Leuten.
+- **Echte Gegner:** Die anderen siehst du als Soldaten mit Helm und Weste. Sie laufen, ducken sich, liegen, rutschen, zielen und laden sichtbar nach.
+- **Leben:** Jeder hat 100. Wer ausscheidet, ist nach 4 Sekunden an einem anderen Platz zurück und kurz geschützt. Nach 5 Sekunden ohne Treffer heilst du von selbst.
+- **Treffer:** Körper, Kopf und Ausschalten haben eigene Zeichen und Töne, dazu steht der Schaden am Gegner. Wirst du getroffen, zeigt ein roter Bogen, woher der Schuss kam.
+- **Fair bei langsamer Leitung:** Es zählt, was du beim Abdrücken gesehen hast. Geprüft mit zwei Spielern bei 100 ms Verzögerung.
+- **Tabelle:** Tabulator zeigt Abschüsse, Tode und Ping.
+- **Allein:** Die Testhalle mit den Zielscheiben startet jetzt über „Allein“.
+
 ## 26.12.2026: Neue Klänge
 
 - **Echte Aufnahmen statt künstlicher Töne:** Fast alle Geräusche sind neu und stammen aus echten, frei nutzbaren Aufnahmen.

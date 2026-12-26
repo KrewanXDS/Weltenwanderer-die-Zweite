@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 EXE = "Weltenwanderer.exe"
-KARTE = "Runde"
+SZENE = "Hauptmenue"
 
 
 class GitHub(BaseHTTPRequestHandler):
@@ -88,7 +88,7 @@ def fall(name, start: Path, danach: Path, bericht: str, quelle: str | None, gela
                 break
             time.sleep(0.2)
         ist = protokoll.read_text(encoding="utf-8") if protokoll.exists() else "nichts"
-        soll = f"{version(danach)}|{KARTE}|{bericht}"
+        soll = f"{version(danach)}|{SZENE}|{bericht}"
         probleme = []
         if ist != soll:
             probleme.append(f"gestartet: {ist}\n        erwartet:  {soll}")

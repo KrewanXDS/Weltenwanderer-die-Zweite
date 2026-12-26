@@ -9,7 +9,7 @@ const SPUR_LAENGE: float = 7.0
 const HUELSE: PackedScene = preload("res://waffen/huelse.tscn")
 const SPLITTER: PackedScene = preload("res://waffen/splitter.tscn")
 
-enum Stoff { BETON, PAPIER, STAHL }
+enum Stoff { BETON, PAPIER, STAHL, KOERPER }
 
 const BILDER: Dictionary[Stoff, Texture2D] = {
 	Stoff.BETON: preload("res://assets/texturen/einschuss_beton.png"),
@@ -21,7 +21,7 @@ const RELIEFS: Dictionary[Stoff, Texture2D] = {
 	Stoff.STAHL: preload("res://assets/texturen/einschuss_stahl_normal.png"),
 }
 const GROESSEN: Dictionary[Stoff, float] = {Stoff.BETON: 0.15, Stoff.PAPIER: 0.024, Stoff.STAHL: 0.09}
-const KLAENGE: Dictionary[Stoff, StringName] = {Stoff.BETON: &"beton", Stoff.PAPIER: &"papier", Stoff.STAHL: &"stahl"}
+const KLAENGE: Dictionary[Stoff, StringName] = {Stoff.BETON: &"beton", Stoff.PAPIER: &"papier", Stoff.STAHL: &"stahl", Stoff.KOERPER: &"koerper"}
 
 var _loecher: Array[Decal] = []
 var _huelsen: Array[Huelse] = []
@@ -44,7 +44,11 @@ func zeige_schuss(strahl: Dictionary, muendung: Vector3) -> void:
 	_zeige_spur(muendung, strahl.ort)
 	if not strahl.has("normale"):
 		return
-	var ziel: Ziel = Ziel.von_koerper(strahl.koerper)
+	if strahl.has("gegner"):
+		_zeige_splitter(strahl.ort, strahl.normale, Stoff.KOERPER)
+		Klang.spiele_am_ort(KLAENGE[Stoff.KOERPER], strahl.ort, self, -3.0)
+		return
+	var ziel: Ziel = Ziel.von_koerper(strahl.get("koerper"))
 	var stoff: Stoff = Stoff.BETON
 	if ziel != null:
 		stoff = Stoff.PAPIER if ziel.art == Ziel.Art.PAPIER else Stoff.STAHL
@@ -115,4 +119,6 @@ func _zeige_splitter(ort: Vector3, normale: Vector3, stoff: Stoff) -> void:
 	(splitter.get_node("Staub") as GPUParticles3D).emitting = stoff == Stoff.BETON
 	(splitter.get_node("Brocken") as GPUParticles3D).emitting = stoff == Stoff.BETON
 	(splitter.get_node("Funken") as GPUParticles3D).emitting = stoff == Stoff.STAHL
+	(splitter.get_node("Blut") as GPUParticles3D).emitting = stoff == Stoff.KOERPER
+	(splitter.get_node("Tropfen") as GPUParticles3D).emitting = stoff == Stoff.KOERPER
 	get_tree().create_timer(1.6).timeout.connect(splitter.queue_free)

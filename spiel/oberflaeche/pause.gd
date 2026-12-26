@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Pausenmenü mit den Einstellungen. Das Spiel läuft auf dem Server weiter.
 
 signal geschlossen
+## Zurück ins Menü
+signal verlassen
 
 ## Name, Anzeigetext, kleinster und größter Wert, Schritt
 const REGLER: Array[Array] = [
@@ -25,10 +27,16 @@ func _ready() -> void:
 	for eintrag: Array in SCHALTER:
 		_baue_schalter(eintrag)
 	(%Weiter as Button).pressed.connect(schliesse)
+	(%Verlassen as Button).pressed.connect(func() -> void:
+		Einstellungen.speichere()
+		verlassen.emit())
 	(%Beenden as Button).pressed.connect(func() -> void: get_tree().quit())
 
 
 func oeffne() -> void:
+	var einladung: PackedStringArray = Sitzung.einladung()
+	(%Einladung as Label).visible = not einladung.is_empty()
+	(%Einladung as Label).text = "Freunde treten bei mit:  " + "   ".join(einladung)
 	show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	(%Weiter as Button).grab_focus()

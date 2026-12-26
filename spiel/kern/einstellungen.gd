@@ -5,7 +5,8 @@ extends RefCounted
 const PFAD: String = "user://einstellungen.cfg"
 const ABSCHNITT: String = "spiel"
 const NAMEN: Array[StringName] = [
-	&"empfindlichkeit", &"empfindlichkeit_zielen", &"bildwinkel", &"lautstaerke", &"kopfwippen", &"tempoeffekt", &"vollbild"
+	&"empfindlichkeit", &"empfindlichkeit_zielen", &"bildwinkel", &"lautstaerke", &"kopfwippen", &"tempoeffekt", &"vollbild",
+	&"spielername", &"letzte_adresse", &"port"
 ]
 
 static var empfindlichkeit: float = 1.0
@@ -17,6 +18,12 @@ static var lautstaerke: float = 0.8
 static var kopfwippen: bool = true
 static var tempoeffekt: bool = true
 static var vollbild: bool = false
+## So heißt man bei den anderen.
+static var spielername: String = ""
+## Adresse des Servers, dem man zuletzt beigetreten ist, auch mit Port
+static var letzte_adresse: String = ""
+## Port für eine selbst eröffnete Runde
+static var port: int = 27420
 
 
 static func lade(pfad: String = PFAD) -> void:
@@ -30,6 +37,7 @@ static func lade(pfad: String = PFAD) -> void:
 	empfindlichkeit_zielen = clampf(empfindlichkeit_zielen, 0.05, 10.0)
 	bildwinkel = clampf(bildwinkel, 55.0, 90.0)
 	lautstaerke = clampf(lautstaerke, 0.0, 1.0)
+	port = clampi(port, 1024, 65535)
 
 
 static func speichere(pfad: String = PFAD) -> void:

@@ -14,32 +14,7 @@ const HEBEN: float = 0.34
 const BLITZDAUER: float = 0.04
 
 
-class Bauart:
-	var id: String
-	var gewehr: bool
-	var huefte: Vector3
-	## Abstand vom Auge zum Visier beim Zielen
-	var auge: float
-	## Stoß je Schuss: zurück, hoch, seitlich, rollen
-	var stoss: Array[float]
-	var blitz: float
-	## Mitte der linken Hand und wohin sie beim Nachladen greift
-	var hand: Vector3
-	var hand_magazin: Transform3D
-	var hand_fanghebel: Transform3D
-	var verschluss: StringName
-	var verschluss_weg: float
-
-
-class Stueck:
-	var art: Bauart
-	var wurzel: Node3D
-	var teile: Dictionary[StringName, Node3D] = {}
-	var ruhe: Dictionary[StringName, Transform3D] = {}
-	var links: Node3D
-
-
-var _stuecke: Array[Stueck] = []
+var _stuecke: Array[Waffenmodell] = []
 var _gezeigt: int = 0
 var _wechsel: float = 1.0
 var _plan: Ladeplan
@@ -73,8 +48,8 @@ var _blitze: Array[Texture2D] = [
 
 
 func _ready() -> void:
-	_baue(_gewehr())
-	_baue(_pistole())
+	_baue(0)
+	_baue(1)
 	for knoten: MeshInstance3D in [_feuer, _punkt]:
 		_vor_die_kamera(knoten.material_override as BaseMaterial3D)
 	_feuer.hide()
@@ -82,59 +57,17 @@ func _ready() -> void:
 	setze(0)
 
 
-func _gewehr() -> Bauart:
-	var a: Bauart = Bauart.new()
-	a.id = "grenzer"
-	a.gewehr = true
-	a.huefte = Vector3(0.10, -0.165, -0.30)
-	a.auge = 0.115
-	a.stoss = [1.05, 1.7, 0.8, 1.4]
-	a.blitz = 0.2
-	a.hand = Vector3(-0.01, 0.02, -0.33)
-	a.hand_magazin = Transform3D(Basis.from_euler(Vector3(0.35, 0.0, 0.0)), Vector3(-0.005, -0.10, -0.11))
-	a.hand_fanghebel = Transform3D(Basis.from_euler(Vector3(0.3, -0.25, -0.75)), Vector3(-0.05, -0.012, -0.06))
-	a.verschluss = &"verschluss"
-	a.verschluss_weg = 0.062
-	return a
-
-
-func _pistole() -> Bauart:
-	var a: Bauart = Bauart.new()
-	a.id = "stechling"
-	a.gewehr = false
-	a.huefte = Vector3(0.088, -0.128, -0.38)
-	a.auge = 0.46
-	a.stoss = [1.0, 4.6, 0.9, 1.6]
-	a.blitz = 0.15
-	a.hand = Vector3(-0.025, -0.05, -0.01)
-	a.hand_magazin = Transform3D(Basis.from_euler(Vector3(-0.2, 0.2, 0.1)), Vector3(-0.02, -0.15, 0.03))
-	a.hand_fanghebel = Transform3D(Basis.from_euler(Vector3(0.06, 0.05, 0.05)), a.hand + Vector3(-0.006, 0.01, 0.004))
-	a.verschluss = &"schlitten"
-	a.verschluss_weg = 0.038
-	return a
-
-
-func _baue(art: Bauart) -> void:
-	var s: Stueck = Stueck.new()
-	s.art = art
-	s.wurzel = Node3D.new()
-	_traeger.add_child(s.wurzel)
-	var modell: Node3D = (load("res://assets/modelle/waffen/%s.glb" % art.id) as PackedScene).instantiate()
-	var haende: Node3D = (load("res://assets/modelle/waffen/haende_%s.glb" % art.id) as PackedScene).instantiate()
-	s.wurzel.add_child(modell)
-	s.wurzel.add_child(haende)
-	for knoten: Node in modell.get_child(0).get_children():
-		s.teile[knoten.name] = knoten
-		s.ruhe[knoten.name] = (knoten as Node3D).transform
-	s.links = haende.get_node("links")
-	for netz: Node in s.wurzel.find_children("*", "MeshInstance3D", true, false):
+func _baue(platz: int) -> void:
+	var s: Waffenmodell = Waffenmodell.baue(platz, "waffen/haende_")
+	_traeger.add_child(s)
+	for netz: Node in s.find_children("*", "MeshInstance3D", true, false):
 		var bild: MeshInstance3D = netz
 		bild.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i: int in bild.mesh.get_surface_count():
 			var stoff: BaseMaterial3D = bild.mesh.surface_get_material(i).duplicate()
 			_vor_die_kamera(stoff)
 			bild.set_surface_override_material(i, stoff)
-	s.wurzel.hide()
+	s.hide()
 	_stuecke.append(s)
 
 
@@ -149,7 +82,7 @@ static func _vor_die_kamera(stoff: BaseMaterial3D) -> void:
 func setze(platz: int) -> void:
 	_gezeigt = platz
 	for i: int in _stuecke.size():
-		_stuecke[i].wurzel.visible = i == platz
+		_stuecke[i].visible = i == platz
 	_punkt.visible = false
 	_plan = null
 
@@ -189,11 +122,11 @@ func bild(dt: float, wer: Steuerung, anteil: float) -> void:
 	_zeit += dt
 	_seit_schuss += dt
 	_fuehre_wechsel(dt, waffen.platz)
-	var s: Stueck = _stuecke[_gezeigt]
+	var s: Waffenmodell = _stuecke[_gezeigt]
 	var leer: bool = waffen.magazine[_gezeigt] == 0 and waffen.platz == _gezeigt
 	_fuehre_nachladen(dt, s, waffen, anteil)
 	_lege_traeger(dt, s, wer, z)
-	_bewege_teile(s, leer)
+	s.bewege_teile(_plan, _plan_k, leer, _seit_schuss)
 	_feuer.visible = _seit_schuss < BLITZDAUER
 	_feuerlicht.visible = _feuer.visible
 	_setze_leuchtpunkt(s)
@@ -208,7 +141,7 @@ func _fuehre_wechsel(dt: float, platz: int) -> void:
 		setze(platz)
 
 
-func _fuehre_nachladen(dt: float, s: Stueck, waffen: Waffenregel, anteil: float) -> void:
+func _fuehre_nachladen(dt: float, s: Waffenmodell, waffen: Waffenregel, anteil: float) -> void:
 	var laedt: bool = waffen.laedt() and waffen.platz == _gezeigt
 	if laedt:
 		var takt: float = 1.0 / Engine.physics_ticks_per_second
@@ -228,7 +161,7 @@ func _fuehre_nachladen(dt: float, s: Stueck, waffen: Waffenregel, anteil: float)
 	_laden += ((1.0 if laedt else 0.0) - _laden) * (1.0 - exp(-16.0 * dt))
 
 
-func _lege_traeger(dt: float, s: Stueck, wer: Steuerung, z: Bewegungszustand) -> void:
+func _lege_traeger(dt: float, s: Waffenmodell, wer: Steuerung, z: Bewegungszustand) -> void:
 	var ziel: float = smoothstep(0.0, 1.0, wer.sicht.zielen)
 	var frei: float = 1.0 - ziel
 	var ruhig: float = 1.0 - 0.9 * ziel
@@ -288,35 +221,8 @@ func _lege_traeger(dt: float, s: Stueck, wer: Steuerung, z: Bewegungszustand) ->
 	_traeger.transform = Transform3D(basis_neu, ort)
 
 
-func _bewege_teile(s: Stueck, leer: bool) -> void:
-	var dauer: float = 0.09 if s.art.gewehr else 0.1
-	var offen: float = sin(_seit_schuss / dauer * PI) if _seit_schuss < dauer else 0.0
-	if leer and (_seit_schuss >= dauer * 0.5):
-		offen = 1.0
-	if _plan != null:
-		offen = _plan.offen(_plan_k)
-	s.teile[s.art.verschluss].position = s.ruhe[s.art.verschluss].origin + Vector3(0, 0, s.art.verschluss_weg * offen)
-	s.teile[&"abzug"].rotation.x = 0.28 * (1.0 - smoothstep(0.05, 0.12, _seit_schuss))
-
-	var hand: Transform3D = Transform3D.IDENTITY
-	var weg: Transform3D = Transform3D.IDENTITY
-	if _plan != null:
-		weg = Ladeplan.magazinweg(_plan.magazin(_plan_k))
-		var griff: Vector2 = _plan.hand(_plan_k)
-		var am_magazin: Transform3D = s.art.hand_magazin
-		am_magazin.origin += weg.origin
-		var am_fanghebel: Transform3D = s.art.hand_fanghebel
-		var vorn: Transform3D = Transform3D(Basis.IDENTITY, s.art.hand)
-		var lage: Transform3D = vorn.interpolate_with(am_magazin, griff.x / maxf(1.0 - griff.y, 0.001))
-		lage = lage.interpolate_with(am_fanghebel, griff.y)
-		hand = lage * Transform3D(Basis.IDENTITY, -s.art.hand)
-	s.links.transform = hand
-	var magazin: Transform3D = s.ruhe[&"magazin"]
-	s.teile[&"magazin"].transform = Transform3D(weg.basis * magazin.basis, magazin.origin + weg.origin)
-
-
 ## Der rote Punkt scheint weit vor der Waffe zu liegen: Er wandert auf dem Glas mit dem Auge.
-func _setze_leuchtpunkt(s: Stueck) -> void:
+func _setze_leuchtpunkt(s: Waffenmodell) -> void:
 	_punkt.visible = false
 	if not s.ruhe.has(&"rotpunkt"):
 		return

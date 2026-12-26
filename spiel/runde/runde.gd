@@ -1,23 +1,18 @@
 class_name Runde
 extends Node3D
-## Eine laufende Runde beim Spieler. Startet dafür im Hintergrund einen eigenen Server, der nur von
-## diesem Rechner erreichbar ist, oder verbindet sich mit --verbinde=<Adresse>[:Port].
+## Eine laufende Runde beim Spieler. Setzt voraus, dass die Sitzung schon mit einem Server verbunden ist.
 
-const ARG_VERBINDE: String = "--verbinde"
+const MENUE: String = "res://oberflaeche/hauptmenue.tscn"
 const SPIELER: PackedScene = preload("res://spieler/spieler.tscn")
-const WARTEN: float = 20.0
-const VERSUCH: float = 2.0
 const HUELSENLAENGE: Array[float] = [0.045, 0.019]
+const RUCK: float = 0.034
 
 var laeuft: bool = false
 var karte: Karte
 var spieler: Spieler
+var leben: int = 0
+var mitspieler: Dictionary[int, Mitspieler] = {}
 
-var server_pid: int = -1
-var _wartet: float = 0.0
-var _versuch: float = 0.0
-var _adresse: String = Netz.NUR_HIER
-var _port: int = 0
 var _beendet: bool = false
 
 @onready var steuerung: Steuerung = $Steuerung
@@ -27,97 +22,108 @@ var _beendet: bool = false
 
 
 func _ready() -> void:
-	Einstellungen.lade()
-	Einstellungen.wende_an()
 	anzeige.melde("Lade Karte …")
 	Netz.willkommen.connect(_beginne)
-	Netz.getrennt.connect(_zeige_ende)
-	Netz.schuss_erhalten.connect(anzeige.zeige_schuss)
+	Netz.eingestiegen.connect(_steige_ein)
+	Netz.stand_erhalten.connect(_merke_stand)
+	Netz.schuss_erhalten.connect(_melde_schuss)
+	Netz.fremdschuss_erhalten.connect(_merke_fremdschuss)
+	Netz.schaden_erhalten.connect(_nimm_schaden)
+	Netz.ausgeschaltet.connect(_melde_ausgeschaltet)
 	Netz.ziel_erhalten.connect(_stelle_ziel)
+	Sitzung.gescheitert.connect(_zeige_ende)
+	Sitzung.leute_geaendert.connect(_raeume_auf)
 	steuerung.geschossen.connect(_zeige_schuss)
 	steuerung.schritt_getan.connect(func(staerke: float) -> void: Klang.spiele(&"schritt", self, linear_to_db(staerke) - 6.0, 0.08))
 	steuerung.gelandet.connect(func(tempo: float) -> void: Klang.spiele(&"landung", self, linear_to_db(clampf(tempo / 7.0, 0.2, 1.0)) - 5.0))
 	steuerung.ansicht.klang.connect(_spiele_waffenklang)
 	_pause.geschlossen.connect(func() -> void: steuerung.bedienbar = true)
-	karte = Karte.lade(Startargumente.wert(Spielserver.ARG_KARTE))
+	_pause.verlassen.connect(verlasse)
+	karte = Karte.lade(Sitzung.raum.get("karte", ""))
 	if karte == null:
-		_zeige_ende("Diese Karte gibt es nicht.")
+		_zeige_ende("Diese Karte gibt es hier nicht. Bitte das Spiel aktualisieren.")
 		return
 	add_child(karte)
-	_suche_server()
-
-
-func _suche_server() -> void:
-	var ziel: String = Startargumente.wert(ARG_VERBINDE)
-	if ziel.is_empty():
-		_port = freier_port()
-		server_pid = starte_server(_port, Startargumente.wert(Spielserver.ARG_KARTE))
-		if server_pid < 0:
-			_zeige_ende("Der Server im Hintergrund lässt sich nicht starten.")
-			return
+	if Netz.ist_verbunden():
+		Netz.betrete_runde()
 	else:
-		var teile: PackedStringArray = ziel.split(":")
-		_adresse = teile[0]
-		_port = teile[1].to_int() if teile.size() > 1 else Netz.PORT
-	anzeige.melde("Verbinde …")
-	Netz.verbinde(_adresse, _port)
-
-
-static func freier_port() -> int:
-	var probe: PacketPeerUDP = PacketPeerUDP.new()
-	if probe.bind(0, Netz.NUR_HIER) != OK:
-		return Netz.PORT
-	var port: int = probe.get_local_port()
-	probe.close()
-	return port
-
-
-## Startet dieselbe Exe noch einmal ohne Bild als Server. Ergebnis: Prozessnummer oder -1.
-static func starte_server(port: int, id: String) -> int:
-	var argumente: PackedStringArray = ["--headless"]
-	if OS.has_feature("editor"):
-		argumente.append_array(["--path", ProjectSettings.globalize_path("res://")])
-	argumente.append_array(["--", "--server", Spielserver.ARG_ALLEIN, "%s=%d" % [Spielserver.ARG_PORT, port]])
-	if not id.is_empty():
-		argumente.append("%s=%s" % [Spielserver.ARG_KARTE, id])
-	return OS.create_process(OS.get_executable_path(), argumente)
+		_zeige_ende("Die Verbindung ist abgebrochen.")
 
 
 func _process(dt: float) -> void:
-	if laeuft:
-		anzeige.bild(dt, steuerung)
+	if not laeuft:
 		return
-	if _beendet or karte == null:
-		return
-	# Ein einzelnes langsames Bild beim Laden soll keinen laufenden Versuch abbrechen
-	_wartet += minf(dt, 0.1)
-	_versuch += minf(dt, 0.1)
-	if _wartet > WARTEN:
-		_zeige_ende("Der Server antwortet nicht. Bitte das Spiel neu starten.")
-	elif _versuch > VERSUCH and not Netz.ist_verbunden():
-		# Der Server braucht einen Moment, bis er zuhört
-		_versuch = 0.0
-		Netz.verbinde(_adresse, _port)
+	var takt: float = steuerung.uhr.ruecke_vor(Taktuhr.eigene_zeit())
+	for m: Mitspieler in mitspieler.values():
+		m.zeige(takt, dt)
+	anzeige.bild(dt, self)
 
 
-func _beginne(startwert: int, stand: Array, ziele: PackedByteArray) -> void:
-	if laeuft:
+func _beginne(startwert: int, ziele: PackedByteArray) -> void:
+	if spieler != null:
 		return
 	spieler = SPIELER.instantiate()
 	add_child(spieler)
 	spieler.waffen.vorrat_endlos = karte.vorrat_endlos
 	for i: int in mini(ziele.size(), karte.ziele.size()):
 		karte.ziele[i].setze_stand(ziele[i] == 1)
-	steuerung.beginne(spieler, stand, startwert, karte.startplatz(0).basis)
-	laeuft = true
-	anzeige.melde("")
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	steuerung.beginne(spieler, startwert, sichtbare_lagen)
+
+
+func _steige_ein(einstieg: int, stand: Array, gier: float) -> void:
+	steuerung.steige_ein(einstieg, stand, gier)
+	leben = roundi(Teilnehmer.LEBEN)
+	anzeige.steige_ein()
+	if not laeuft:
+		laeuft = true
+		anzeige.melde("")
+		if not _pause.visible:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Lagen der lebenden Mitspieler, so wie sie gerade gezeichnet sind.
+func sichtbare_lagen() -> Array[Lage]:
+	var lagen: Array[Lage] = []
+	for m: Mitspieler in mitspieler.values():
+		if m.lage != null and m.lage.hat(Lage.Merkmal.LEBT):
+			lagen.append(m.lage)
+	return lagen
+
+
+func _merke_stand(takt: int, _nummer: int, _einstieg: int, neues_leben: int, _stand: Array, andere: PackedByteArray) -> void:
+	if steuerung.lebt:
+		leben = neues_leben
+	for lage: Lage in Lage.lies_alle(andere):
+		var m: Mitspieler = mitspieler.get(lage.nr)
+		if m == null:
+			m = Mitspieler.new()
+			m.nr = lage.nr
+			m.hat_geschossen.connect(_zeige_fremdschuss)
+			mitspieler[lage.nr] = m
+			add_child(m)
+		m.merke(takt, lage)
+
+
+## Wer gegangen ist, verschwindet.
+func _raeume_auf() -> void:
+	var da: Array = Sitzung.leute.map(func(t: Array) -> int: return t[0])
+	for nr: int in mitspieler.keys():
+		if not da.has(nr):
+			mitspieler[nr].queue_free()
+			mitspieler.erase(nr)
+
+
+func verlasse() -> void:
+	laeuft = false
+	Sitzung.beende()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file(MENUE)
 
 
 func _unhandled_input(ereignis: InputEvent) -> void:
 	if ereignis.is_action_pressed(&"ui_cancel"):
 		if _beendet:
-			get_tree().quit()
+			verlasse()
 		elif laeuft and not _pause.visible:
 			steuerung.bedienbar = false
 			_pause.oeffne()
@@ -133,6 +139,7 @@ func _notification(was: int) -> void:
 		_pause.oeffne()
 
 
+# ---------- Schüsse und Treffer ----------
 func _zeige_schuss(strahl: Dictionary) -> void:
 	var ansicht: Waffenansicht = steuerung.ansicht
 	var waffe: Waffendaten = spieler.waffen.waffe()
@@ -143,6 +150,68 @@ func _zeige_schuss(strahl: Dictionary) -> void:
 	wirkung.wirf_huelse(ansicht.ort_in_der_welt(&"auswurf"), steuerung.kamera.global_basis, tempo, HUELSENLAENGE[spieler.waffen.platz])
 	if spieler.waffen.magazine[spieler.waffen.platz] == 0:
 		Klang.spiele(&"leer", self, -8.0)
+
+
+func _melde_schuss(schuss: Dictionary) -> void:
+	var ort: Vector3 = schuss.ort
+	if schuss.has("opfer") and mitspieler.has(schuss.opfer) and mitspieler[schuss.opfer].lage != null:
+		# Die Zahl soll am sichtbaren Gegner stehen
+		ort = Trefferkoerper.kopf(mitspieler[schuss.opfer].lage)
+	anzeige.zeige_schuss(schuss, ort)
+
+
+func _merke_fremdschuss(nr: int, takt: int, platz: int, ort: Vector3, am_koerper: bool) -> void:
+	if mitspieler.has(nr):
+		mitspieler[nr].merke_schuss({"takt": takt, "platz": platz, "ort": ort, "am_koerper": am_koerper})
+
+
+func _zeige_fremdschuss(wer: Mitspieler, schuss: Dictionary) -> void:
+	var muendung: Vector3 = wer.figur.muendung()
+	var waffe: Waffendaten = Waffenregel.WAFFEN[clampi(schuss.platz, 0, Waffenregel.WAFFEN.size() - 1)]
+	Klang.spiele_am_ort(waffe.kennung, muendung, self, 4.0)
+	wirkung.zeige_schuss(_finde_einschlag(wer.lage, schuss), muendung)
+
+
+## Der Server schickt nur den Ort. Woran die Kugel dort hängen blieb, sucht das Bild selbst.
+func _finde_einschlag(lage: Lage, schuss: Dictionary) -> Dictionary:
+	var auge: Vector3 = lage.ort + Vector3.UP * Bewegung.WERTE.auge_bei(lage.hoehe)
+	var strahl: Dictionary = {"von": auge, "ort": schuss.ort}
+	var weg: Vector3 = (schuss.ort as Vector3) - auge
+	if weg.length_squared() < 0.01:
+		return strahl
+	var richtung: Vector3 = weg.normalized()
+	if schuss.am_koerper:
+		strahl.normale = -richtung
+		strahl.gegner = lage
+		return strahl
+	var ebenen: int = Trefferrechnung.EBENE_WELT | Trefferrechnung.EBENE_TREFFER
+	var frage: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(schuss.ort - richtung * 0.3, schuss.ort + richtung * 0.2, ebenen)
+	var treffer: Dictionary = get_world_3d().direct_space_state.intersect_ray(frage)
+	if not treffer.is_empty():
+		strahl.normale = treffer.normal
+		strahl.koerper = treffer.collider
+	return strahl
+
+
+func _nimm_schaden(neues_leben: int, schaden: int, von: Vector3) -> void:
+	leben = neues_leben
+	anzeige.zeige_schaden(schaden, von)
+	Klang.spiele(&"koerper", self, -2.0)
+	var seite: float = signf(steuerung.kamera.global_basis.x.dot(von - steuerung.kamera.global_position))
+	steuerung.rucke(-seite * RUCK * clampf(0.35 + schaden / 55.0, 0.0, 1.0))
+
+
+func _melde_ausgeschaltet(taeter: int, opfer: int, kopf: bool, platz: int) -> void:
+	anzeige.melde_ausgeschaltet(Sitzung.name_von(taeter), Sitzung.name_von(opfer), kopf, platz, Sitzung.nr in [taeter, opfer])
+	if opfer == Sitzung.nr:
+		leben = 0
+		steuerung.scheide_aus()
+		anzeige.scheide_aus(Sitzung.name_von(taeter))
+	elif mitspieler.has(opfer):
+		var von: Vector3 = spieler.auge() if taeter == Sitzung.nr else Vector3.ZERO
+		if mitspieler.has(taeter) and mitspieler[taeter].lage != null:
+			von = mitspieler[taeter].lage.ort
+		mitspieler[opfer].figur.falle(von)
 
 
 func _spiele_waffenklang(name: StringName) -> void:
@@ -162,12 +231,7 @@ func _zeige_ende(grund: String) -> void:
 	_beendet = true
 	laeuft = false
 	steuerung.bedienbar = false
+	steuerung.set_physics_process(false)
+	_pause.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	anzeige.melde(grund + "\n\nEscape beendet das Spiel.")
-
-
-func _exit_tree() -> void:
-	Netz.trenne()
-	# Der Server gehört nur zu dieser Runde. Liefe er weiter, wäre die Exe für ein Update gesperrt.
-	if server_pid > 0 and OS.is_process_running(server_pid):
-		OS.kill(server_pid)
+	anzeige.melde(grund + "\n\nEscape führt zurück ins Menü.")
