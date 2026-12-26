@@ -7,7 +7,11 @@ func _sitzt() -> float:
 
 
 func _durchladen() -> float:
-	return 0.77
+	return 0.78
+
+
+func _durchladeklang() -> StringName:
+	return &"laden_schlitten"
 
 
 func haltung(k: float) -> Transform3D:
