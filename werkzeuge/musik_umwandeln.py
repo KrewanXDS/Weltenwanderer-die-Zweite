@@ -10,7 +10,7 @@ from pathlib import Path
 
 RATE = 48000
 RAND = int(0.1 * RATE)
-STUECKE = ("titel", "menue", "portal", "finale", "sieg", "niederlage")
+STUECKE = ("titel", "menue", "portal", "finale", "sieg", "niederlage", "welt_calvarienberg")
 ZIEL = Path(__file__).resolve().parent.parent / "spiel/assets/musik"
 
 

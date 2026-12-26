@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Spielart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://modi/spielart.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kennung = &"tdm"
+anzeigename = "Team-Deathmatch"
+beschreibung = "Fünf gegen fünf, Bots füllen auf. Das erste Team mit 60 Abschüssen gewinnt."
+abschuesse = 60
+dauer = 600
+allein = true
+teams = 2
+plaetze = 10
+vorlauf = 5
+ehrung = 9
+tabelle = 12

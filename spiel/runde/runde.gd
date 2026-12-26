@@ -37,9 +37,10 @@ func _ready() -> void:
 	Netz.schaden_erhalten.connect(_nimm_schaden)
 	Netz.ausgeschaltet.connect(_melde_ausgeschaltet)
 	Netz.ziel_erhalten.connect(_stelle_ziel)
+	Netz.tuer_erhalten.connect(_stelle_tuer)
 	Sitzung.gescheitert.connect(_beende)
 	Sitzung.raum_geaendert.connect(_merke_raum)
-	Sitzung.leute_geaendert.connect(_raeume_auf)
+	Sitzung.leute_geaendert.connect(_merke_leute)
 	steuerung.geschossen.connect(_zeige_schuss)
 	steuerung.schritt_getan.connect(func(staerke: float) -> void: Klang.spiele(&"schritt", self, linear_to_db(staerke) - 6.0, 0.08))
 	steuerung.gelandet.connect(func(tempo: float) -> void: Klang.spiele(&"landung", self, linear_to_db(clampf(tempo / 7.0, 0.2, 1.0)) - 5.0))
@@ -64,13 +65,14 @@ func _ready() -> void:
 func _process(dt: float) -> void:
 	if not laeuft:
 		return
+	steuerung.gesperrt = Sitzung.startsignal() != 0.0
 	var takt: float = steuerung.uhr.ruecke_vor(Taktuhr.eigene_zeit())
 	for m: Mitspieler in mitspieler.values():
 		m.zeige(takt, dt)
 	anzeige.bild(dt, self)
 
 
-func _beginne(startwert: int, ziele: PackedByteArray) -> void:
+func _beginne(startwert: int, ziele: PackedByteArray, tueren: PackedByteArray) -> void:
 	if spieler != null:
 		return
 	spieler = SPIELER.instantiate()
@@ -78,6 +80,8 @@ func _beginne(startwert: int, ziele: PackedByteArray) -> void:
 	spieler.waffen.vorrat_endlos = karte.vorrat_endlos
 	for i: int in mini(ziele.size(), karte.ziele.size()):
 		karte.ziele[i].setze_stand(ziele[i] == 1)
+	for i: int in mini(tueren.size(), karte.tueren.size()):
+		karte.tueren[i].setze_zustand(tueren[i] - 1, true)
 	steuerung.beginne(spieler, startwert, sichtbare_lagen)
 
 
@@ -94,11 +98,11 @@ func _steige_ein(einstieg: int, stand: Array, gier: float) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## Lagen der lebenden Mitspieler, so wie sie gerade gezeichnet sind.
+## Lagen der lebenden Gegner, so wie sie gerade gezeichnet sind. Durch Freunde gehen Schüsse hindurch.
 func sichtbare_lagen() -> Array[Lage]:
 	var lagen: Array[Lage] = []
 	for m: Mitspieler in mitspieler.values():
-		if m.lage != null and m.lage.hat(Lage.Merkmal.LEBT):
+		if m.lage != null and m.lage.hat(Lage.Merkmal.LEBT) and not Sitzung.ist_freund(m.nr):
 			lagen.append(m.lage)
 	return lagen
 
@@ -114,23 +118,29 @@ func _merke_stand(takt: int, _nummer: int, _einstieg: int, neues_leben: int, _st
 			m.hat_geschossen.connect(_zeige_fremdschuss)
 			mitspieler[lage.nr] = m
 			add_child(m)
+			_kennzeichne(m)
 		m.merke(takt, lage)
 
 
+## Freunde tragen Blau und ihren Namen über dem Kopf, Gegner Rot.
+func _kennzeichne(m: Mitspieler) -> void:
+	m.kennzeichne(Sitzung.name_von(m.nr), Sitzung.team() > 0, Sitzung.ist_freund(m.nr))
+
+
 ## Wer gegangen ist, verschwindet.
-func _raeume_auf() -> void:
+func _merke_leute() -> void:
 	var da: Array = Sitzung.leute.map(func(t: Array) -> int: return t[0])
 	for nr: int in mitspieler.keys():
 		if not da.has(nr):
 			mitspieler[nr].queue_free()
 			mitspieler.erase(nr)
+		else:
+			_kennzeichne(mitspieler[nr])
 
 
 ## Nur für einen selbst. Die anderen spielen weiter.
 func verlasse() -> void:
-	if Sitzung.ist_allein:
-		Sitzung.beende()
-	else:
+	if not Sitzung.ist_allein:
 		Netz.verlasse_runde()
 	_beende("")
 
@@ -141,7 +151,7 @@ func _merke_raum() -> void:
 	elif Sitzung.phase() == Spielserver.Phase.ENDE and laeuft and _zaehlt and not _gezaehlt:
 		_gezaehlt = true
 		Bilanz.zaehle(&"runden")
-		Bilanz.zaehle(&"siege", int(Sitzung.raum.sieger == Sitzung.nr))
+		Bilanz.zaehle(&"siege", int(Sitzung.hat_gewonnen()))
 
 
 func _exit_tree() -> void:
@@ -232,7 +242,7 @@ func _nimm_schaden(neues_leben: int, schaden: int, von: Vector3) -> void:
 
 
 func _melde_ausgeschaltet(taeter: int, opfer: int, kopf: bool, platz: int) -> void:
-	anzeige.melde_ausgeschaltet(Sitzung.name_von(taeter), Sitzung.name_von(opfer), kopf, platz, Sitzung.nr in [taeter, opfer])
+	anzeige.melde_ausgeschaltet(taeter, opfer, kopf, platz)
 	if opfer == Sitzung.nr:
 		leben = 0
 		if _zaehlt:
@@ -259,17 +269,29 @@ func _stelle_ziel(kennung: int, steht: bool) -> void:
 	ziel.setze_stand(steht)
 
 
+func _stelle_tuer(kennung: int, zustand: int) -> void:
+	if kennung < 0 or kennung >= karte.tueren.size():
+		return
+	var tuer: Tuer = karte.tueren[kennung]
+	Klang.spiele_am_ort(&"tuer_zu" if zustand == 0 else &"tuer_auf", tuer.global_position + Vector3.UP, self, -6.0)
+	tuer.setze_zustand(clampi(zustand, -1, 1))
+
+
 func _beende(grund: String) -> void:
 	if _beendet:
 		return
 	_beendet = true
+	var kartenname: String = Sitzung.raum.get("karte", "")
 	laeuft = false
 	steuerung.bedienbar = false
 	steuerung.set_physics_process(false)
 	_pause.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if Sitzung.ist_allein:
+		# Eine Runde allein ist hier vorbei, der eigene Server wird nicht mehr gebraucht
+		Sitzung.beende()
 	zu_ende.emit(grund)
 	if get_tree().current_scene == self:
 		Hauptmenue.nachricht = grund
-		var karte_jetzt: Kartenliste.Eintrag = Kartenliste.finde(Sitzung.raum.get("karte", ""))
+		var karte_jetzt: Kartenliste.Eintrag = Kartenliste.finde(kartenname)
 		Weltensprung.ins_lager(karte_jetzt.farbe if karte_jetzt != null else Kartenliste.alle[0].farbe)

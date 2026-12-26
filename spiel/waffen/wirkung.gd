@@ -9,19 +9,23 @@ const SPUR_LAENGE: float = 7.0
 const HUELSE: PackedScene = preload("res://waffen/huelse.tscn")
 const SPLITTER: PackedScene = preload("res://waffen/splitter.tscn")
 
-enum Stoff { BETON, PAPIER, STAHL, KOERPER }
+enum Stoff { BETON, PAPIER, STAHL, KOERPER, HOLZ, ERDE }
+
+## Meta "stoff" an den Körpern der Karte. Alles andere ist Stein.
+const STOFFE: Dictionary[StringName, Stoff] = {&"holz": Stoff.HOLZ, &"erde": Stoff.ERDE, &"metall": Stoff.STAHL}
 
 const BILDER: Dictionary[Stoff, Texture2D] = {
 	Stoff.BETON: preload("res://assets/texturen/einschuss_beton.png"),
 	Stoff.PAPIER: preload("res://assets/texturen/einschuss_papier.png"),
 	Stoff.STAHL: preload("res://assets/texturen/einschuss_stahl.png"),
+	Stoff.HOLZ: preload("res://assets/texturen/einschuss_papier.png"),
 }
 const RELIEFS: Dictionary[Stoff, Texture2D] = {
 	Stoff.BETON: preload("res://assets/texturen/einschuss_beton_normal.png"),
 	Stoff.STAHL: preload("res://assets/texturen/einschuss_stahl_normal.png"),
 }
-const GROESSEN: Dictionary[Stoff, float] = {Stoff.BETON: 0.15, Stoff.PAPIER: 0.024, Stoff.STAHL: 0.09}
-const KLAENGE: Dictionary[Stoff, StringName] = {Stoff.BETON: &"beton", Stoff.PAPIER: &"papier", Stoff.STAHL: &"stahl", Stoff.KOERPER: &"koerper"}
+const GROESSEN: Dictionary[Stoff, float] = {Stoff.BETON: 0.15, Stoff.PAPIER: 0.024, Stoff.STAHL: 0.09, Stoff.HOLZ: 0.05}
+const KLAENGE: Dictionary[Stoff, StringName] = {Stoff.BETON: &"beton", Stoff.PAPIER: &"papier", Stoff.STAHL: &"stahl", Stoff.KOERPER: &"koerper", Stoff.HOLZ: &"papier", Stoff.ERDE: &"koerper"}
 
 var _loecher: Array[Decal] = []
 var _huelsen: Array[Huelse] = []
@@ -53,7 +57,10 @@ func zeige_schuss(strahl: Dictionary, muendung: Vector3) -> void:
 	if ziel != null:
 		stoff = Stoff.PAPIER if ziel.art == Ziel.Art.PAPIER else Stoff.STAHL
 		ziel.zeige_treffer(strahl.ort, 1.0)
-	_setze_loch(strahl.ort, strahl.normale, stoff, ziel.teil if ziel != null else self)
+	elif strahl.get("koerper") != null:
+		stoff = STOFFE.get(StringName((strahl.koerper as Node).get_meta(&"stoff", &"")), Stoff.BETON)
+	if BILDER.has(stoff):
+		_setze_loch(strahl.ort, strahl.normale, stoff, ziel.teil if ziel != null else strahl.koerper if stoff == Stoff.HOLZ and (strahl.koerper as Node).is_in_group(&"tuer") else self)
 	_zeige_splitter(strahl.ort, strahl.normale, stoff)
 	Klang.spiele_am_ort(KLAENGE[stoff], strahl.ort, self, 0.0 if stoff == Stoff.STAHL else -4.0)
 
@@ -116,8 +123,8 @@ func _zeige_splitter(ort: Vector3, normale: Vector3, stoff: Stoff) -> void:
 	add_child(splitter)
 	var oben: Vector3 = Vector3.UP if absf(normale.y) < 0.99 else Vector3.RIGHT
 	splitter.global_transform = Transform3D(Basis.looking_at(normale, oben), ort + normale * 0.01)
-	(splitter.get_node("Staub") as GPUParticles3D).emitting = stoff == Stoff.BETON
-	(splitter.get_node("Brocken") as GPUParticles3D).emitting = stoff == Stoff.BETON
+	(splitter.get_node("Staub") as GPUParticles3D).emitting = stoff in [Stoff.BETON, Stoff.HOLZ, Stoff.ERDE]
+	(splitter.get_node("Brocken") as GPUParticles3D).emitting = stoff in [Stoff.BETON, Stoff.ERDE]
 	(splitter.get_node("Funken") as GPUParticles3D).emitting = stoff == Stoff.STAHL
 	(splitter.get_node("Blut") as GPUParticles3D).emitting = stoff == Stoff.KOERPER
 	(splitter.get_node("Tropfen") as GPUParticles3D).emitting = stoff == Stoff.KOERPER

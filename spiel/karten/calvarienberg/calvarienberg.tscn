@@ -1,0 +1,789 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://karten/calvarienberg/calvarienberg.gd" id="karte"]
+[ext_resource type="PackedScene" path="res://karten/calvarienberg/haus.glb" id="haus"]
+[ext_resource type="PackedScene" path="res://karten/calvarienberg/dinge.glb" id="dinge"]
+[ext_resource type="PackedScene" path="res://karten/calvarienberg/gelaende.glb" id="gelaende"]
+[ext_resource type="PackedScene" path="res://karten/calvarienberg/kollision.glb" id="kollision"]
+[ext_resource type="PackedScene" path="res://karten/tuer.tscn" id="tuer"]
+[ext_resource type="Script" path="res://karten/pflanzen.gd" id="pflanzen"]
+[ext_resource type="PackedScene" path="res://karten/calvarienberg/pflanzen.glb" id="pflanzenmodelle"]
+[ext_resource type="Resource" path="res://karten/calvarienberg/pflanzen_orte.tres" id="pflanzenorte"]
+[ext_resource type="Script" path="res://karten/gras.gd" id="gras"]
+[ext_resource type="Material" path="res://karten/calvarienberg/stoffe/gras.tres" id="halme"]
+[ext_resource type="Material" path="res://karten/calvarienberg/stoffe/wasser.tres" id="wasser"]
+[ext_resource type="Shader" path="res://karten/calvarienberg/stoffe/himmel.gdshader" id="himmel"]
+[ext_resource type="Texture2D" path="res://karten/calvarienberg/himmel.webp" id="rundbild"]
+[ext_resource type="NavigationMesh" path="res://karten/calvarienberg/wege.res" id="wege"]
+
+[sub_resource type="ShaderMaterial" id="himmelstoff"]
+shader = ExtResource("himmel")
+shader_parameter/rundbild = ExtResource("rundbild")
+
+[sub_resource type="Sky" id="himmelsbild"]
+sky_material = SubResource("himmelstoff")
+radiance_size = 3
+
+[sub_resource type="Environment" id="umgebung"]
+background_mode = 2
+sky = SubResource("himmelsbild")
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.75, 0.85, 1)
+ambient_light_energy = 0.6
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 0.94
+ssao_enabled = true
+ssao_radius = 0.9
+ssao_intensity = 1.8
+glow_enabled = true
+glow_intensity = 0.4
+glow_bloom = 0.02
+glow_hdr_threshold = 1.6
+fog_enabled = true
+fog_light_color = Color(0.78, 0.76, 0.7, 1)
+fog_light_energy = 0.75
+fog_sun_scatter = 0.25
+fog_density = 0.0016
+fog_aerial_perspective = 0.5
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.02
+adjustment_saturation = 0.88
+
+[sub_resource type="PlaneMesh" id="flaeche"]
+size = Vector2(44, 400)
+material = ExtResource("wasser")
+
+[node name="Calvarienberg" type="Node3D"]
+script = ExtResource("karte")
+grenze = 66.0
+hoechstens = 17.9
+
+[node name="Umgebung" type="WorldEnvironment" parent="."]
+environment = SubResource("umgebung")
+
+[node name="Sonne" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.469472, 0.493738, -0.731997, 0, 0.829038, 0.559193, 0.882948, -0.262525, 0.38921, 0, 40, 0)
+light_color = Color(1, 0.851, 0.659, 1)
+light_energy = 1.88
+light_angular_distance = 0.4
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.2
+directional_shadow_split_1 = 0.07
+directional_shadow_split_2 = 0.2
+directional_shadow_split_3 = 0.45
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 130.0
+
+[node name="Gelaende" parent="." instance=ExtResource("gelaende")]
+
+[node name="Haus" parent="." instance=ExtResource("haus")]
+
+[node name="Dinge" parent="." instance=ExtResource("dinge")]
+
+[node name="Kollision" parent="." instance=ExtResource("kollision")]
+
+[node name="Ahr" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -64, 0, 0)
+cast_shadow = 0
+mesh = SubResource("flaeche")
+
+[node name="Pflanzen" type="Node3D" parent="."]
+script = ExtResource("pflanzen")
+modelle = ExtResource("pflanzenmodelle")
+orte = ExtResource("pflanzenorte")
+
+[node name="Gras" type="Node3D" parent="."]
+script = ExtResource("gras")
+stoff = ExtResource("halme")
+
+[node name="Wege" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("wege")
+
+[node name="Tueren" type="Node3D" parent="."]
+
+[node name="Tuer1" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -31.88, 5.52, 26)
+breite = 2.06
+hoehe = 2.48
+fluegel = 2
+
+[node name="Tuer2" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -31.88, 9.12, -22)
+breite = 2.06
+hoehe = 2.48
+fluegel = 2
+
+[node name="Tuer3" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -25.88, 9.12, -10)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer4" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -25.88, 9.12, 16)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer5" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -17.5, 9.12, -10)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer6" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -17.5, 9.12, 1)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer7" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -17.5, 9.12, 10.6)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer8" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -14, 9.12, -21)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer9" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -8, 9.12, 16)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer10" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -2, 9.12, -21)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer11" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 4, 9.12, 16)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer12" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 20.5, 9.12, -20.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer13" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 20.5, 9.12, -11)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer14" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 20.5, 9.12, -2)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer15" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 20.5, 9.12, 4.8)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer16" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 20.5, 9.12, 10.8)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer17" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 20.5, 9.12, 16.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer18" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 30.88, 9.12, -20)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer19" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 30.88, 9.12, 4.8)
+breite = 2.06
+hoehe = 2.48
+fluegel = 2
+
+[node name="Tuer20" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 30.88, 9.12, 14)
+breite = 2.06
+hoehe = 2.48
+fluegel = 2
+
+[node name="Tuer21" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23, 9.12, -28.88)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer22" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 9.12, -24.88)
+breite = 2.06
+hoehe = 2.48
+fluegel = 2
+
+[node name="Tuer23" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.5, 9.12, -16.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer24" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.75, 9.12, -16.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer25" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8, 9.12, -16.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer26" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 9.12, -16.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer27" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 9.12, -16.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer28" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 27, 9.12, -6)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer29" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, 9.12, -4)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer30" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23.5, 9.12, 3)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer31" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29.8, 9.12, 9)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer32" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 9.12, 12.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer33" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.5, 9.12, 12.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer34" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 9.12, 12.5)
+breite = 2.06
+hoehe = 2.48
+fluegel = 2
+
+[node name="Tuer35" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12, 9.12, 12.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer36" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -17, 9.12, 20)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer37" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12, 9.12, 19.88)
+breite = 2.06
+hoehe = 2.48
+fluegel = 2
+
+[node name="Tuer38" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25.7, 9.12, 19.88)
+breite = 2.06
+hoehe = 2.48
+fluegel = 2
+
+[node name="Tuer39" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14, 9.12, 31.88)
+breite = 2.06
+hoehe = 2.48
+fluegel = 2
+
+[node name="Tuer40" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 9.12, 31.88)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer41" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -17.5, 13.12, -10)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer42" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -17.5, 13.12, 1)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer43" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -17.5, 13.12, 10.6)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer44" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -14, 13.12, -21)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer45" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -2, 13.12, -21)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer46" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 20.5, 13.12, -20.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer47" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 20.5, 13.12, -11)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer48" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 20.5, 13.12, -2)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer49" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 20.5, 13.12, 4.8)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer50" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 20.5, 13.12, 10.8)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer51" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 20.5, 13.12, 16.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer52" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21.5, 13.12, -16.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer53" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.75, 13.12, -16.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer54" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8, 13.12, -16.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer55" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11, 13.12, -16.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer56" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17, 13.12, -16.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer57" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 13.12, -16.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer58" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, 13.12, -4)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer59" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29.8, 13.12, 9)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer60" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 13.12, 12.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer61" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.5, 13.12, 12.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Tuer62" parent="Tueren" instance=ExtResource("tuer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12, 13.12, 12.5)
+breite = 1.26
+hoehe = 2.23
+fluegel = 1
+
+[node name="Startplaetze" type="Node3D" parent="."]
+
+[node name="Startplaetze1" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, -30, 3.43, -61)
+
+[node name="Startplaetze2" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 38, 3.43, -58)
+
+[node name="Startplaetze3" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 38, 9.03, -30)
+
+[node name="Startplaetze4" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -34, 9.03, -31)
+
+[node name="Startplaetze5" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -51, 3.167, -20)
+
+[node name="Startplaetze6" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -52, 2.731, 10)
+
+[node name="Startplaetze7" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -43, 5.43, 26)
+
+[node name="Startplaetze8" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -47, 5.023, 46)
+
+[node name="Startplaetze9" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -24, 9.03, 46)
+
+[node name="Startplaetze10" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 26, 9.03, 45)
+
+[node name="Startplaetze11" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 38, 9.03, 30)
+
+[node name="Startplaetze12" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 38, 9.03, 4)
+
+[node name="Startplaetze13" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 0, 9.739, 54)
+
+[node name="Startplaetze14" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -30, 11.458, 60)
+
+[node name="Startplaetze15" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 30, 10.88, 58)
+
+[node name="Startplaetze16" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -12, 9.03, -8)
+
+[node name="Startplaetze17" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 14, 9.03, 2)
+
+[node name="Startplaetze18" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -29, 9.15, -26)
+
+[node name="Startplaetze19" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -22, 9.15, -12)
+
+[node name="Startplaetze20" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -22, 9.15, 15)
+
+[node name="Startplaetze21" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 10, 9.15, 18.4)
+
+[node name="Startplaetze22" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 27, 9.15, 12)
+
+[node name="Startplaetze23" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 26, 9.15, -13)
+
+[node name="Startplaetze24" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 24, 9.15, -28)
+
+[node name="Startplaetze25" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -10, 9.15, -20)
+
+[node name="Startplaetze26" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -24, 9.15, 24.5)
+
+[node name="Startplaetze27" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -2, 9.15, 15)
+
+[node name="Startplaetze28" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -20, 5.55, 5)
+
+[node name="Startplaetze29" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -22, 5.55, 23)
+
+[node name="Startplaetze30" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, -29, 13.15, 26)
+
+[node name="Startplaetze31" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1.83697e-16, 0, -1, 0, 1, 0, 1, 0, -1.83697e-16, -24, 13.15, -22)
+
+[node name="Startplaetze32" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(6.12323e-17, 0, 1, 0, 1, 0, -1, 0, 6.12323e-17, 26, 13.15, -5)
+
+[node name="Startplaetze33" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 11, 13.15, -20)
+
+[node name="Startplaetze34" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -15.7, 13.15, 0)
+
+[node name="Startplaetze35" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 26, 16.95, -30)
+
+[node name="Team1" type="Node3D" parent="."]
+
+[node name="Team11" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, -19.3, 4.003, -54.75)
+
+[node name="Team12" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, -17.4, 4.003, -54.75)
+
+[node name="Team13" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, -15.5, 4.003, -54.75)
+
+[node name="Team14" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, -13.6, 4.003, -54.75)
+
+[node name="Team15" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, -11.7, 4.003, -54.75)
+
+[node name="Team16" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, -19.3, 4.486, -52.85)
+
+[node name="Team17" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, -17.4, 4.486, -52.85)
+
+[node name="Team18" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, -15.5, 4.486, -52.85)
+
+[node name="Team19" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, -13.6, 4.486, -52.85)
+
+[node name="Team110" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, -11.7, 4.486, -52.85)
+
+[node name="Team111" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 15.6, 5.568, -48.6)
+
+[node name="Team112" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 17.3, 5.568, -48.6)
+
+[node name="Team113" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 19, 5.568, -48.6)
+
+[node name="Team114" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 20.7, 5.568, -48.6)
+
+[node name="Team115" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 22.4, 5.568, -48.6)
+
+[node name="Team116" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 16.2, 3.43, -59.4)
+
+[node name="Team117" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 18.1, 3.43, -59.4)
+
+[node name="Team118" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 20, 3.43, -59.4)
+
+[node name="Team119" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 21.9, 3.43, -59.4)
+
+[node name="Team120" type="Marker3D" parent="Team1"]
+transform = Transform3D(1, 0, -2.44929e-16, 0, 1, 0, 2.44929e-16, 0, 1, 23.8, 3.43, -59.4)
+
+[node name="Team2" type="Node3D" parent="."]
+
+[node name="Team21" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -9.8, 12.047, 62.45)
+
+[node name="Team22" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -7.9, 12.047, 62.45)
+
+[node name="Team23" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -6, 12.047, 62.45)
+
+[node name="Team24" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -4.1, 12.047, 62.45)
+
+[node name="Team25" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -2.2, 12.047, 62.45)
+
+[node name="Team26" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -9.8, 12.341, 64.35)
+
+[node name="Team27" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -7.9, 12.341, 64.35)
+
+[node name="Team28" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -6, 12.341, 64.35)
+
+[node name="Team29" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -4.1, 12.341, 64.35)
+
+[node name="Team210" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, -2.2, 12.341, 64.35)
+
+[node name="Team211" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 12.2, 11.965, 62.05)
+
+[node name="Team212" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 14.1, 11.965, 62.05)
+
+[node name="Team213" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 16, 11.965, 62.05)
+
+[node name="Team214" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 17.9, 11.965, 62.05)
+
+[node name="Team215" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 19.8, 11.965, 62.05)
+
+[node name="Team216" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 12.2, 12.294, 63.95)
+
+[node name="Team217" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 14.1, 12.294, 63.95)
+
+[node name="Team218" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 16, 12.294, 63.95)
+
+[node name="Team219" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 17.9, 12.294, 63.95)
+
+[node name="Team220" type="Marker3D" parent="Team2"]
+transform = Transform3D(-1, 0, 1.22465e-16, 0, 1, 0, -1.22465e-16, 0, -1, 19.8, 12.294, 63.95)
+
+[node name="Orte" type="Node3D" parent="."]
+
+[node name="Orte1" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.5, 9.03, 1.8)
+
+[node name="Orte2" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -23, 9.15, -22)
+
+[node name="Orte3" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14, 9.15, 26)
+
+[node name="Orte4" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26, 9.15, -22)
+
+[node name="Orte5" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25.7, 9.15, 14.5)
+
+[node name="Orte6" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.5, 9.03, 2)
+
+[node name="Orte7" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 9.03, -8)
+
+[node name="Orte8" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 9.03, 2)
+
+[node name="Orte9" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29, 9.15, -26)
+
+[node name="Orte10" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 9.15, -12)
+
+[node name="Orte11" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 9.15, 15)
+
+[node name="Orte12" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 9.15, 18.4)
+
+[node name="Orte13" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 27, 9.15, 12)
+
+[node name="Orte14" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26, 9.15, -13)
+
+[node name="Orte15" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24, 9.15, -28)
+
+[node name="Orte16" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10, 9.15, -20)
+
+[node name="Orte17" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, 9.15, 24.5)
+
+[node name="Orte18" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, 9.15, 15)
+
+[node name="Orte19" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -20, 5.55, 5)
+
+[node name="Orte20" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 5.55, 23)
+
+[node name="Orte21" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29, 13.15, 26)
+
+[node name="Orte22" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -24, 13.15, -22)
+
+[node name="Orte23" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26, 13.15, -5)
+
+[node name="Orte24" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11, 13.15, -20)
+
+[node name="Orte25" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.7, 13.15, 0)
+
+[node name="Orte26" type="Marker3D" parent="Orte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26, 16.95, -30)
+

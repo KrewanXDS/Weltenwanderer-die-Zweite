@@ -20,7 +20,7 @@ const WIPPEN: Vector2 = Vector2(0.014, 0.016)
 const EINMAL: Dictionary[StringName, Eingabe.Taste] = {
 	&"springen": Eingabe.Taste.SPRINGEN, &"ducken": Eingabe.Taste.DUCKEN, &"liegen": Eingabe.Taste.LIEGEN,
 	&"feuer": Eingabe.Taste.FEUER_NEU, &"nachladen": Eingabe.Taste.NACHLADEN,
-	&"platz_1": Eingabe.Taste.PLATZ_1, &"platz_2": Eingabe.Taste.PLATZ_2,
+	&"platz_1": Eingabe.Taste.PLATZ_1, &"platz_2": Eingabe.Taste.PLATZ_2, &"benutzen": Eingabe.Taste.BENUTZEN,
 }
 const GEHALTEN: Dictionary[StringName, Eingabe.Taste] = {
 	&"sprinten": Eingabe.Taste.SPRINTEN, &"feuer": Eingabe.Taste.FEUER, &"zielen": Eingabe.Taste.ZIELEN
@@ -35,6 +35,8 @@ class Takt:
 
 ## Solange falsch, zählen weder Maus noch Tasten (Pause). Der Körper läuft weiter.
 var bedienbar: bool = true
+## Vor dem Startsignal: Umsehen geht, laufen und schießen nicht. Der Server hält sich ebenso daran.
+var gesperrt: bool = false
 var spieler: Spieler
 var startwert: int = 0
 var gier: float = 0.0
@@ -168,7 +170,7 @@ func _sammle() -> Eingabe:
 	e.gier = gier
 	e.nick = nick
 	e.gesehen = uhr.gezeigt
-	if bedienbar:
+	if bedienbar and not gesperrt:
 		e.weg = Input.get_vector(&"links", &"rechts", &"zurueck", &"vor")
 		e.tasten = _gedrueckt
 		for name: StringName in GEHALTEN:

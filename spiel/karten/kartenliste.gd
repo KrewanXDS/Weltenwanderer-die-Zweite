@@ -16,6 +16,7 @@ class Eintrag:
 
 
 static var alle: Array[Eintrag] = [
+	_eintrag("calvarienberg", "Calvarienberg", "Klosterberg über der Ahr in Ahrweiler. Kreuzgang, Kirche mit Krypta, Weinkeller und Bibliotheksturm, draußen Kreuzweg und Weinberg am Hang. Kartendaten © OpenStreetMap-Mitwirkende, Overture Maps.", Color("f4b98d"), [Spielart.TDM, Spielart.DUELL]),
 	_eintrag("testhalle", "Testhalle", "Fünf Schießbahnen bis 50 Meter und ein Parcours zum Klettern.", Color("6fe0cf"), [Spielart.FREI, Spielart.DUELL]),
 ]
 

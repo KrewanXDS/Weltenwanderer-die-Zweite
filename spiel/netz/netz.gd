@@ -9,7 +9,7 @@ extends Node
 signal angenommen(nr: int, raum: Dictionary)
 signal raum_geaendert(raum: Dictionary)
 signal leute_geaendert(leute: Array)
-signal willkommen(startwert: int, ziele: PackedByteArray)
+signal willkommen(startwert: int, ziele: PackedByteArray, tueren: PackedByteArray)
 signal eingestiegen(einstieg: int, stand: Array, gier: float)
 signal stand_erhalten(takt: int, nummer: int, einstieg: int, leben: int, stand: Array, andere: PackedByteArray)
 signal schuss_erhalten(schuss: Dictionary)
@@ -17,6 +17,7 @@ signal fremdschuss_erhalten(nr: int, takt: int, platz: int, ort: Vector3, am_koe
 signal schaden_erhalten(leben: int, schaden: int, von: Vector3)
 signal ausgeschaltet(taeter: int, opfer: int, kopf: bool, platz: int)
 signal ziel_erhalten(kennung: int, steht: bool)
+signal tuer_erhalten(kennung: int, zustand: int)
 signal getrennt(grund: String)
 
 ## Auf dem Server
@@ -26,6 +27,7 @@ signal spieler_gegangen(kennung: int)
 signal eingaben_erhalten(kennung: int, eingaben: Array[Eingabe])
 signal bereit_gemeldet(kennung: int, an: bool)
 signal waffe_gewaehlt(kennung: int, platz: int)
+signal team_gewaehlt(kennung: int, team: int)
 signal runde_verlassen(kennung: int)
 ## Nur vom Anführer, das prüft der Server
 signal raum_gewaehlt(kennung: int, karte: String, spielart: String)
@@ -33,7 +35,7 @@ signal runde_gestartet(kennung: int)
 signal runde_beendet(kennung: int)
 
 ## Bei jeder Änderung an den Nachrichten erhöhen.
-const PROTOKOLL: int = 3
+const PROTOKOLL: int = 4
 const NUR_HIER: String = "127.0.0.1"
 const PORT: int = 27420
 const KANAL_EINGABE: int = 1
@@ -135,6 +137,11 @@ func waehle_waffe(platz: int) -> void:
 	_waffe.rpc_id(1, platz)
 
 
+## 0 = zu den anderen Menschen
+func waehle_team(team: int) -> void:
+	_team.rpc_id(1, team)
+
+
 func waehle_raum(karte: String, spielart: String) -> void:
 	_waehle_raum.rpc_id(1, karte, spielart)
 
@@ -197,6 +204,12 @@ func _waffe(platz: int) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
+func _team(team: int) -> void:
+	if _absender() != 0:
+		team_gewaehlt.emit(_absender(), team)
+
+
+@rpc("any_peer", "call_remote", "reliable")
 func _waehle_raum(karte: String, spielart: String) -> void:
 	if _absender() != 0:
 		raum_gewaehlt.emit(_absender(), karte, spielart)
@@ -239,7 +252,8 @@ func _eingaben(daten: PackedByteArray) -> void:
 
 
 # ---------- Server -> Spieler ----------
-## raum enthält karte, spielart, phase, anfuehrer, sieger und rest (Sekunden bis zum Ende, -1 = ohne).
+## raum enthält karte, spielart, phase, anfuehrer, sieger, punkte (je Team), start_in (Sekunden bis zum
+## Startsignal, 0 = läuft, -1 = wartet noch auf Leute) und rest (Sekunden bis zum Ende, -1 = ohne).
 func sende_angenommen(kennung: int, nr: int, raum: Dictionary) -> void:
 	_angenommen.rpc_id(kennung, nr, raum)
 
@@ -253,8 +267,9 @@ func sende_leute(kennung: int, leute: Array) -> void:
 	_leute.rpc_id(kennung, leute)
 
 
-func sende_willkommen(kennung: int, startwert: int, ziele: PackedByteArray) -> void:
-	_willkommen.rpc_id(kennung, startwert, ziele)
+## tueren: je Tür ihr Zustand + 1
+func sende_willkommen(kennung: int, startwert: int, ziele: PackedByteArray, tueren: PackedByteArray) -> void:
+	_willkommen.rpc_id(kennung, startwert, ziele, tueren)
 
 
 ## einstieg zählt die Leben. Stände mit anderer Zahl gehören zu einem früheren oder späteren.
@@ -286,6 +301,10 @@ func sende_ziel(kennung: int, ziel: int, steht: bool) -> void:
 	_ziel.rpc_id(kennung, ziel, steht)
 
 
+func sende_tuer(kennung: int, tuer: int, zustand: int) -> void:
+	_tuer.rpc_id(kennung, tuer, zustand)
+
+
 func sende_ende(kennung: int, grund: String) -> void:
 	_ende.rpc_id(kennung, grund)
 
@@ -306,8 +325,8 @@ func _leute(leute: Array) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _willkommen(startwert: int, ziele: PackedByteArray) -> void:
-	willkommen.emit(startwert, ziele)
+func _willkommen(startwert: int, ziele: PackedByteArray, tueren: PackedByteArray) -> void:
+	willkommen.emit(startwert, ziele, tueren)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -343,6 +362,11 @@ func _ausgeschaltet(taeter: int, opfer: int, kopf: bool, platz: int) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _ziel(kennung: int, steht: bool) -> void:
 	ziel_erhalten.emit(kennung, steht)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _tuer(kennung: int, zustand: int) -> void:
+	tuer_erhalten.emit(kennung, zustand)
 
 
 @rpc("authority", "call_remote", "reliable")

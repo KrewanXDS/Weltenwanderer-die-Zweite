@@ -17,6 +17,8 @@ const ARG_SOFORT: String = "--sofort"
 ## Kürzere oder längere Runden: Ziel und Dauer in Sekunden, statt der Werte der Spielart
 const ARG_ABSCHUESSE: String = "--abschuesse"
 const ARG_DAUER: String = "--dauer"
+## So viele spielen mit, Bots füllen auf
+const ARG_PLAETZE: String = "--plaetze"
 ## Nur vom eigenen Rechner erreichbar und Ende, sobald der eine Spieler geht
 const ARG_ALLEIN: String = "--allein"
 ## Wer sich mit diesem Schlüssel anmeldet, ist der Gastgeber. Geht er, endet der Server.
@@ -36,15 +38,25 @@ const WIEDEREINSTIEG: int = 240
 const SCHUTZ: int = 150
 const HEILEN_NACH: int = 300
 const HEILEN_JE_SEKUNDE: float = 20.0
-const TABELLE: int = 600
+## So lange wartet die Runde höchstens auf Leute, die noch laden.
+const LADEN_HOECHSTENS: int = 1200
+## Während sich eine Tür dreht, lässt sie sich nicht bedienen.
+const TUER_PAUSE: int = 26
 
+## Menschen, nach der Kennung ihrer Verbindung
 var _teilnehmer: Dictionary[int, Teilnehmer] = {}
+var _bots: Array[Teilnehmer] = []
 var _karte: Karte
 var _kartenname: String
 var _startwahl: Startwahl = Startwahl.new()
 var _spielart: Spielart
 var _phase: Phase = Phase.LAGER
 var _phase_seit: int = 0
+## Takt des Startsignals, -1 = es fehlen noch Leute
+var _start: int = 0
+## Je Team
+var _punkte: Array[int] = [0, 0]
+var _tuer_frei_ab: Dictionary[int, int] = {}
 var _sieger: int = 0
 var _allein: bool = false
 var _sofort: bool = false
@@ -77,12 +89,14 @@ func _ready() -> void:
 		return
 	if _allein or _sofort:
 		_phase = Phase.RUNDE
+		_bereite_vor()
 	Netz.spieler_angemeldet.connect(_nimm_auf)
 	Netz.spieler_bereit.connect(_lass_hinein)
 	Netz.spieler_gegangen.connect(_entferne)
 	Netz.eingaben_erhalten.connect(_merke_eingaben)
 	Netz.bereit_gemeldet.connect(_merke_bereit)
 	Netz.waffe_gewaehlt.connect(_merke_waffe)
+	Netz.team_gewaehlt.connect(_merke_team)
 	Netz.runde_verlassen.connect(_lass_hinaus)
 	Netz.raum_gewaehlt.connect(_waehle_raum)
 	Netz.runde_gestartet.connect(func(kennung: int) -> void:
@@ -101,9 +115,11 @@ func _ready() -> void:
 
 func _physics_process(dt: float) -> void:
 	_takt += 1
-	if _phase == Phase.RUNDE and _spielart.dauer > 0 and _takt - _phase_seit >= _spielart.dauer * Engine.physics_ticks_per_second:
+	if _phase == Phase.RUNDE and _start < 0:
+		_warte_auf_alle()
+	elif _phase == Phase.RUNDE and _spielart.dauer > 0 and _takt - _start >= _spielart.dauer * Engine.physics_ticks_per_second:
 		_beende_runde()
-	elif _phase == Phase.ENDE and _takt - _phase_seit >= TABELLE:
+	elif _phase == Phase.ENDE and _takt - _phase_seit >= _enddauer():
 		_kehre_ins_lager_zurueck()
 	var alle: Array[Teilnehmer] = _drinnen()
 	for t: Teilnehmer in alle:
@@ -126,34 +142,96 @@ func _physics_process(dt: float) -> void:
 		get_tree().quit()
 
 
+## Menschen und Bots
+func _alle() -> Array[Teilnehmer]:
+	var alle: Array[Teilnehmer] = _teilnehmer.values()
+	alle.append_array(_bots)
+	return alle
+
+
 func _drinnen() -> Array[Teilnehmer]:
+	return _alle().filter(func(t: Teilnehmer) -> bool: return t.ist_drin())
+
+
+## Menschen in der Runde. Nur sie bekommen Nachrichten.
+func _menschen_drinnen() -> Array[Teilnehmer]:
 	return _teilnehmer.values().filter(func(t: Teilnehmer) -> bool: return t.ist_drin())
 
 
+static func sind_gegner(a: Teilnehmer, b: Teilnehmer) -> bool:
+	return a != b and (a.team == 0 or a.team != b.team)
+
+
+func _lebende_gegner(t: Teilnehmer) -> Array[Teilnehmer]:
+	return _drinnen().filter(func(a: Teilnehmer) -> bool: return a.lebt() and sind_gegner(a, t))
+
+
+## Vor dem Startsignal stehen alle still.
+func _laeuft() -> bool:
+	return _phase != Phase.RUNDE or (_start >= 0 and _takt >= _start)
+
+
 func _rechne(t: Teilnehmer, dt: float) -> void:
-	for e: Eingabe in t.naechste():
+	var eingaben: Array[Eingabe] = []
+	if t.bot == null:
+		eingaben = t.naechste()
+	elif _phase == Phase.RUNDE and _laeuft():
+		eingaben = [t.bot.denke(_takt, dt, _lebende_gegner(t))]
+	else:
+		eingaben = [_stillstand(t)]
+	for e: Eingabe in eingaben:
+		if not _laeuft():
+			e.weg = Vector2.ZERO
+			e.tasten = 0
+		if e.hat(Eingabe.Taste.BENUTZEN):
+			_bediene_tuer(t)
 		if t.spieler.rechne(e, dt):
 			_schiesse(t, e.gesehen)
 
 
-## Stellt die anderen dorthin zurück, wo der Schütze sie gesehen hat, und rechnet dann den Treffer.
+static func _stillstand(t: Teilnehmer) -> Eingabe:
+	var e: Eingabe = Eingabe.new()
+	e.gier = t.spieler.gier
+	return e
+
+
+## Die nächste Tür geht auf oder zu. Zu nur, wenn niemand darin steht.
+func _bediene_tuer(t: Teilnehmer) -> void:
+	var tuer: Tuer = _karte.tuer_bei(t.spieler.bewegung.zustand.ort)
+	if tuer == null or _takt < _tuer_frei_ab.get(tuer.kennung, 0):
+		return
+	if tuer.zustand != 0:
+		for a: Teilnehmer in _drinnen():
+			if a.lebt() and tuer.versperrt(a.spieler.bewegung.zustand.ort):
+				return
+	_tuer_frei_ab[tuer.kennung] = _takt + TUER_PAUSE
+	tuer.bediene(t.spieler.bewegung.zustand.ort)
+	for a: Teilnehmer in _menschen_drinnen():
+		Netz.sende_tuer(a.kennung, tuer.kennung, tuer.zustand)
+
+
+## Stellt die Gegner dorthin zurück, wo der Schütze sie gesehen hat, und rechnet dann den Treffer.
+## Durch das eigene Team gehen Schüsse hindurch.
 func _schiesse(t: Teilnehmer, gesehen: float) -> void:
 	t.schutz_bis = 0
 	var damals: float = clampf(gesehen, _takt - HOECHSTENS_ZURUECK, _takt)
 	var gegner: Array[Lage] = []
-	for a: Teilnehmer in _drinnen():
-		if a != t and a.lebt():
-			var lage: Lage = a.verlauf.bei(damals)
-			if lage != null and lage.hat(Lage.Merkmal.LEBT):
-				gegner.append(lage)
+	for a: Teilnehmer in _lebende_gegner(t):
+		var lage: Lage = a.verlauf.bei(damals)
+		if lage != null and lage.hat(Lage.Merkmal.LEBT):
+			gegner.append(lage)
 	var schuss: Dictionary = Trefferrechnung.schiesse(t.spieler, t.startwert, gegner)
 	var opfer: Teilnehmer = _mit_nr(schuss.get("opfer", 0))
 	if opfer != null:
 		_verletze(opfer, t, schuss)
-	Netz.sende_schuss(t.kennung, schuss)
-	for a: Teilnehmer in _drinnen():
+	if t.bot == null:
+		Netz.sende_schuss(t.kennung, schuss)
+	for a: Teilnehmer in _menschen_drinnen():
 		if a != t:
 			Netz.sende_fremdschuss(a.kennung, t.nr, _takt, schuss.waffe, schuss.ort, opfer != null)
+	for b: Teilnehmer in _bots:
+		if b.lebt() and sind_gegner(b, t):
+			b.bot.hoere(t.spieler.bewegung.zustand.ort)
 
 
 ## Zieht den Schaden ab und ergänzt den Schuss um umgefallen, falls das Opfer ausscheidet.
@@ -168,41 +246,54 @@ func _verletze(opfer: Teilnehmer, taeter: Teilnehmer, schuss: Dictionary) -> voi
 		return
 	opfer.leben = maxf(0.0, opfer.leben - schuss.schaden)
 	opfer.heilt_ab = _takt + HEILEN_NACH
-	Netz.sende_schaden(opfer.kennung, ceili(opfer.leben), schuss.schaden, taeter.spieler.auge())
+	if opfer.bot == null:
+		Netz.sende_schaden(opfer.kennung, ceili(opfer.leben), schuss.schaden, taeter.spieler.auge())
+	else:
+		opfer.bot.spuere(taeter)
 	if opfer.lebt():
 		return
 	schuss.umgefallen = true
 	taeter.abschuesse += 1
 	opfer.tode += 1
 	opfer.wieder_ab = _takt + WIEDEREINSTIEG
-	for a: Teilnehmer in _drinnen():
+	if taeter.team > 0:
+		_punkte[taeter.team - 1] += 1
+		_sende_raum()
+	for a: Teilnehmer in _menschen_drinnen():
 		Netz.sende_ausgeschaltet(a.kennung, taeter.nr, opfer.nr, schuss.kopf, schuss.waffe)
-	if _spielart.abschuesse > 0 and taeter.abschuesse >= _spielart.abschuesse:
+	var stand: int = _punkte[taeter.team - 1] if taeter.team > 0 else taeter.abschuesse
+	if _spielart.abschuesse > 0 and stand >= _spielart.abschuesse:
 		_beende_runde()
 	_sende_leute()
 
 
 func _steige_ein(t: Teilnehmer) -> void:
 	var gegner: Array[Vector3] = []
+	var freunde: Array[Vector3] = []
 	for a: Teilnehmer in _drinnen():
 		if a != t and a.lebt():
-			gegner.append(a.spieler.auge())
+			(gegner if sind_gegner(a, t) else freunde).append(a.spieler.auge())
 	# Die Schussnummer läuft weiter, sonst wiederholt sich die Streuung in jedem Leben
 	var nummer: int = t.spieler.waffen.schussnummer
 	t.spieler.waffen = Waffenregel.new()
 	t.spieler.waffen.schussnummer = nummer
 	t.spieler.waffen.platz = t.waffe
 	t.spieler.waffen.vorrat_endlos = _karte.vorrat_endlos
-	t.spieler.setze_an(_startwahl.waehle(_karte, gegner, _takt))
+	t.spieler.setze_an(_startwahl.waehle(_karte, gegner, _takt, freunde, t.team if not _laeuft() else 0))
 	t.leben = Teilnehmer.LEBEN
-	t.schutz_bis = _takt + SCHUTZ
+	t.schutz_bis = maxi(_takt, _start) + SCHUTZ
 	t.einstieg += 1
 	t.verlauf.leere()
+	if t.bot != null:
+		t.bot.beginne()
+		return
 	Netz.sende_einstieg(t.kennung, t.einstieg, t.spieler.packe(), t.spieler.gier)
 
 
 func _sende_staende(alle: Array[Teilnehmer]) -> void:
 	for t: Teilnehmer in alle:
+		if t.bot != null:
+			continue
 		var andere: Array[Lage] = []
 		for a: Teilnehmer in alle:
 			if a != t:
@@ -213,7 +304,7 @@ func _sende_staende(alle: Array[Teilnehmer]) -> void:
 
 func _sende_leute() -> void:
 	var liste: Array = []
-	for t: Teilnehmer in _teilnehmer.values():
+	for t: Teilnehmer in _alle():
 		liste.append(t.zeile())
 	for kennung: int in _teilnehmer:
 		Netz.sende_leute(kennung, liste)
@@ -231,9 +322,7 @@ func _nimm_auf(kennung: int, angaben: Dictionary) -> void:
 		return
 	var t: Teilnehmer = Teilnehmer.new()
 	t.kennung = kennung
-	t.nr = 1
-	while _mit_nr(t.nr) != null:
-		t.nr += 1
+	t.nr = _freie_nr()
 	t.name = _freier_name(Teilnehmer.saeubere_namen(angaben.get("name")))
 	t.waehle_waffe(angaben.get("waffe"))
 	t.gastgeber = _allein or (not _schluessel.is_empty() and angaben.get("schluessel") is String and angaben.schluessel == _schluessel)
@@ -252,7 +341,13 @@ func _lass_hinein(kennung: int) -> void:
 	var ziele: PackedByteArray = []
 	for ziel: Ziel in _karte.ziele:
 		ziele.append(1 if ziel.steht else 0)
-	Netz.sende_willkommen(kennung, t.startwert, ziele)
+	var tueren: PackedByteArray = []
+	for tuer: Tuer in _karte.tueren:
+		tueren.append(tuer.zustand + 1)
+	Netz.sende_willkommen(kennung, t.startwert, ziele, tueren)
+	if _spielart.teams > 0 and t.team == 0:
+		t.team = Mannschaft.seite(t, _teilnehmer.values(), _spielart.plaetze)
+		_fuelle_auf()
 	_steige_ein(t)
 	_sende_leute()
 
@@ -271,6 +366,7 @@ func _entferne(kennung: int) -> void:
 	_sende_raum()
 	if war_drin or _teilnehmer.is_empty():
 		_pruefe_ob_leer()
+	_fuelle_auf()
 
 
 ## Einer geht ins Lager zurück, die anderen spielen weiter.
@@ -279,12 +375,13 @@ func _lass_hinaus(kennung: int) -> void:
 	if t == null or not t.ist_drin():
 		return
 	t.verlasse_runde()
-	_sende_leute()
 	_pruefe_ob_leer()
+	_fuelle_auf()
+	_sende_leute()
 
 
 func _pruefe_ob_leer() -> void:
-	if _phase != Phase.LAGER and _drinnen().is_empty() and not _sofort and not _allein:
+	if _phase != Phase.LAGER and _menschen_drinnen().is_empty() and not _sofort and not _allein:
 		_kehre_ins_lager_zurueck()
 
 
@@ -298,6 +395,12 @@ func _merke_bereit(kennung: int, an: bool) -> void:
 func _merke_waffe(kennung: int, platz: int) -> void:
 	_teilnehmer[kennung].waehle_waffe(platz)
 	_sende_leute()
+
+
+func _merke_team(kennung: int, team: int) -> void:
+	if _phase == Phase.LAGER and team >= 0 and team <= 2:
+		_teilnehmer[kennung].teamwunsch = team
+		_sende_leute()
 
 
 func _waehle_raum(kennung: int, karte: String, spielart: String) -> void:
@@ -315,6 +418,8 @@ func _setze_spielart(neu: Spielart) -> void:
 		_spielart.abschuesse = Startargumente.wert(ARG_ABSCHUESSE).to_int()
 	if Startargumente.wert(ARG_DAUER).is_valid_int():
 		_spielart.dauer = Startargumente.wert(ARG_DAUER).to_int()
+	if Startargumente.wert(ARG_PLAETZE).is_valid_int():
+		_spielart.plaetze = Startargumente.wert(ARG_PLAETZE).to_int()
 
 
 ## Der Gastgeber führt an. Auf einem festen Server ohne Gastgeber ist es, wer am längsten da ist.
@@ -345,18 +450,74 @@ func _lade_karte() -> bool:
 func _beginne_runde() -> void:
 	if not _lade_karte():
 		return
-	_startwahl = Startwahl.new()
-	_sieger = 0
 	for t: Teilnehmer in _teilnehmer.values():
 		t.abschuesse = 0
 		t.tode = 0
 		t.bereit = false
+		t.team = 0
+	if _spielart.teams > 0:
+		for t: Teilnehmer in _teilnehmer.values():
+			t.team = Mannschaft.seite(t, _teilnehmer.values(), _spielart.plaetze)
+	_bereite_vor()
 	_sende_leute()
 	_setze_phase(Phase.RUNDE)
 
 
+func _bereite_vor() -> void:
+	_startwahl = Startwahl.new()
+	_tuer_frei_ab.clear()
+	_sieger = 0
+	_punkte = [0, 0]
+	_start = -1 if _spielart.vorlauf > 0 else _takt
+	# Erst wenn die Karte in der Physik steht, lassen sich Startplätze vergleichen
+	_fuelle_auf.call_deferred()
+
+
+## Das Startsignal zählt erst herunter, wenn alle geladen haben. Wer zu lange braucht, kommt nach.
+func _warte_auf_alle() -> void:
+	var fehlen: bool = _teilnehmer.values().any(func(t: Teilnehmer) -> bool: return t.team > 0 and not t.ist_drin())
+	if _menschen_drinnen().is_empty() and not _dauerhaft or (fehlen and _takt - _phase_seit < LADEN_HOECHSTENS):
+		return
+	_start = _takt + _spielart.vorlauf * Engine.physics_ticks_per_second
+	for t: Teilnehmer in _drinnen():
+		t.schutz_bis = _start + SCHUTZ
+	_sende_raum()
+
+
+## Hält die Zahl der Teilnehmer: Kommt ein Mensch, geht der schwächste Bot seiner Seite. Geht einer, kommt ein Bot.
+func _fuelle_auf() -> void:
+	if _phase != Phase.RUNDE:
+		return
+	for team: int in range(1, _spielart.teams + 1):
+		var bots: Array[Teilnehmer] = _bots.filter(func(b: Teilnehmer) -> bool: return b.team == team)
+		bots.sort_custom(func(a: Teilnehmer, b: Teilnehmer) -> bool: return a.abschuesse > b.abschuesse)
+		var fehlen: int = Mannschaft.fehlende_bots(team, _teilnehmer.values(), _spielart.plaetze)
+		while bots.size() > fehlen:
+			_entlasse_bot(bots.pop_back())
+		for i: int in fehlen - bots.size():
+			_hole_bot(team)
+	_sende_leute()
+
+
+func _hole_bot(team: int) -> void:
+	var b: Teilnehmer = Teilnehmer.new()
+	b.nr = _freie_nr()
+	b.name = _freier_name(Bot.NAMEN.pick_random())
+	b.team = team
+	b.spieler = SPIELER.instantiate()
+	add_child(b.spieler)
+	b.bot = Bot.new(b, _karte)
+	_bots.append(b)
+	_steige_ein(b)
+
+
+func _entlasse_bot(b: Teilnehmer) -> void:
+	_bots.erase(b)
+	b.verlasse_runde()
+
+
 func _beende_runde() -> void:
-	_sieger = Spielart.sieger(_drinnen().map(func(t: Teilnehmer) -> Array: return t.zeile()))
+	_sieger = Spielart.siegerteam(_punkte) if _spielart.teams > 0 else Spielart.sieger(_drinnen().map(func(t: Teilnehmer) -> Array: return t.zeile()))
 	_sende_leute()
 	_setze_phase(Phase.ENDE)
 
@@ -364,6 +525,8 @@ func _beende_runde() -> void:
 func _kehre_ins_lager_zurueck() -> void:
 	for t: Teilnehmer in _teilnehmer.values():
 		t.verlasse_runde()
+	while not _bots.is_empty():
+		_entlasse_bot(_bots[0])
 	_sende_leute()
 	_setze_phase(Phase.LAGER)
 
@@ -380,15 +543,21 @@ func _schliesse() -> void:
 
 func _raum() -> Dictionary:
 	var rest: float = -1.0
+	var je_sekunde: float = Engine.physics_ticks_per_second
 	if _phase == Phase.RUNDE and _spielart.dauer > 0:
-		rest = _spielart.dauer - (_takt - _phase_seit) / float(Engine.physics_ticks_per_second)
+		rest = _spielart.dauer - maxi(0, _takt - _start) / je_sekunde if _start >= 0 else float(_spielart.dauer)
 	elif _phase == Phase.ENDE:
-		rest = (TABELLE - (_takt - _phase_seit)) / float(Engine.physics_ticks_per_second)
+		rest = (_enddauer() - (_takt - _phase_seit)) / je_sekunde
 	var anfuehrer: Teilnehmer = _anfuehrer()
 	return {
 		"karte": _kartenname, "spielart": String(_spielart.kennung), "phase": _phase, "rest": rest,
 		"anfuehrer": anfuehrer.nr if anfuehrer != null else 0, "sieger": _sieger,
+		"punkte": _punkte, "start_in": maxf(0.0, (_start - _takt) / je_sekunde) if _start >= 0 else -1.0,
 	}
+
+
+func _enddauer() -> int:
+	return (_spielart.ehrung + _spielart.tabelle) * Engine.physics_ticks_per_second
 
 
 func _setze_phase(neu: Phase) -> void:
@@ -404,15 +573,22 @@ func _sende_raum() -> void:
 		Netz.sende_raum(kennung, _raum())
 
 
+func _freie_nr() -> int:
+	var nr: int = 1
+	while _mit_nr(nr) != null:
+		nr += 1
+	return nr
+
+
 func _mit_nr(nr: int) -> Teilnehmer:
-	for t: Teilnehmer in _teilnehmer.values():
+	for t: Teilnehmer in _alle():
 		if t.nr == nr:
 			return t
 	return null
 
 
 func _freier_name(wunsch: String) -> String:
-	var namen: Array = _teilnehmer.values().map(func(t: Teilnehmer) -> String: return t.name)
+	var namen: Array = _alle().map(func(t: Teilnehmer) -> String: return t.name)
 	var name_neu: String = wunsch
 	var i: int = 2
 	while namen.has(name_neu):
@@ -422,5 +598,5 @@ func _freier_name(wunsch: String) -> String:
 
 
 func _melde_ziel(ziel: Ziel) -> void:
-	for t: Teilnehmer in _drinnen():
+	for t: Teilnehmer in _menschen_drinnen():
 		Netz.sende_ziel(t.kennung, ziel.kennung, ziel.steht)

@@ -82,7 +82,7 @@ func _merke_raum() -> void:
 	var runde: Runde = get_tree().current_scene as Runde
 	if _phase != Spielserver.Phase.ENDE or vorher == _phase or runde == null or not runde.laeuft or Sitzung.raum.sieger == 0:
 		return
-	var name_stueck: StringName = &"sieg" if Sitzung.raum.sieger == Sitzung.nr else &"niederlage"
+	var name_stueck: StringName = &"sieg" if Sitzung.hat_gewonnen() else &"niederlage"
 	_spiele(name_stueck, LAUT[name_stueck])
 
 

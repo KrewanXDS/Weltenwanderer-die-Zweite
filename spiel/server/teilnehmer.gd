@@ -3,7 +3,7 @@ extends RefCounted
 ## Alles, was der Server über einen Mitspieler weiß. Körper und Leben gibt es erst, wenn er die Runde betritt.
 
 ## Spalten der Liste, die der Server an alle schickt
-enum Spalte { NR, NAME, ABSCHUESSE, TODE, LAUFZEIT, BEREIT, DRIN, WAFFE }
+enum Spalte { NR, NAME, ABSCHUESSE, TODE, LAUFZEIT, BEREIT, DRIN, WAFFE, TEAM, WUNSCH, BOT }
 
 const LEBEN: float = 100.0
 ## Eingaben, die der Server ansammelt, bevor er sie abspielt. Fängt schwankende Laufzeiten ab.
@@ -19,6 +19,12 @@ var gastgeber: bool = false
 var bereit: bool = false
 ## Mit dieser Waffe in der Hand beginnt jedes Leben.
 var waffe: int = 0
+## 1 oder 2, solange er in einer Runde mit Teams steht, sonst 0
+var team: int = 0
+## Im Lager gewählte Seite, 0 = dort, wo die anderen Menschen sind
+var teamwunsch: int = 0
+## Steuert den Körper, wenn kein Mensch dahintersteht, sonst null
+var bot: Bot
 var abschuesse: int = 0
 var tode: int = 0
 
@@ -45,7 +51,7 @@ const HOECHSTENS_NACHHOLEN: int = 12
 
 
 func zeile() -> Array:
-	return [nr, name, abschuesse, tode, Netz.laufzeit(kennung), bereit, ist_drin(), waffe]
+	return [nr, name, abschuesse, tode, Netz.laufzeit(kennung) if bot == null else 0, bereit, ist_drin(), waffe, team, teamwunsch, bot != null]
 
 
 ## Zurück ins Lager. Der nächste Einstieg beginnt von vorn, auch die Nummern der Eingaben.
@@ -53,6 +59,7 @@ func verlasse_runde() -> void:
 	if spieler != null:
 		spieler.queue_free()
 		spieler = null
+	team = 0
 	leben = 0.0
 	wieder_ab = 0
 	schutz_bis = 0

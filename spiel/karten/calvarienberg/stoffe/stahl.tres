@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" load_steps=8 format=3]
+
+[ext_resource type="Shader" path="res://karten/calvarienberg/stoffe/bau_rost.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://assets/texturen/kacheln/metall_bild.webp" id="bild"]
+[ext_resource type="Texture2D" path="res://assets/texturen/kacheln/metall_relief.webp" id="relief"]
+[ext_resource type="Texture3D" path="res://karten/calvarienberg/licht/aussen_hell.webp" id="aussen_hell"]
+[ext_resource type="Texture3D" path="res://karten/calvarienberg/licht/aussen_richtung.webp" id="aussen_richtung"]
+[ext_resource type="Texture3D" path="res://karten/calvarienberg/licht/innen_hell.webp" id="innen_hell"]
+[ext_resource type="Texture3D" path="res://karten/calvarienberg/licht/innen_richtung.webp" id="innen_richtung"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/bild = ExtResource("bild")
+shader_parameter/relief = ExtResource("relief")
+shader_parameter/aussen_hell = ExtResource("aussen_hell")
+shader_parameter/aussen_richtung = ExtResource("aussen_richtung")
+shader_parameter/innen_hell = ExtResource("innen_hell")
+shader_parameter/innen_richtung = ExtResource("innen_richtung")
+shader_parameter/mittel = Vector4(0.40397, 0.40374, 0.40397, 0.41856)
+shader_parameter/kachel = Vector2(1.6, 1.6)
+shader_parameter/staerke = 0.4
+shader_parameter/bildanteil = 1
+shader_parameter/rauheit = 0.55
+shader_parameter/metall = 0.55
+shader_parameter/kanten = 0.25

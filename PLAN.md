@@ -161,8 +161,13 @@ Aufbau jeder Karte:
 - `NavigationRegion3D` für die Wege der Bots, vorab berechnet.
 - Startplätze, Bombenplätze und Punkte sind Markierungen in der Szene und damit im Editor sichtbar.
 - Der Untergrund (Straße, Wiese, Sand) hängt als Eigenschaft an der Kollision.
-- Licht: gebackene Lightmaps auf kleinen Karten. Für die Insel wird das in Stufe 11 neu entschieden.
+- Licht: Die Sonne ist echt, das Umgebungslicht kommt aus zwei vorab gerechneten Raumgittern (außen 1 m, innen 0,5 m). Lightmaps bräuchten für diese Karte ein Vielfaches an Speicher. Für die Insel wird das in Stufe 11 neu entschieden.
 - Ein Test je Karte prüft Startplätze, Wege zwischen allen Zielen und Löcher im Boden.
+
+Eine Karte aus dem alten Spiel neu bauen (Beispiel Calvarienberg, braucht das alte Repo, Node mit Playwright und `bpy`):
+1. `werkzeuge/alte_karte/auslesen.mjs` liest Netze, Farben, Möbel, Türen, Startplätze und Himmel aus dem laufenden alten Spiel.
+2. `modelle/skripte/calvarienberg.py`, `calvarienberg_stoffe.py`, `calvarienberg_licht.py` und `calvarienberg_szene.py` bauen daraus Modelle, Oberflächen, Licht und die Szene. Die Aufrufe stehen oben in den Dateien.
+3. `godot --headless --path spiel -s res://werkzeug/wege_backen.gd -- calvarienberg` rechnet das Wegenetz der Bots.
 
 ## 7. Waffen
 
@@ -180,7 +185,9 @@ Ein Bot ist auf dem Server ein Spieler, dessen Eingaben nicht aus dem Netz komme
 2. **Entscheiden:** angreifen, Deckung suchen, zurückziehen, Ziel des Modus verfolgen. Die Persönlichkeit gewichtet das.
 3. **Handeln:** Weg über die Navigation, mit begrenztem Tempo drehen, mit Fehlwinkel zielen, abdrücken.
 
-In Stufe 5 sind die Bots noch einfach, in Stufe 6 kommen drei Persönlichkeiten dazu: stürmisch, taktisch und vorsichtig. Zehn Teilnehmer sind dort das Maß. Für das Battle Royale sind 100 das Ziel. Wir messen vor Stufe 11, wie viele Bots ein normaler Rechner trägt. In einem Probelauf brauchten 90 bewegte Körper auf leerer Fläche etwa 1,7 ms je Takt, das Denken und die Sichtprüfung kommen noch dazu.
+In Stufe 5 sind die Bots noch einfach, in Stufe 6 kommen drei Persönlichkeiten dazu: stürmisch, taktisch und vorsichtig. Zehn Teilnehmer sind dort das Maß. Für das Battle Royale sind 100 das Ziel. Wir messen vor Stufe 11, wie viele Bots ein normaler Rechner trägt. In einem Probelauf brauchten 90 bewegte Körper auf leerer Fläche etwa 1,7 ms je Takt, das Denken und die Sichtprüfung kommen noch dazu. Auf dem Calvarienberg brauchen zehn Bots mit allem etwa 2 ms je Takt.
+
+Für die Fehlersuche spielt `tests/botrunde.tscn` eine Runde nur mit Bots im Zeitraffer und meldet, wer wo hängen bleibt.
 
 ## 9. Tests, Bau und Release
 
@@ -200,7 +207,7 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 | 2 | Bewegung, Kamera, AR-556, P9, Testhalle | erledigt |
 | 3 | Netzwerk mit Vorhersage und Zurückspulen, Figuren, Leben, Beitreten | erledigt, `tests/test_zu_zweit.gd` prüft es bei 100 ms Verzögerung |
 | 4 | Hauptmenü und Lobby als Lager, angelehnt an das alte Spiel | erledigt, `tests/test_menue.gd` und `test_lobby.gd` gehen den Weg ab |
-| 5 | Calvarienberg, Team-Deathmatch 5 gegen 5, einfache Bots | eine ganze Runde läuft und kein Bot hängen bleibt |
+| 5 | Calvarienberg, Team-Deathmatch 5 gegen 5, einfache Bots | erledigt, `tests/test_bots.gd` spielt eine ganze Runde im Zeitraffer |
 | 6 | kluge Bots, Rundenanzeige, Auswertung, Zuschauen | eine Runde allein gegen Bots Spaß macht |
 | 7 | MPK-9, Model 87, .44 Magnum, Messer, Deathmatch | jede Waffe Modell, Klang, Animation und Test hat |
 | 8 | übrige fünf Waffen, Ausrüstungen, Gungame | alle zehn Waffen gleich gut sind |

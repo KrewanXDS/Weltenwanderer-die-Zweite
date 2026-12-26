@@ -12,6 +12,8 @@ const FALLDAUER: float = 0.75
 const FEUERDAUER: float = 0.045
 const WECHSELDAUER: float = 0.3
 const SEITEN: Array[String] = ["r", "l"]
+## Halbmesser und Höhe der Teambinde am Oberarm
+const BINDE: Vector2 = Vector2(0.071, 0.075)
 
 ## Knochen der Mitte von unten nach oben
 const KETTE: Array[StringName] = [&"becken", &"bauch", &"brust", &"hals", &"kopf"]
@@ -50,6 +52,7 @@ var _dreht: float = 0.0
 var _seit_schuss: float = 9.0
 var _zeit: float = randf() * 10.0
 var _neu: bool = true
+var _binden: Array[MeshInstance3D] = []
 
 @onready var _feuer: MeshInstance3D = $Feuer
 @onready var _licht: OmniLight3D = $Feuerlicht
@@ -69,6 +72,51 @@ func _ready() -> void:
 		_waffen.append(w)
 	_feuer.hide()
 	_licht.hide()
+
+
+## Farbige Binden um die Oberarme. Durchsichtig = keine.
+func trage_binde(farbe: Color) -> void:
+	if _binden.is_empty():
+		if farbe.a == 0.0:
+			return
+		for seite: String in SEITEN:
+			_binden.append(_baue_binde(seite))
+	for binde: MeshInstance3D in _binden:
+		binde.visible = farbe.a > 0.0
+		(binde.material_override as StandardMaterial3D).albedo_color = farbe
+		(binde.material_override as StandardMaterial3D).emission = farbe
+
+
+func _baue_binde(seite: String) -> MeshInstance3D:
+	var arm: StringName = StringName("oberarm_" + seite)
+	var halter: BoneAttachment3D = BoneAttachment3D.new()
+	halter.bone_name = arm
+	_skelett.add_child(halter)
+	var binde: MeshInstance3D = MeshInstance3D.new()
+	var form: CylinderMesh = CylinderMesh.new()
+	form.top_radius = BINDE.x
+	form.bottom_radius = BINDE.x
+	form.height = BINDE.y
+	form.cap_top = false
+	form.cap_bottom = false
+	form.radial_segments = 20
+	form.rings = 1
+	binde.mesh = form
+	var stoff: StandardMaterial3D = StandardMaterial3D.new()
+	stoff.roughness = 0.85
+	stoff.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# Etwas eigenes Licht, damit man sie auch in dunklen Gängen erkennt
+	stoff.emission_enabled = true
+	stoff.emission_energy_multiplier = 0.08
+	binde.material_override = stoff
+	# Der Oberarm reicht von der Schulter zum Ellbogen, die Binde sitzt in seiner oberen Hälfte
+	var schulter: Vector3 = _ruhe[arm].origin
+	var weg: Vector3 = _ruhe[StringName("unterarm_" + seite)].origin - schulter
+	var hoch: Vector3 = weg.normalized()
+	var quer: Vector3 = hoch.cross(Vector3.FORWARD).normalized()
+	binde.transform = _ruhe[arm].affine_inverse() * Transform3D(Basis(quer, hoch, quer.cross(hoch)), schulter + weg * 0.45)
+	halter.add_child(binde)
+	return binde
 
 
 ## Ein Schuss dieses Spielers ist zu sehen.

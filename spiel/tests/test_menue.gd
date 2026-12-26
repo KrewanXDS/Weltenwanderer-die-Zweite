@@ -20,7 +20,7 @@ func test_training_und_zurueck() -> void:
 	pruefe(await warte_bis(_in_der_runde), "durch das Portal in die Runde")
 	var offen: Runde = baum.current_scene as Runde
 	if offen != null:
-		pruefe(offen.leben == 100 and offen.karte.name == "Testhalle", "mit 100 Leben in der Testhalle")
+		pruefe(offen.leben == 100 and offen.karte.name == "Calvarienberg", "mit 100 Leben auf der ersten Karte")
 		pruefe(offen.spieler.waffen.platz == 1, "mit der gewählten Waffe in der Hand")
 		pruefe(await warte_bis(func() -> bool: return not Weltensprung.visible, 300), "der Ladebildschirm öffnet sich")
 		druecke(&"ui_cancel", true)
