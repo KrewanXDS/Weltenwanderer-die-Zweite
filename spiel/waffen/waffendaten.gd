@@ -17,7 +17,7 @@ extends Resource
 @export var nachladen: float
 ## Ablauf des Nachladens, je Art eine Datei in waffen/ladeplaene/
 @export var ladeart: StringName = &"magazin"
-## Endung der Klänge beim Nachladen, zum Beispiel magazin_raus_gewehr
+## Art der Ladeklänge, "gewehr" oder "pistole"
 @export var ladeklang: StringName = &"gewehr"
 ## Halber Kegelwinkel aus der Hüfte in Grad
 @export var streuung: float

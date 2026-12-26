@@ -28,6 +28,8 @@ const ARG_QUELLE: String = "--update-quelle"
 const WARTEZEIT_SUCHE: float = 6.0
 ## So lange darf der Download stehen bleiben, ohne dass neue Daten kommen.
 const WARTEZEIT_STILLSTAND: float = 20.0
+const TAUSCHVERSUCHE: int = 20
+const TAUSCHPAUSE: float = 0.5
 ## So lange beobachtet die alte Version, ob die neue gleich wieder abstürzt.
 const PROBEZEIT: float = 3.0
 const GROESSE_MAX: int = 2_000_000_000
@@ -82,6 +84,9 @@ static func ist_datei_richtig(pfad: String, groesse: int, sha256: String) -> boo
 
 ## Tauscht die Exe. Scheitert der zweite Schritt, kommt die alte Datei zurück.
 static func tausche(exe: String, neu: String, alt: String) -> bool:
+	# Blieb die alte Datei bei einem früheren Versuch liegen, gehört sie zuerst zurück an ihren Platz
+	if not FileAccess.file_exists(exe) and DirAccess.rename_absolute(alt, exe) != OK:
+		return false
 	if FileAccess.file_exists(alt) and DirAccess.remove_absolute(alt) != OK:
 		return false
 	if DirAccess.rename_absolute(exe, alt) != OK:
@@ -90,6 +95,15 @@ static func tausche(exe: String, neu: String, alt: String) -> bool:
 		DirAccess.rename_absolute(alt, exe)
 		return false
 	return true
+
+
+## Virenscanner halten eine frisch geladene Exe oft noch kurz fest. Dann klappt der Tausch erst einen Moment später.
+static func tausche_geduldig(baum: SceneTree, exe: String, neu: String, alt: String) -> bool:
+	for versuch: int in TAUSCHVERSUCHE:
+		if tausche(exe, neu, alt):
+			return true
+		await baum.create_timer(TAUSCHPAUSE).timeout
+	return false
 
 
 ## Löscht Reste des letzten Updates. Wahr, wenn nichts mehr übrig ist.
@@ -171,7 +185,7 @@ func _installiere(quelle: String, neu: Dictionary) -> Ergebnis:
 		DirAccess.remove_absolute(datei_neu)
 		return _fehler("Die Prüfsumme des Updates stimmt nicht.")
 
-	if not tausche(exe, datei_neu, datei_alt):
+	if not await tausche_geduldig(get_tree(), exe, datei_neu, datei_alt):
 		DirAccess.remove_absolute(datei_neu)
 		return _fehler("Die Spieldatei lässt sich nicht ersetzen.")
 
@@ -181,8 +195,7 @@ func _installiere(quelle: String, neu: Dictionary) -> Ergebnis:
 
 	# Die neue Version läuft auf diesem Rechner nicht: zurücktauschen und nicht erneut laden.
 	_sperre_version(neu.version)
-	if DirAccess.rename_absolute(exe, datei_neu) == OK:
-		DirAccess.rename_absolute(datei_alt, exe)
+	if await tausche_geduldig(get_tree(), exe, datei_alt, datei_neu):
 		DirAccess.remove_absolute(datei_neu)
 	return _fehler("Version %s startet nicht, die vorherige läuft weiter." % neu.version)
 

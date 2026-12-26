@@ -66,6 +66,14 @@ func test_tausch_ohne_neue_datei_behaelt_die_alte() -> void:
 	pruefe(FileAccess.get_file_as_string(exe) == "A", "alte Exe ist wieder da")
 
 
+func test_tausch_wartet_auf_gesperrte_datei() -> void:
+	var exe: String = _schreibe("spiel.exe", "A")
+	# Solange die neue Datei nicht greifbar ist, scheitert der Tausch wie bei einer gesperrten
+	get_tree().create_timer(0.7).timeout.connect(_schreibe.bind("spiel.exe.neu", "B"))
+	pruefe(await Aktualisierer.tausche_geduldig(get_tree(), exe, exe + ".neu", exe + ".alt"), "Tausch gelingt nach kurzem Warten")
+	pruefe(FileAccess.get_file_as_string(exe) == "B", "neue Exe liegt am alten Platz")
+
+
 func _schreibe(name_datei: String, inhalt: String) -> String:
 	var pfad: String = _ordner.path_join(name_datei)
 	var datei: FileAccess = FileAccess.open(pfad, FileAccess.WRITE)

@@ -8,6 +8,22 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Kompass:** Oben in der Mitte stehen die Himmelsrichtungen und deine Blickrichtung in Grad. Blaue Rauten zeigen, in welcher Richtung deine Freunde sind.
 - **Testhalle:** Dort gibt es nur den Kompass.
 
+## 26.12.2026: Deine Runde in Zahlen
+
+- **Auswertung:** Neben der Tabelle am Rundenende steht jetzt, was du geschafft hast: Abschüsse, Schaden, Trefferquote, Kopftreffer, weitester Abschuss, Weg zu Fuß, stärkste Waffe, Lieblingsgegner und härtester Gegner.
+- **Eigene Rekorde:** Schaffst du mehr Abschüsse, mehr Schaden oder einen weiteren Abschuss als je zuvor in dieser Spielart, steht „Neuer Rekord“ dabei. Das zählt auch in Runden allein gegen Bots.
+- **Zuschauen:** Bist du ausgeschieden, siehst du kurz deinen Sturz und dann durch die Augen eines Mitspielers, bis du wieder einsteigst. Unten stehen sein Leben, seine Waffe und seine Abschüsse. Mit A und D, Leertaste oder Klick wechselst du. Spielt jeder für sich, siehst du allen zu.
+- **Schneller zurück:** Mit Enter überspringst du die Tabelle. Mit Freunden geht es ins Lager, sobald alle gedrückt haben.
+- **Letzte Runde ansehen:** Im Lager unter Karriere kannst du die Zahlen noch einmal nachlesen, bis du das Spiel beendest.
+- **Updates zuverlässiger:** Hält der Virenscanner die neue Version noch kurz fest, versucht es das Spiel ein paar Sekunden lang weiter, statt aufzugeben.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
+## 26.12.2026: Klänge aus dem alten Weltenwanderer
+
+- **Wie im Original:** Schüsse, Nachladen, Schritte, Landung, Treffer und die Scheiben in der Testhalle klingen jetzt genau wie im alten Weltenwanderer, auch in der Lautstärke zueinander.
+- **Entfernung:** Weit entfernte Schüsse haben wieder ihren eigenen, dumpferen Klang. Schaden hörst du aus der Richtung, aus der er kommt.
+- **Weg:** Der künstliche Raumhall und alle Geräusche, die es im alten Spiel nicht gab: Einschläge in Wände und Papier, der Klick beim leeren Magazin und der Waffenwechsel.
+
 ## 26.12.2026: Deathmatch
 
 - **Deathmatch:** Jeder gegen jeden auf dem Calvarienberg, zu zehnt. Wer zuerst 25 Abschüsse hat, gewinnt, spätestens nach 10 Minuten ist Schluss. Freunde können mitspielen, Bots füllen die freien Plätze auf.
