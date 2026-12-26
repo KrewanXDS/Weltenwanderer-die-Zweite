@@ -2,18 +2,18 @@
 
 Diese Datei legt fest, wie sich das Spiel verhält. Code und `.tres`-Dateien in `spiel/regeln/` richten sich nach ihr, nicht umgekehrt. Wer einen Wert ändert, ändert ihn hier, in den Spieldaten und im Test, und schreibt es in `NEUIGKEITEN.md`.
 
-Alle Werte stammen aus dem alten Spiel (`DerSigi/weltenwanderer-spiel`, veröffentlichter Stand `a295fc4` vom 25.12.2026). Was die unveröffentlichte Version 3.0 anders macht, steht in `PLAN.md`, Abschnitt 11. Die Quelle steht jeweils dabei. Wo der Neubau bewusst abweicht, steht **Neu**. Die Stufen beziehen sich auf den Fahrplan in `PLAN.md`.
+Alle Werte stammen aus dem alten Spiel (`DerSigi/weltenwanderer-spiel`, Stand `a295fc4` vom 25.12.2026). Was die danach veröffentlichte Version 3.0 anders macht, steht in `PLAN.md`, Abschnitt 11. Die Quelle steht jeweils dabei. Wo der Neubau bewusst abweicht, steht **Neu**. Die Stufen beziehen sich auf den Fahrplan in `PLAN.md`.
 
 Einheiten: Meter, Sekunden, Grad, wenn nichts anderes dasteht. Vorn ist −Z, oben +Y, wie in Godot.
 
 | Abschnitt | Gilt ab Stufe |
 |---|---|
 | 1 Bewegung, 2 Kamera, 3 Waffen, 4 Treffer und Schaden | 2 |
-| 5 Messer | 5 |
-| 6 Runden-Modi, 7 Bots | 4 |
-| 8 Sprengsatz | 6 |
-| 9 Battle Royale | 7 |
-| 10 Vorgemerkt: Gadgets, Fahrzeuge, Zombies, Fortschritt | 8 und später |
+| 5 Messer | 7 |
+| 6 Runden-Modi, 7 Bots | 5 |
+| 8 Sprengsatz | 9 |
+| 9 Battle Royale | 11 |
+| 10 Vorgemerkt: Gadgets, Fahrzeuge, Zombies, Fortschritt | Fortschritt ab 10, der Rest danach |
 
 ## 1. Bewegung
 Quelle: `src/game/bewegung.js`, `src/game/stufen.js`, `src/main.js` (`updateMovement`, `tryMantle`, `startSlide`).
@@ -68,7 +68,7 @@ Hang im Gelände (Steigung = Höhe je Meter): bergauf × (1 − 0,95 · Steigung
 - **Rutschen:** Ducken im Sprint, ab 3 m/s und 20 % Anlauf. Aus vollem Anlauf startet es mit dem 1,3-Fachen, mindestens 9,5 m/s, aus halbem Anlauf entsprechend weniger (Faktor 1,12). Es bremst mit 6,5 m/s², Gefälle beschleunigt mit 14 · Gefälle, höchstens 22 m/s. Ende unter 2,5 m/s oder nach 1,3 s, wenn es nicht bergab geht. Danach ist man geduckt. Ein Sprung aus der Rutsche behält das Tempo.
 - **Stufen** bis 0,45 m nimmt man ohne Sprung, bergab bleibt man bis 0,55 m am Boden.
 - **Klettern:** Springen vor einer Kante zwischen 0,45 und 1,95 m Höhe, höchstens 1 m entfernt. Dauer 0,22 s + 0,12 s je Meter. Oben läuft man mit 3 m/s weiter. An geschlossenen Türen geht es nicht. Ist oben kein Platz zum Stehen, duckt man sich.
-- **Schwimmen:** 2,6 m/s, gebraucht ab Stufe 7.
+- **Schwimmen:** 2,6 m/s, gebraucht ab Stufe 11.
 - Fallschaden gibt es nicht.
 
 ## 2. Kamera
@@ -101,7 +101,7 @@ Man trägt zwei Schusswaffen und immer das Messer. Die Kennung bleibt wie im alt
 | `doppelzorn` | SxS 12 Doppelflinte | Doppelflinte | 12 Gauge | Legendär | 12 × 12 | 3 | 2 | 2,4 | 5 | 45 | 1,2 | Einzel |
 | `sternbrecher` | XM-E1 Energiegewehr | Energiegewehr | Energiezelle | Legendär | 27 | 7 | 40 | 2,4 | 0,6 | 600 | 2,2 | Dauerfeuer |
 
-Die ersten beiden in Stufe 2 sind **AR-556** (`grenzer`) und **P9** (`stechling`). Danach folgen in Stufe 5 die übrigen acht. Schaden gilt je Kugel oder Schrotkorn.
+Die ersten beiden in Stufe 2 sind **AR-556** (`grenzer`) und **P9** (`stechling`). Danach folgen in den Stufen 7 und 8 die übrigen acht. Schaden gilt je Kugel oder Schrotkorn.
 
 ### Schießen
 - Der Schuss geht vom Auge in Blickrichtung, nicht von der Mündung. Die Leuchtspur beginnt an der Mündung.
@@ -220,9 +220,9 @@ Gemeinsam: 5 s Vorlauf, Wiedereinstieg nach 4 s, danach 2,5 s Schutz, der mit de
 
 | Modus | Teams | Sieg | Zeit | Stufe |
 |---|---|---|---|---|
-| Team-Deathmatch | 2 | 60 Abschüsse | 10 min | 4 |
-| Deathmatch | keine | 25 Abschüsse | 10 min | 5 |
-| Gungame | keine | alle 10 Waffen, je 2 Abschüsse | 12 min | 5 |
+| Team-Deathmatch | 2 | 60 Abschüsse | 10 min | 5 |
+| Deathmatch | keine | 25 Abschüsse | 10 min | 7 |
+| Gungame | keine | alle 10 Waffen, je 2 Abschüsse | 12 min | 8 |
 | Capture the Flag | 2 | 3 Eroberungen | 12 min | später |
 | King of the Hill | 2 | 150 Sekunden | 10 min | später |
 | Herrschaft | 2 | 200 Punkte | 12 min | später |
@@ -247,7 +247,7 @@ Ausrüstungen zur Wahl, sie gelten ab dem nächsten Einstieg:
 | Schütze | BR-7, P9 |
 | Feuerschutz | LMG-249, P9 |
 
-In Stufe 4 gibt es nur „Sturm“, weil die anderen Waffen noch fehlen.
+Bis Stufe 7 gibt es nur „Sturm“, weil die anderen Waffen noch fehlen.
 
 ## 7. Bots
 Quelle: `src/net/botTypen.js`, `botZielen.js`, `botKampf.js`, `botsArena.js`, `botWege.js`.
@@ -277,7 +277,7 @@ Acht Persönlichkeiten, je Bot leicht abgewandelt. Werte von 0 bis 1, außer `fl
 
 `mut` = wie schlecht es stehen darf, bevor er flieht · `druck` = rückt vor · `flucht` = zieht sich darunter zurück · `weite` = Wunschabstand · `deckung` = sucht Deckung · `lauer` = legt sich auf die Lauer · `gier` = Beute vor Kampf · `neugier` = geht Schüssen nach · `koennen` = Treffsicherheit · `hilfe` = eilt dem Team zu Hilfe.
 
-In Stufe 4 reichen drei davon: stürmisch, taktisch, vorsichtig.
+In Stufe 6 reichen drei davon: stürmisch, taktisch, vorsichtig.
 
 ## 8. Sprengsatz
 Quelle: `src/net/bombe.js`, `shop.js`.
