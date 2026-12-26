@@ -2,6 +2,12 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Deathmatch
+
+- **Deathmatch:** Jeder gegen jeden auf dem Calvarienberg, zu zehnt. Wer zuerst 25 Abschüsse hat, gewinnt, spätestens nach 10 Minuten ist Schluss. Freunde können mitspielen, Bots füllen die freien Plätze auf.
+- **Auch allein:** Die neue Spielart steht im Menü neben Team-Deathmatch.
+- **Duell:** bleibt das Spiel nur unter Freunden, ohne Bots.
+
 ## 26.12.2026: Calvarienberg
 
 - **Die erste echte Karte:** Der Calvarienberg aus dem alten Weltenwanderer ist da, mit denselben Maßen, Räumen und Möbeln. Kreuzgang, Kirche mit Krypta, Weinkeller und Bibliotheksturm, draußen Kreuzweg, Weinberg, die Ahr und das Dorf. Licht, Wiesen und Bäume sind neu gebaut und sehen aus wie im Original.

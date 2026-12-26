@@ -6,7 +6,7 @@
 script = ExtResource("1")
 kennung = &"duell"
 anzeigename = "Duell"
-beschreibung = "Jeder gegen jeden. Wer zuerst 25 Abschüsse hat, gewinnt."
+beschreibung = "Nur ihr, ohne Bots, jeder gegen jeden. Wer zuerst 25 Abschüsse hat, gewinnt."
 abschuesse = 25
 dauer = 600
 allein = false
