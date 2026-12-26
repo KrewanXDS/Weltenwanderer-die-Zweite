@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from baukasten import Werkbank, achteck, eck, kreis, leeren, spiegel  # noqa: E402
 
-ZIEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../spiel/assets/waffen")
+ZIEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../spiel/assets/modelle/waffen")
 
 
 # ---------- Gemeinsame Baugruppen ----------
@@ -327,7 +327,7 @@ def grenzer():
 
 if __name__ == "__main__":
     textur = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--textur=")), 2048)
-    proben = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--proben=")), 24)
+    proben = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--proben=")), 6)
     ziel = next((a.split("=")[1] for a in sys.argv if a.startswith("--ziel=")), ZIEL)
     namen = [a for a in sys.argv[1:] if not a.startswith("--")] or ["stechling", "grenzer"]
     for name in namen:
