@@ -8,7 +8,9 @@ Neues Material kommt erst ins Spiel, wenn es hier eingetragen ist.
 | Godot Engine 4.7.2 (steckt in der Exe) | https://godotengine.org | MIT, Text unten. Mitgelieferte Bibliotheken: https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt |
 | Symbol `spiel/icon.svg` | selbst gemacht | gehört zum Projekt |
 | Bodenraster `spiel/karten/testkarte/boden.gdshader` | selbst gemacht | gehört zum Projekt |
-| Schüsse `spiel/assets/klaenge/grenzer_*.wav` (AR-15) `stechling_*.wav` (Walther PPQ), `wespe_*.wav` (Carl Gustav M/45), `flintbuechse_*.wav` (Mossberg), `donnerhahn_*.wav` (Smith & Wesson 642) und `doppelzorn_*.wav` (Winchester Model 12) | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) von Ben Jaszczak, Brian Nelson, Kevin Heras und Matthew Nanney, geschnitten mit `werkzeuge/klaenge_schneiden.py` und `klaenge_nahdistanz.py` | CC0 1.0 |
+| Schüsse `spiel/assets/klaenge/grenzer_*.wav` (AR-15) und `stechling_*.wav` (Walther PPQ) | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) von Ben Jaszczak, Brian Nelson, Kevin Heras und Matthew Nanney, geschnitten mit `werkzeuge/klaenge_schneiden.py` | CC0 1.0 |
+| Schüsse `wespe_*.wav`, `flintbuechse_*.wav`, `donnerhahn_*.wav`, `doppelzorn_*.wav` | altes Weltenwanderer, `klaenge/smg_*`, `shotgun_*`, `revolver_*` und `doppel_*`, umgewandelt mit `werkzeuge/alte_schuesse.sh`. Aufnahmen aus der [Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | CC0 1.0 |
+| Nachladetöne `laden_*.wav` | altes Weltenwanderer, dort live erzeugt in `src/game/sound.js`, nachgerechnet mit `werkzeuge/ladeklaenge_erzeugen.py` | MIT |
 | Eigene Treffer `spiel/assets/klaenge/treffer_*.mp3` | Sammlungen von [rubberduck](https://opengameart.org/users/rubberduck): [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx), [75 CC0 breaking / falling / hit SFX](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx), [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx), [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2), gemischt für das alte Weltenwanderer | CC0 1.0 |
 | Übrige Klänge in `spiel/assets/klaenge` | Aufnahmen von Freesound, Liste unter „Klänge von Freesound“, geschnitten und gemischt mit `werkzeuge/klaenge_schneiden.py` | CC0 1.0 |
 | Schriften `spiel/assets/schriften` | [Barlow Condensed](https://github.com/jpt/barlow) von Jeremy Tribby und [Archivo](https://github.com/Omnibus-Type/Archivo) von Omnibus-Type, übernommen aus dem alten Weltenwanderer | SIL OFL 1.1, Texte liegen daneben |
@@ -38,10 +40,6 @@ Alle Aufnahmen stehen unter CC0 1.0 (gemeinfrei). Die Nennung ist freiwillig.
 | `magazin_*_pistole` (Glock 17) | [Glock17_Magazine](https://freesound.org/s/842729/) | Stoniac |
 | `schlitten_pistole` (Glock 17) | [Glock17_Slide](https://freesound.org/s/842731/) | Stoniac |
 | `schlitten_pistole` (Sig Sauer P229) | [Sig Sauer P229 Handgun slide rack](https://freesound.org/s/442560/) | nikkolaus |
-| `patrone_schrot_*`, `durchladen_schrot` (SPAS-12) | [A SPAS 12 shotgun being loaded with 3 shells and cocked](https://freesound.org/s/882671/) | serøutōnin//deprivəd |
-| `auf_schrot`, `zu_schrot` | [Single Barreled Shotgun Loading](https://freesound.org/s/52202/) | sentryx86 |
-| `patrone_revolver_*`, `auf_revolver`, `zu_revolver` | [A .22LR Revolver being reloaded individually with bullets](https://freesound.org/s/881371/) | serøutōnin//deprivəd |
-| `auf_revolver` | [22lr revolver handling clicking foley](https://freesound.org/s/677159/) | serøutōnin//deprivəd |
 | `leer` | [Glock 17 Trigger Pull](https://freesound.org/s/842748/) | qubodup |
 | `leer` | [A rifle being dry fired once](https://freesound.org/s/725402/) | serøutōnin//deprivəd |
 | `waffe_ziehen` | [A rifle being moved around and handled w/ magazine removals](https://freesound.org/s/725403/) | serøutōnin//deprivəd |

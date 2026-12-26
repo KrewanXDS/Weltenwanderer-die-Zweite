@@ -3,9 +3,9 @@ extends Ladeplan
 
 
 func klaenge() -> Dictionary[float, StringName]:
-	var liste: Dictionary[float, StringName] = {0.15: StringName("magazin_raus_" + klangart), _sitzt() - 0.05: StringName("magazin_rein_" + klangart)}
+	var liste: Dictionary[float, StringName] = {0.15: &"laden_raus", _sitzt() - 0.05: &"laden_rein"}
 	if not taktisch:
-		liste[_durchladen()] = StringName("schlitten_" + klangart)
+		liste[_durchladen()] = &"laden_schlitten" if klangart == "pistole" else &"laden_durchladen"
 	return liste
 
 
