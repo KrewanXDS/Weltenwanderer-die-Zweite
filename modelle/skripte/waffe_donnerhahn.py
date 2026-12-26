@@ -17,6 +17,11 @@ def patrone(K, x, y):
     K.dreh("kupfer", [(55, 0), (55, 5.3), (64, 5.1), (69, 3.4), (69, 0)], x=x, y=y, seg=20, hell=0.8)
 
 
+# Maße der Hände, Erklärung in haende.py
+HAND = dict(patrone=True, kurz=True, neig=0.30, kn=0.004, hoch=-0.038, abzug=(0.002, -0.022, -0.050),
+            ellbogen=((0.18, -0.45, 0.20), (-0.25, -0.45, 0.10)), bogen=0.18)
+
+
 def donnerhahn():
     K, y, E, ym = Werkbank(), 36, "edel", 21.6
     # Griff aus Gummi mit Fingermulden

@@ -4,7 +4,8 @@ Aufruf:  python3 modelle/skripte/haende.py [stechling] [grenzer] [dreischlag …
 Waffen mit eigener Datei waffe_<kennung>.py bringen ihre Maße dort als HAND mit.
 Die Form entsteht aus einer Abstandsfunktion (Maße nach src/game/haende.js des alten Spiels, MIT).
 Die Finger schließen sich so weit, bis sie die Waffe berühren. Ergebnis je Waffe: haende_<kennung>.glb
-mit den Objekten `rechts` und `links` im Raum der Waffe (Lauf nach -Z).
+mit den Objekten `rechts` und `links` im Raum der Waffe (Lauf nach -Z). Mit patrone=True in HAND kommt `links_patrone`
+dazu: dieselbe Hand am selben Ort, die Finger halten aber eine lose Patrone.
 Mit --figur entstehen dieselben Hände gröber und ohne Ärmel für die Spielfigur: figurhaende_<kennung>.glb,
 dazu die Marken `gelenk_rechts` und `gelenk_links` (Handgelenk, -Z zeigt zu den Fingern).
 Gerechnet wird in Metern mit y oben und z nach hinten, wie in Godot.
@@ -34,6 +35,9 @@ FINGER = [
 ]
 DAUMEN = dict(o=(-0.021, -0.007, -0.018), l=(0.046, 0.034, 0.0255), r=(0.0155, 0.0128, 0.0114, 0.0092))
 RASTER = 0.0015
+ABSEITS = 3.0
+# Fingerspitzen und Daumen treffen sich, wie beim Halten einer Patrone
+ZANGE = [[0.0, 0.55, 0.75, 0.3], [0, 0.62, 0.8, 0.35], [-0.02, 0.75, 0.9, 0.4], [-0.05, 0.85, 1.0, 0.5], [0, 0.45, 0.35, 0.4]]
 
 
 def richtung(finger, flaeche):
@@ -344,12 +348,13 @@ def eigene(name):
 
 
 def handmasse(name):
-    """Lage der Hände: Neigung des Griffs, Fingergrundgelenk, Abzug, linke Hand am Vorderschaft."""
+    """Lage der Hände: Neigung des Griffs, Fingergrundgelenk, Abzug, linke Hand am Vorderschaft.
+    kurz = Faustfeuerwaffe, die linke Hand liegt um die rechte."""
     masse = {
-        "stechling": dict(neig=0.28, kn=0.004, hoch=-0.040, abzug=(0.002, -0.021, -0.053), ellbogen=((0.18, -0.45, 0.20), (-0.25, -0.45, 0.10)), bogen=0.18),
+        "stechling": dict(kurz=True, neig=0.28, kn=0.004, hoch=-0.040, abzug=(0.002, -0.021, -0.053), ellbogen=((0.18, -0.45, 0.20), (-0.25, -0.45, 0.10)), bogen=0.18),
         "grenzer": dict(neig=0.42),
     }
-    lang = dict(kn=0.010, hoch=-0.043, abzug=(0.002, -0.014, -0.046), vorn=(-0.016, -0.004, -0.295),
+    lang = dict(kurz=False, patrone=False, kn=0.010, hoch=-0.043, abzug=(0.002, -0.014, -0.046), vorn=(-0.016, -0.004, -0.295),
                 ellbogen=((0.20, -0.26, 0.33), (-0.17, -0.34, 0.02)), bogen=0.35)
     return lang | (masse[name] if name in masse else eigene(name).HAND)
 
@@ -372,7 +377,7 @@ def haltungen(name, K):
     greife(r, ohne_abzug, (1, 2, 3, 4))
     zeige(r, 0, m["abzug"])
     # Linke Hand: Pistole um die rechte Hand, Gewehr unter den Handschutz
-    if name == "stechling":
+    if m["kurz"]:
         R = richtung((0.52, -0.42, -0.74), (0.8, 0.1, 0.5))
         l = Haltung(-1, R, Vector((-0.050, -0.062, kn)) - R @ Vector((0, 0, -0.055)), [[0.03, 0.4, 0.35, 0.15], [0, 0.4, 0.35, 0.15], [-0.03, 0.4, 0.35, 0.15], [-0.06, 0.4, 0.35, 0.15], [0.1, 0, 0.05, 0.05]])
         V, F = [], []
@@ -416,13 +421,20 @@ def baue(name, textur, proben, ziel, figur=False):
     else:
         R = objekt("rechts", [baue_hand(r), baue_aermel(r, ellbogen[0], bogen)])
         L = objekt("links", [baue_hand(l), baue_aermel(l, ellbogen[1], bogen)])
-    # Beide zusammen auf eine UV-Karte backen und danach wieder trennen
-    for o, w in ((R, 0), (L, 1)):
+    namen, teile = ["rechts", "links"], [R, L]
+    if handmasse(name)["patrone"] and not figur:
+        z = Haltung(-1, l.R, l.ort, ZANGE)
+        namen.append("links_patrone")
+        teile.append(objekt(namen[2], [baue_hand(z), baue_aermel(z, ellbogen[1], bogen)]))
+        # Zum Backen liegt sie abseits, sonst verschatten sich die beiden linken Hände
+        teile[2].data.transform(Matrix.Translation((ABSEITS, 0, 0)))
+    # Alle zusammen auf eine UV-Karte backen und danach wieder trennen
+    for w, o in enumerate(teile):
         a = o.data.attributes.new("seite", "INT", "FACE")
         a.data.foreach_set("value", [w] * len(o.data.polygons))
     bpy.ops.object.select_all(action="DESELECT")
-    L.select_set(True)
-    R.select_set(True)
+    for o in teile:
+        o.select_set(True)
     bpy.context.view_layer.objects.active = R
     bpy.ops.object.join()
     auspacken(R, winkel=60, rand=0.003)
@@ -431,11 +443,14 @@ def baue(name, textur, proben, ziel, figur=False):
     import bmesh
     seite = np.empty(len(R.data.polygons), np.int32)
     R.data.attributes["seite"].data.foreach_get("value", seite)
-    links = R.copy()
-    links.data = R.data.copy()
-    links.name = "links"
-    bpy.context.scene.collection.objects.link(links)
-    for o, w in ((R, 0), (links, 1)):
+    teile = [R]
+    for n in namen[1:]:
+        o = R.copy()
+        o.data = R.data.copy()
+        o.name = n
+        bpy.context.scene.collection.objects.link(o)
+        teile.append(o)
+    for w, o in enumerate(teile):
         bm = bmesh.new()
         bm.from_mesh(o.data)
         bm.faces.ensure_lookup_table()
@@ -445,6 +460,8 @@ def baue(name, textur, proben, ziel, figur=False):
         bm.free()
         for a in ("farbe", "werte", "mehr", "seite"):
             o.data.attributes.remove(o.data.attributes[a])
+        if w == 2:
+            o.data.transform(Matrix.Translation((-ABSEITS, 0, 0)))
         print(o.name, len(o.data.polygons), "Dreiecke")
     if figur:
         marke("gelenk_rechts", r)

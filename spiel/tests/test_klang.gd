@@ -25,6 +25,8 @@ func test_nachladen_klingt_je_waffe_eigen() -> void:
 			pruefe(not liste.is_empty(), "%s lädt lautlos" % waffe.anzeigename)
 			for punkt: float in liste:
 				pruefe(not Klang._suche(liste[punkt]).is_empty(), "%s: %s fehlt" % [waffe.anzeigename, liste[punkt]])
+		var durchladen: StringName = Bauart.von(waffe.kennung).verschluss_klang
+		pruefe(durchladen.is_empty() or not Klang._suche(durchladen).is_empty(), "%s: %s fehlt" % [waffe.anzeigename, durchladen])
 		pruefe(Klang._suche(waffe.kennung).size() >= 2, "%s braucht mehrere Schussklänge" % waffe.anzeigename)
 	pruefe(Ladeplan.fuer(Waffenregel.WAFFEN[0], true).klaenge().values() != Ladeplan.fuer(Waffenregel.WAFFEN[3], true).klaenge().values(), "P9 und AR-556 klingen verschieden")
 

@@ -7,6 +7,11 @@ from waffe_flintbuechse import holzschaft, schrotpatrone
 from waffen import abzug, buegel
 
 
+# Maße der Hände, Erklärung in haende.py
+HAND = dict(patrone=True, neig=0.25, kn=0.012, hoch=-0.024, abzug=(0.003, -0.028, -0.036), vorn=(-0.016, -0.036, -0.215),
+            ellbogen=((0.34, -0.30, 0.28), (-0.17, -0.34, 0.06)), bogen=0.2)
+
+
 def doppelzorn():
     K, y, B, G, g = Werkbank(), 26, "brueniert", "edel", dict(hell=0.62)
     holzschaft(K, kopf=44, h0=48, y0=5, senkung=8)

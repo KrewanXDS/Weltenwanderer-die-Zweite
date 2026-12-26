@@ -6,6 +6,11 @@ from baukasten import Werkbank, eck
 from waffen import abzug, buegel, feuerdaempfer, gehaeuse, klappvisier, magazin, pistolengriff, rotpunkt, stifte, wahlhebel
 
 
+# Maße der Hände, Erklärung in haende.py
+HAND = dict(neig=0.42, kn=0.010, hoch=-0.040, abzug=(0.002, -0.012, -0.046), vorn=(-0.016, -0.018, -0.205),
+            ellbogen=((0.20, -0.26, 0.33), (-0.17, -0.34, 0.08)), bogen=0.35)
+
+
 def wespe():
     K, y, P, S = Werkbank(), 36, "poly", "stahl"
     pistolengriff(K, v0=-2, y0=0, l=92, w=14, b=28, t=46, kappe=False)
