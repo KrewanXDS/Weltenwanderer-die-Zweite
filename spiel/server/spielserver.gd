@@ -279,7 +279,7 @@ func _steige_ein(t: Teilnehmer) -> void:
 			(gegner if sind_gegner(a, t) else freunde).append(a.spieler.auge())
 	# Die Schussnummer läuft weiter, sonst wiederholt sich die Streuung in jedem Leben
 	var nummer: int = t.spieler.waffen.schussnummer
-	t.spieler.waffen = Waffenregel.new()
+	t.spieler.waffen = Waffenregel.new(t.traegt)
 	t.spieler.waffen.schussnummer = nummer
 	t.spieler.waffen.platz = t.waffe
 	t.spieler.waffen.vorrat_endlos = _karte.vorrat_endlos

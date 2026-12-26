@@ -16,8 +16,8 @@ var tempo: Vector3 = Vector3.ZERO
 var gier: float = 0.0
 var nick: float = 0.0
 var hoehe: float = 1.8
-## Waffe in der Hand
-var platz: int = 0
+## Nummer der Waffe in der Hand, nach Waffenregel.WAFFEN
+var waffe: int = 0
 ## Fortschritt des Nachladens 0 bis 1, NICHT = lädt nicht
 var laden: float = NICHT
 
@@ -32,7 +32,7 @@ static func von(spieler: Spieler, neue_nr: int, lebt: bool, schutz: bool) -> Lag
 	l.gier = spieler.gier
 	l.nick = spieler.nick
 	l.hoehe = z.hoehe
-	l.platz = w.platz
+	l.waffe = w.nummer()
 	if w.laedt():
 		l.laden = clampf(1.0 - w.laden_rest / w.laden_dauer, 0.0, 1.0)
 	l._setze(Merkmal.LEBT, lebt)
@@ -60,7 +60,7 @@ static func zwischen(a: Lage, b: Lage, anteil: float) -> Lage:
 	var l: Lage = Lage.new()
 	l.nr = a.nr
 	l.merkmale = vorn.merkmale
-	l.platz = vorn.platz
+	l.waffe = vorn.waffe
 	l.ort = a.ort.lerp(b.ort, anteil)
 	l.tempo = a.tempo.lerp(b.tempo, anteil)
 	l.gier = lerp_angle(a.gier, b.gier, anteil)
@@ -80,7 +80,7 @@ func schreibe(puffer: StreamPeerBuffer) -> void:
 	puffer.put_u16(roundi(wrapf(gier, 0.0, TAU) / TAU * 65535.0))
 	puffer.put_16(roundi(nick * 10000.0))
 	puffer.put_u8(roundi(hoehe * 100.0))
-	puffer.put_u8(platz)
+	puffer.put_u8(waffe)
 	puffer.put_u8(255 if laden < 0.0 else roundi(laden * 250.0))
 
 
@@ -93,7 +93,7 @@ static func lies(puffer: StreamPeerBuffer) -> Lage:
 	l.gier = puffer.get_u16() / 65535.0 * TAU
 	l.nick = puffer.get_16() / 10000.0
 	l.hoehe = puffer.get_u8() / 100.0
-	l.platz = puffer.get_u8()
+	l.waffe = puffer.get_u8()
 	var stufe: int = puffer.get_u8()
 	l.laden = NICHT if stufe == 255 else stufe / 250.0
 	return l

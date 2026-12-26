@@ -17,16 +17,15 @@ func test_alle_klaenge_sind_da() -> void:
 
 
 func test_nachladen_klingt_je_waffe_eigen() -> void:
-	var namen: Dictionary[StringName, bool] = {}
-	for gewehr: bool in [true, false]:
+	for nr: int in range(Waffenregel.WAFFEN.size()).filter(Waffenmodell.gibt_es):
+		var waffe: Waffendaten = Waffenregel.WAFFEN[nr]
 		for taktisch: bool in [true, false]:
-			var liste: Dictionary[float, StringName] = Ladeplan.new(gewehr, taktisch).klaenge()
-			pruefe(liste.size() == (2 if taktisch else 3), "%d Klänge" % liste.size())
+			var liste: Dictionary[float, StringName] = Ladeplan.fuer(waffe, taktisch).klaenge()
+			pruefe(not liste.is_empty(), "%s lädt lautlos" % waffe.anzeigename)
 			for punkt: float in liste:
-				namen[liste[punkt]] = true
-	pruefe(namen.size() == 6, "je Waffe drei eigene Klänge: %s" % [namen.keys()])
-	for name: StringName in namen:
-		pruefe(not Klang._suche(name).is_empty(), "%s fehlt" % name)
+				pruefe(not Klang._suche(liste[punkt]).is_empty(), "%s: %s fehlt" % [waffe.anzeigename, liste[punkt]])
+		pruefe(Klang._suche(waffe.kennung).size() >= 2, "%s braucht mehrere Schussklänge" % waffe.anzeigename)
+	pruefe(Ladeplan.fuer(Waffenregel.WAFFEN[0], true).klaenge().values() != Ladeplan.fuer(Waffenregel.WAFFEN[3], true).klaenge().values(), "P9 und AR-556 klingen verschieden")
 
 
 func test_huelsen_fallen_lautlos() -> void:

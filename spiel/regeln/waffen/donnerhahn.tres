@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Waffendaten" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://waffen/waffendaten.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kennung = &"donnerhahn"
+anzeigename = ".44 Magnum"
+munition = ".44 Magnum"
+schaden = 52
+kugeln = 1
+schuss_je_sekunde = 1.5
+dauerfeuer = false
+magazin = 6
+vorrat = 48
+nachladen = 2.8
+ladeart = &"trommel"
+ladeklang = &"revolver"
+streuung = 0.6
+reichweite = 160.0
+zoom = 1.4
+kopf_faktor = 2.0
+rueckstoss = 0.04

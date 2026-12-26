@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Waffendaten" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://waffen/waffendaten.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kennung = &"dreischlag"
+anzeigename = "BR-7 Battle Rifle"
+munition = "7,62 mm"
+schaden = 30
+kugeln = 1
+schuss_je_sekunde = 2.2
+dauerfeuer = false
+magazin = 24
+vorrat = 144
+nachladen = 2.5
+ladeart = &"magazin"
+ladeklang = &"gewehr"
+streuung = 0.7
+reichweite = 350.0
+zoom = 2.2
+kopf_faktor = 2.0
+rueckstoss = 0.009

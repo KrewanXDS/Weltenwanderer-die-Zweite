@@ -5,7 +5,6 @@ extends Node3D
 ## dem, was der Server rechnet, und der Kopf sitzt genau dort, wo der Trefferkörper ist.
 
 const MODELL: PackedScene = preload("res://assets/modelle/figur/figur.glb")
-const HAENDE: String = "figur/figurhaende_"
 ## So weit reicht der Handschuh hinter das Handgelenk in den Ärmel.
 const BUND: float = 0.034
 const FALLDAUER: float = 0.75
@@ -26,8 +25,9 @@ var gelassen: float = 0.0
 var _skelett: Skeleton3D
 var _nr: Dictionary[StringName, int] = {}
 var _ruhe: Dictionary[StringName, Transform3D] = {}
-var _waffen: Array[Waffenmodell] = []
-var _gezeigt: int = 0
+## Schon einmal getragene Waffen, nach ihrer Nummer
+var _waffen: Dictionary[int, Waffenmodell] = {}
+var _gezeigt: Waffenmodell
 var _wechsel: float = 1.0
 var _waffe: Transform3D = Transform3D.IDENTITY
 
@@ -65,11 +65,6 @@ func _ready() -> void:
 	for i: int in _skelett.get_bone_count():
 		_nr[_skelett.get_bone_name(i)] = i
 		_ruhe[_skelett.get_bone_name(i)] = _skelett.get_bone_global_rest(i)
-	for platz: int in Waffenregel.WAFFEN.size():
-		var w: Waffenmodell = Waffenmodell.baue(platz, HAENDE)
-		w.visible = platz == 0
-		add_child(w)
-		_waffen.append(w)
 	_feuer.hide()
 	_licht.hide()
 
@@ -123,7 +118,7 @@ func _baue_binde(seite: String) -> MeshInstance3D:
 func schiesse() -> void:
 	_seit_schuss = 0.0
 	_anschlag = 1.0
-	var groesse: float = _waffen[_gezeigt].art.blitz * randf_range(1.2, 1.7)
+	var groesse: float = _gezeigt.art.blitz * randf_range(1.2, 1.7)
 	_feuer.scale = Vector3.ONE * groesse
 	_feuer.rotation.z = randf() * TAU
 
@@ -135,7 +130,7 @@ func falle(von: Vector3) -> void:
 
 ## Mündung in der Welt
 func muendung() -> Vector3:
-	return global_transform * _waffe * _waffen[_gezeigt].ruhe[&"muendung"].origin
+	return global_transform * _waffe * _gezeigt.marke(&"muendung")
 
 
 func kopf_in_der_welt() -> Vector3:
@@ -154,6 +149,7 @@ func bild(dt: float, lage: Lage) -> void:
 	_seit_schuss += dt
 	global_transform = Transform3D(Basis(Vector3.UP, lage.gier), lage.ort)
 	var lebt: bool = lage.hat(Lage.Merkmal.LEBT)
+	_nimm(lage.waffe)
 	if lebt:
 		_tod = 0.0
 		_todespose = null
@@ -166,7 +162,7 @@ func bild(dt: float, lage: Lage) -> void:
 	_feuer.visible = _seit_schuss < FEUERDAUER and lebt
 	_licht.visible = _feuer.visible
 	if _feuer.visible:
-		_feuer.position = _waffe * (_waffen[_gezeigt].ruhe[&"muendung"].origin + Vector3(0, 0, -0.06))
+		_feuer.position = _waffe * (_gezeigt.marke(&"muendung") + Vector3(0, 0, -0.06))
 		_licht.position = _feuer.position
 	_neu = false
 
@@ -225,7 +221,7 @@ func _baue_pose(lage: Lage) -> Koerperpose:
 	var beine: float = angle_difference(lage.gier, _beine_gier)
 	var duck: float = clampf((1.8 - lage.hoehe) / 0.6, 0.0, 1.0)
 	var liegt: float = clampf((1.2 - lage.hoehe) / 0.6, 0.0, 1.0) * (1.0 - _rutsch)
-	var gewehr: float = 1.0 if _waffen[_gezeigt].art.gewehr else 0.35
+	var gewehr: float = 1.0 if _gezeigt.art.gewehr else 0.35
 	var p: Koerperpose = Koerperpose.aufrecht(lage.hoehe, duck, lage.nick, beine + _huefte, gewehr * (1.0 - 0.6 * _sprint))
 	if _dreht > 0.0:
 		p.tritt_nach(_dreht)
@@ -255,17 +251,25 @@ func _stirb(dt: float) -> void:
 
 
 # ---------- Waffe ----------
+func _nimm(nr: int) -> void:
+	if _gezeigt != null and (nr == _gezeigt.nummer or not Waffenmodell.gibt_es(nr)):
+		return
+	if not _waffen.has(nr):
+		_waffen[nr] = Waffenmodell.baue(nr, Waffenmodell.HAENDE_FIGUR)
+		add_child(_waffen[nr])
+	if _gezeigt != null:
+		_gezeigt.hide()
+	_gezeigt = _waffen[nr]
+	_gezeigt.show()
+	_wechsel = 1.0 if _neu else 0.0
+
+
 func _fuehre_waffe(dt: float, lage: Lage) -> void:
 	_wechsel = minf(1.0, _wechsel + dt / WECHSELDAUER)
-	if lage.platz != _gezeigt and lage.platz < _waffen.size():
-		_waffen[_gezeigt].hide()
-		_gezeigt = lage.platz
-		_waffen[_gezeigt].show()
-		_wechsel = 1.0 if _neu else 0.0
-	var w: Waffenmodell = _waffen[_gezeigt]
+	var w: Waffenmodell = _gezeigt
 	var plan: Ladeplan = null
 	if lage.laden >= 0.0:
-		plan = Ladeplan.new(w.art.gewehr, lage.hat(Lage.Merkmal.PATRONEN))
+		plan = Ladeplan.fuer(w.waffe, lage.hat(Lage.Merkmal.PATRONEN))
 		_haltung_laden = plan.haltung(lage.laden)
 	w.bewege_teile(plan, lage.laden, not lage.hat(Lage.Merkmal.PATRONEN), _seit_schuss)
 	if lage.hat(Lage.Merkmal.LEBT):
@@ -298,7 +302,7 @@ func _waffenlage(w: Waffenmodell, lage: Lage) -> Transform3D:
 	var ort: Vector3 = gesenkt.lerp(im_visier, bereit)
 	var dreh: Basis = Basis.from_euler(Vector3(-0.10, 0.10, 0.0) * (1.0 - bereit) * (1.0 - liegt))
 	var kette: Transform3D = Transform3D(blick, auge) * Transform3D(dreh, ort)
-	kette *= Transform3D(Basis.IDENTITY, -w.ruhe[&"visier"].origin)
+	kette *= Transform3D(Basis.IDENTITY, -w.marke(&"visier"))
 
 	var schwung: float = sin(schrittphase) * _gehen
 	if _sprint > 0.001:
@@ -328,7 +332,7 @@ func _waffenlage(w: Waffenmodell, lage: Lage) -> Transform3D:
 
 ## Lage der Hand am Ärmelende, -Z zeigt zu den Fingern
 func _handgelenk(seite: String) -> Transform3D:
-	var w: Waffenmodell = _waffen[_gezeigt]
+	var w: Waffenmodell = _gezeigt
 	var hand: Node3D = w.rechts if seite == "r" else w.links
 	return _waffe * hand.transform * w.ruhe[&"gelenk_rechts" if seite == "r" else &"gelenk_links"] * Transform3D(Basis.IDENTITY, Vector3(0, 0, BUND))
 

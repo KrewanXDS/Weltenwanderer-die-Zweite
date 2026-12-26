@@ -14,6 +14,7 @@ const HEBEN: float = 0.34
 const BLITZDAUER: float = 0.04
 
 
+## Je Platz eine
 var _stuecke: Array[Waffenmodell] = []
 var _gezeigt: int = 0
 var _wechsel: float = 1.0
@@ -48,17 +49,31 @@ var _blitze: Array[Texture2D] = [
 
 
 func _ready() -> void:
-	_baue(0)
-	_baue(1)
 	for knoten: MeshInstance3D in [_feuer, _punkt]:
 		_vor_die_kamera(knoten.material_override as BaseMaterial3D)
 	_feuer.hide()
 	_feuerlicht.hide()
-	setze(0)
+	_punkt.hide()
 
 
-func _baue(platz: int) -> void:
-	var s: Waffenmodell = Waffenmodell.baue(platz, "waffen/haende_")
+## Holt die getragenen Waffen hervor und zeigt die am genannten Platz. Kommt vor allem anderen.
+func ruest_aus(traegt: Array[int], platz: int) -> void:
+	if _stuecke.map(func(s: Waffenmodell) -> int: return s.nummer) != traegt:
+		for s: Waffenmodell in _stuecke:
+			s.queue_free()
+		_stuecke.clear()
+		for nr: int in traegt:
+			_baue(nr)
+	setze(platz)
+
+
+## Bauart der Waffe, die gerade zu sehen ist
+func art() -> Bauart:
+	return _stuecke[_gezeigt].art
+
+
+func _baue(nr: int) -> void:
+	var s: Waffenmodell = Waffenmodell.baue(nr, Waffenmodell.HAENDE_ICH)
 	_traeger.add_child(s)
 	for netz: Node in s.find_children("*", "MeshInstance3D", true, false):
 		var bild: MeshInstance3D = netz
@@ -89,7 +104,7 @@ func setze(platz: int) -> void:
 
 ## Ein Schuss ist gefallen.
 func schiesse(zielen: float) -> void:
-	var s: Array[float] = _stuecke[_gezeigt].art.stoss
+	var s: Vector4 = art().stoss
 	_zurueck.tempo += s[0] * randf_range(0.9, 1.1)
 	_hoch.tempo += s[1] * randf_range(0.85, 1.15)
 	_seite.tempo += s[2] * randf_range(-1.0, 1.0)
@@ -97,7 +112,7 @@ func schiesse(zielen: float) -> void:
 	_seit_schuss = 0.0
 	_anschlag = maxf(_anschlag, 0.8)
 	_sprint *= 0.2
-	var groesse: float = _stuecke[_gezeigt].art.blitz * randf_range(0.8, 1.2) * lerpf(1.0, 0.7, zielen)
+	var groesse: float = art().blitz * randf_range(0.8, 1.2) * lerpf(1.0, 0.7, zielen)
 	(_feuer.material_override as StandardMaterial3D).albedo_texture = _blitze.pick_random()
 	_feuer.transform = Transform3D(Basis.from_euler(Vector3(0.0, 0.0, randf() * TAU)).scaled(Vector3.ONE * groesse), _marke(&"muendung") + Vector3(0, 0, -0.03))
 	_feuerlicht.position = _marke(&"muendung") + Vector3(0, 0.02, -0.12)
@@ -113,7 +128,7 @@ func ort_in_der_welt(marke: StringName) -> Vector3:
 
 
 func _marke(name: StringName) -> Vector3:
-	return _stuecke[_gezeigt].ruhe[name].origin
+	return _stuecke[_gezeigt].marke(name)
 
 
 func bild(dt: float, wer: Steuerung, anteil: float) -> void:
@@ -147,7 +162,7 @@ func _fuehre_nachladen(dt: float, s: Waffenmodell, waffen: Waffenregel, anteil: 
 		var takt: float = 1.0 / Engine.physics_ticks_per_second
 		var k: float = clampf(1.0 - (waffen.laden_rest - anteil * takt) / waffen.laden_dauer, 0.0, 1.0)
 		if _plan == null or k < _plan_k - 0.2:
-			_plan = Ladeplan.new(s.art.gewehr, waffen.magazine[_gezeigt] > 0)
+			_plan = Ladeplan.fuer(s.waffe, waffen.magazine[_gezeigt] > 0)
 			_plan_k = 0.0
 		var liste: Dictionary[float, StringName] = _plan.klaenge()
 		for punkt: float in liste:
@@ -215,7 +230,7 @@ func _lege_traeger(dt: float, s: Waffenmodell, wer: Steuerung, z: Bewegungszusta
 		basis_neu *= Basis.IDENTITY.slerp(_letzte_haltung.basis.orthonormalized(), _laden)
 		ort += _letzte_haltung.origin * _laden
 	# Im Visier liegt der Visierpunkt genau auf der Blickachse, auch während der Rückstoß dreht
-	var im_visier: Vector3 = Vector3(0.0, 0.0, -s.art.auge) - basis_neu * s.ruhe[&"visier"].origin
+	var im_visier: Vector3 = Vector3(0.0, 0.0, -s.art.auge) - basis_neu * s.marke(&"visier")
 	ort = ort.lerp(im_visier, ziel)
 	ort += basis_neu.z * zurueck * lerpf(1.0, 0.55, ziel)
 	_traeger.transform = Transform3D(basis_neu, ort)

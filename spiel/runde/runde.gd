@@ -7,7 +7,6 @@ extends Node3D
 signal zu_ende(grund: String)
 
 const SPIELER: PackedScene = preload("res://spieler/spieler.tscn")
-const HUELSENLAENGE: Array[float] = [0.045, 0.019]
 const RUCK: float = 0.034
 
 var laeuft: bool = false
@@ -48,6 +47,7 @@ func _ready() -> void:
 	_pause.geschlossen.connect(func() -> void: steuerung.bedienbar = true)
 	_pause.verlassen.connect(verlasse)
 	_pause.runde_beenden.connect(Netz.beende_runde)
+	Waffenmodell.lade_alle()
 	karte = Karte.lade(Sitzung.raum.get("karte", ""))
 	if karte == null:
 		_beende("Diese Karte gibt es hier nicht. Bitte das Spiel aktualisieren.")
@@ -185,7 +185,8 @@ func _zeige_schuss(strahl: Dictionary) -> void:
 	Klang.spiele(waffe.kennung, self, -3.0, 0.03)
 	wirkung.zeige_schuss(strahl, ansicht.ort_in_der_welt(&"muendung"))
 	var tempo: Vector3 = spieler.bewegung.zustand.tempo
-	wirkung.wirf_huelse(ansicht.ort_in_der_welt(&"auswurf"), steuerung.kamera.global_basis, tempo, HUELSENLAENGE[spieler.waffen.platz])
+	if ansicht.art().huelse > 0.0:
+		wirkung.wirf_huelse(ansicht.ort_in_der_welt(&"auswurf"), steuerung.kamera.global_basis, tempo, ansicht.art().huelse)
 	if spieler.waffen.magazine[spieler.waffen.platz] == 0:
 		Klang.spiele(&"leer", self, -8.0)
 
@@ -200,14 +201,14 @@ func _melde_schuss(schuss: Dictionary) -> void:
 	anzeige.zeige_schuss(schuss, ort)
 
 
-func _merke_fremdschuss(nr: int, takt: int, platz: int, ort: Vector3, am_koerper: bool) -> void:
+func _merke_fremdschuss(nr: int, takt: int, waffe: int, ort: Vector3, am_koerper: bool) -> void:
 	if mitspieler.has(nr):
-		mitspieler[nr].merke_schuss({"takt": takt, "platz": platz, "ort": ort, "am_koerper": am_koerper})
+		mitspieler[nr].merke_schuss({"takt": takt, "waffe": waffe, "ort": ort, "am_koerper": am_koerper})
 
 
 func _zeige_fremdschuss(wer: Mitspieler, schuss: Dictionary) -> void:
 	var muendung: Vector3 = wer.figur.muendung()
-	var waffe: Waffendaten = Waffenregel.WAFFEN[clampi(schuss.platz, 0, Waffenregel.WAFFEN.size() - 1)]
+	var waffe: Waffendaten = Waffenregel.WAFFEN[clampi(schuss.waffe, 0, Waffenregel.WAFFEN.size() - 1)]
 	Klang.spiele_am_ort(waffe.kennung, muendung, self, 4.0)
 	wirkung.zeige_schuss(_finde_einschlag(wer.lage, schuss), muendung)
 
@@ -241,8 +242,8 @@ func _nimm_schaden(neues_leben: int, schaden: int, von: Vector3) -> void:
 	steuerung.rucke(-seite * RUCK * clampf(0.35 + schaden / 55.0, 0.0, 1.0))
 
 
-func _melde_ausgeschaltet(taeter: int, opfer: int, kopf: bool, platz: int) -> void:
-	anzeige.melde_ausgeschaltet(taeter, opfer, kopf, platz)
+func _melde_ausgeschaltet(taeter: int, opfer: int, kopf: bool, waffe: int) -> void:
+	anzeige.melde_ausgeschaltet(taeter, opfer, kopf, waffe)
 	if opfer == Sitzung.nr:
 		leben = 0
 		if _zaehlt:

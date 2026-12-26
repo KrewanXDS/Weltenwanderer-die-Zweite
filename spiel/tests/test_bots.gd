@@ -73,10 +73,12 @@ func test_schritte_hoert_er_nur_in_der_naehe() -> void:
 func test_deckung_schuetzt_wirklich() -> void:
 	var karte: Karte = Karte.lade("calvarienberg")
 	add_child(karte)
-	while NavigationServer3D.map_get_iteration_id(karte.get_world_3d().navigation_map) == 0:
+	# Das Wegenetz wird im Hintergrund angemeldet und ist zuerst leer
+	var netz: RID = karte.get_world_3d().navigation_map
+	for i: int in 600:
 		await get_tree().physics_frame
-	for i: int in 5:
-		await get_tree().physics_frame
+		if NavigationServer3D.map_get_iteration_id(netz) > 0 and not NavigationServer3D.map_get_path(netz, karte.startplatz(0, 1).origin, karte.startplatz(0, 2).origin, true).is_empty():
+			break
 	var gefunden: int = 0
 	var gesucht: int = 0
 	for i: int in 60:

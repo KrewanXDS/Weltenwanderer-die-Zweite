@@ -1,0 +1,40 @@
+class_name Bauart
+extends Resource
+## Wie eine Waffe in der Hand liegt und sich bewegt. Nur Bild. Je Waffe eine Datei in waffen/bauarten/,
+## das Modell dazu heißt assets/modelle/waffen/<kennung>.glb.
+
+## Lange Waffe mit beiden Händen. Sonst liegt sie wie eine Pistole vor dem Gesicht.
+@export var gewehr: bool = true
+## Ort der Waffe vor dem Auge, wenn sie aus der Hüfte schießt
+@export var huefte: Vector3 = Vector3(0.10, -0.165, -0.30)
+## Abstand vom Auge zum Visier beim Zielen
+@export var auge: float = 0.115
+## Stoß je Schuss: zurück, hoch, seitlich, rollen
+@export var stoss: Vector4 = Vector4(1.0, 1.7, 0.8, 1.4)
+## Größe des Mündungsfeuers
+@export var blitz: float = 0.2
+## Länge der ausgeworfenen Hülse, 0 = beim Schuss fällt keine
+@export var huelse: float = 0.045
+## Mitte der linken Hand, wie sie am Modell liegt
+@export var hand: Vector3 = Vector3.ZERO
+## Wohin die linke Hand beim Nachladen greift: Name -> Ort, Drehung (rad)
+@export var griffe: Dictionary[StringName, PackedVector3Array] = {}
+## Teil, das beim Schuss zurückläuft, und sein Weg. Leer = keines
+@export var verschluss: StringName = &""
+@export var verschluss_weg: float = 0.0
+@export var verschluss_dauer: float = 0.09
+## Bleibt der Verschluss nach dem letzten Schuss offen stehen?
+@export var faengt: bool = true
+
+static var _alle: Dictionary[StringName, Bauart] = {}
+
+
+static func von(kennung: StringName) -> Bauart:
+	if not _alle.has(kennung):
+		_alle[kennung] = load("res://waffen/bauarten/%s.tres" % kennung)
+	return _alle[kennung]
+
+
+func griff(name: StringName) -> Transform3D:
+	var g: PackedVector3Array = griffe[name]
+	return Transform3D(Basis.from_euler(g[1]), g[0])
