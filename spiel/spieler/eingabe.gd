@@ -13,6 +13,7 @@ enum Taste {
 	NACHLADEN = 128,  ## gerade gedrückt
 	PLATZ_1 = 256,  ## gerade gedrückt
 	PLATZ_2 = 512,  ## gerade gedrückt
+	BENUTZEN = 1024,  ## gerade gedrückt: Tür auf oder zu
 }
 
 const LAENGE: int = 20

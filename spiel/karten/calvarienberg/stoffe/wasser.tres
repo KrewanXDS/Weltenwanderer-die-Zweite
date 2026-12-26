@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://karten/calvarienberg/stoffe/wasser.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://karten/calvarienberg/boden_hoehe.webp" id="hoehe"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/hoehe = ExtResource("hoehe")

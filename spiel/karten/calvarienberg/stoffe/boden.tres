@@ -1,0 +1,39 @@
+[gd_resource type="ShaderMaterial" load_steps=16 format=3]
+
+[ext_resource type="Shader" path="res://karten/calvarienberg/stoffe/boden.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://karten/calvarienberg/boden_farbe.webp" id="farbe"]
+[ext_resource type="Texture2D" path="res://karten/calvarienberg/boden_arten.webp" id="arten"]
+[ext_resource type="Texture2D" path="res://assets/texturen/kacheln/gras_bild.webp" id="gras_bild"]
+[ext_resource type="Texture2D" path="res://assets/texturen/kacheln/gras_relief.webp" id="gras_relief"]
+[ext_resource type="Texture2D" path="res://assets/texturen/kacheln/erde_bild.webp" id="erde_bild"]
+[ext_resource type="Texture2D" path="res://assets/texturen/kacheln/erde_relief.webp" id="erde_relief"]
+[ext_resource type="Texture2D" path="res://assets/texturen/kacheln/sand_bild.webp" id="sand_bild"]
+[ext_resource type="Texture2D" path="res://assets/texturen/kacheln/sand_relief.webp" id="sand_relief"]
+[ext_resource type="Texture2D" path="res://assets/texturen/kacheln/fels_bild.webp" id="fels_bild"]
+[ext_resource type="Texture2D" path="res://assets/texturen/kacheln/fels_relief.webp" id="fels_relief"]
+[ext_resource type="Texture3D" path="res://karten/calvarienberg/licht/aussen_hell.webp" id="aussen_hell"]
+[ext_resource type="Texture3D" path="res://karten/calvarienberg/licht/aussen_richtung.webp" id="aussen_richtung"]
+[ext_resource type="Texture3D" path="res://karten/calvarienberg/licht/innen_hell.webp" id="innen_hell"]
+[ext_resource type="Texture3D" path="res://karten/calvarienberg/licht/innen_richtung.webp" id="innen_richtung"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/farbe = ExtResource("farbe")
+shader_parameter/arten = ExtResource("arten")
+shader_parameter/gras_bild = ExtResource("gras_bild")
+shader_parameter/gras_relief = ExtResource("gras_relief")
+shader_parameter/erde_bild = ExtResource("erde_bild")
+shader_parameter/erde_relief = ExtResource("erde_relief")
+shader_parameter/sand_bild = ExtResource("sand_bild")
+shader_parameter/sand_relief = ExtResource("sand_relief")
+shader_parameter/fels_bild = ExtResource("fels_bild")
+shader_parameter/fels_relief = ExtResource("fels_relief")
+shader_parameter/aussen_hell = ExtResource("aussen_hell")
+shader_parameter/aussen_richtung = ExtResource("aussen_richtung")
+shader_parameter/innen_hell = ExtResource("innen_hell")
+shader_parameter/innen_richtung = ExtResource("innen_richtung")
+shader_parameter/gras_mittel = Vector4(0.10747, 0.11445, 0.03844, 0.80167)
+shader_parameter/erde_mittel = Vector4(0.093724, 0.073585, 0.050746, 0.76434)
+shader_parameter/sand_mittel = Vector4(0.46212, 0.37614, 0.22201, 0.87034)
+shader_parameter/fels_mittel = Vector4(0.16969, 0.14905, 0.11726, 0.772)

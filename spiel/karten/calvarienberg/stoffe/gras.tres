@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" load_steps=9 format=3]
+
+[ext_resource type="Shader" path="res://karten/calvarienberg/stoffe/gras.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://karten/calvarienberg/boden_hoehe.webp" id="hoehe"]
+[ext_resource type="Texture2D" path="res://karten/calvarienberg/boden_farbe.webp" id="farbe"]
+[ext_resource type="Texture2D" path="res://karten/calvarienberg/boden_arten.webp" id="arten"]
+[ext_resource type="Texture3D" path="res://karten/calvarienberg/licht/aussen_hell.webp" id="aussen_hell"]
+[ext_resource type="Texture3D" path="res://karten/calvarienberg/licht/aussen_richtung.webp" id="aussen_richtung"]
+[ext_resource type="Texture3D" path="res://karten/calvarienberg/licht/innen_hell.webp" id="innen_hell"]
+[ext_resource type="Texture3D" path="res://karten/calvarienberg/licht/innen_richtung.webp" id="innen_richtung"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/hoehe = ExtResource("hoehe")
+shader_parameter/farbe = ExtResource("farbe")
+shader_parameter/arten = ExtResource("arten")
+shader_parameter/aussen_hell = ExtResource("aussen_hell")
+shader_parameter/aussen_richtung = ExtResource("aussen_richtung")
+shader_parameter/innen_hell = ExtResource("innen_hell")
+shader_parameter/innen_richtung = ExtResource("innen_richtung")

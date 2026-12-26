@@ -4,7 +4,8 @@ extends Resource
 
 const FREI: StringName = &"frei"
 const DUELL: StringName = &"duell"
-const ALLE: Array[StringName] = [FREI, DUELL]
+const TDM: StringName = &"tdm"
+const ALLE: Array[StringName] = [FREI, DUELL, TDM]
 
 @export var kennung: StringName
 @export var anzeigename: String
@@ -15,6 +16,15 @@ const ALLE: Array[StringName] = [FREI, DUELL]
 @export var dauer: int = 0
 ## Lohnt sich auch ohne Mitspieler
 @export var allein: bool = false
+## 0 = jeder gegen jeden, 2 = Team gegen Team
+@export var teams: int = 0
+## So viele spielen immer mit, Bots füllen auf. 0 = nur Menschen.
+@export var plaetze: int = 0
+## Sekunden bis zum Startsignal, nachdem alle geladen haben
+@export var vorlauf: int = 0
+## Am Ende: so lange steht groß da, wer gewonnen hat, danach so lange die Tabelle. In Sekunden.
+@export var ehrung: int = 0
+@export var tabelle: int = 10
 
 
 ## null, wenn es die Spielart nicht gibt
@@ -27,6 +37,11 @@ static func vor(a: Array, b: Array) -> bool:
 	if a[Teilnehmer.Spalte.ABSCHUESSE] != b[Teilnehmer.Spalte.ABSCHUESSE]:
 		return a[Teilnehmer.Spalte.ABSCHUESSE] > b[Teilnehmer.Spalte.ABSCHUESSE]
 	return a[Teilnehmer.Spalte.TODE] < b[Teilnehmer.Spalte.TODE]
+
+
+## Team mit den meisten Punkten, 0 bei Gleichstand.
+static func siegerteam(punkte: Array) -> int:
+	return 0 if punkte[0] == punkte[1] else 1 if punkte[0] > punkte[1] else 2
 
 
 ## Platznummer des Siegers, 0 bei Gleichstand oder ohne einen einzigen Abschuss.
