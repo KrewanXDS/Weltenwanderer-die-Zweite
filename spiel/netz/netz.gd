@@ -18,6 +18,10 @@ signal schaden_erhalten(leben: int, schaden: int, von: Vector3)
 signal ausgeschaltet(taeter: int, opfer: int, kopf: bool, platz: int)
 signal ziel_erhalten(kennung: int, steht: bool)
 signal tuer_erhalten(kennung: int, zustand: int)
+## Paare aus Platznummer und Leben
+signal beobachtung_erhalten(leben: PackedByteArray)
+## Eigene Zahlen der Runde, siehe Rundenwerte.bilanz()
+signal auswertung_erhalten(bilanz: Dictionary)
 signal getrennt(grund: String)
 
 ## Auf dem Server
@@ -35,7 +39,7 @@ signal runde_gestartet(kennung: int)
 signal runde_beendet(kennung: int)
 
 ## Bei jeder Änderung an den Nachrichten erhöhen.
-const PROTOKOLL: int = 4
+const PROTOKOLL: int = 5
 const NUR_HIER: String = "127.0.0.1"
 const PORT: int = 27420
 const KANAL_EINGABE: int = 1
@@ -129,6 +133,7 @@ func betrete_runde() -> void:
 	_betreten.rpc_id(1)
 
 
+## Im Lager: bereit zum Start. Nach der Runde: zurück ins Lager, ohne die Tabelle abzuwarten.
 func melde_bereit(an: bool) -> void:
 	_bereit.rpc_id(1, an)
 
@@ -305,6 +310,15 @@ func sende_tuer(kennung: int, tuer: int, zustand: int) -> void:
 	_tuer.rpc_id(kennung, tuer, zustand)
 
 
+## Nur an Ausgeschiedene
+func sende_beobachtung(kennung: int, leben: PackedByteArray) -> void:
+	_beobachtung.rpc_id(kennung, leben)
+
+
+func sende_auswertung(kennung: int, bilanz: Dictionary) -> void:
+	_auswertung.rpc_id(kennung, bilanz)
+
+
 func sende_ende(kennung: int, grund: String) -> void:
 	_ende.rpc_id(kennung, grund)
 
@@ -367,6 +381,16 @@ func _ziel(kennung: int, steht: bool) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _tuer(kennung: int, zustand: int) -> void:
 	tuer_erhalten.emit(kennung, zustand)
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _beobachtung(leben: PackedByteArray) -> void:
+	beobachtung_erhalten.emit(leben)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _auswertung(bilanz: Dictionary) -> void:
+	auswertung_erhalten.emit(bilanz)
 
 
 @rpc("authority", "call_remote", "reliable")

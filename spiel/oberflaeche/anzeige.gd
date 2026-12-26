@@ -11,6 +11,9 @@ const VERLAUF_ZEILEN: int = 5
 const WARNUNG: Color = Color(1.0, 0.42, 0.3)
 const EIGEN: Color = Color(1.0, 0.86, 0.5)
 
+## Man sieht einem anderen zu: Die eigenen Werte sind weg, seine zeigt die Zuschauerleiste.
+var schaut: bool = false
+
 var _info_rest: float = 0.0
 var _zahl_rest: float = 0.0
 var _zahl_summe: int = 0
@@ -158,13 +161,16 @@ static func beschreibe(schuss: Dictionary) -> String:
 func bild(dt: float, runde: Runde) -> void:
 	var wer: Steuerung = runde.steuerung
 	_spielfeld.show()
+	($Spielfeld/Lebensfeld as Control).visible = not schaut
+	($Spielfeld/Munition as Control).visible = not schaut
+	_aus.visible = _ausgeschieden and not schaut
 	fadenkreuz.visible = not _ausgeschieden
 	_zeige_waffe(wer.spieler.waffen)
 	_leben.text = str(runde.leben)
 	_leben.modulate = WARNUNG if runde.leben <= 35 else Color.WHITE
 	_balken.value = runde.leben
 	_balken.modulate = _leben.modulate
-	schaden.bild(dt, wer.kamera.global_transform, 1.0 - runde.leben / Teilnehmer.LEBEN)
+	schaden.bild(dt, wer.kamera.global_transform, 0.0 if schaut else 1.0 - runde.leben / Teilnehmer.LEBEN)
 	_info_rest = maxf(0.0, _info_rest - dt)
 	_info.modulate.a = clampf(_info_rest * 2.0, 0.0, 1.0)
 	_folge_rest = maxf(0.0, _folge_rest - dt)
@@ -198,6 +204,9 @@ func _zeige_rundenstand(bedienbar: bool) -> void:
 	_ergebnis_zeit.visible = vorbei
 	_ergebnis_zeit.text = "Zurück ins Lager in %d" % ceili(rest)
 	_tabelle.visible = (vorbei and not ehrung) or (Input.is_action_pressed(&"tabelle") and bedienbar)
+	# Rechts daneben steht die eigene Auswertung
+	_tabelle.offset_left = -Rundenende.PLATZ * 0.5 if vorbei else 0.0
+	_tabelle.offset_right = _tabelle.offset_left
 	if vorbei:
 		_ergebnis.text = endstand()
 		_aus.hide()

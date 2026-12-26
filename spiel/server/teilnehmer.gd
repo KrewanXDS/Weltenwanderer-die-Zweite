@@ -27,6 +27,8 @@ var teamwunsch: int = 0
 var bot: Bot
 var abschuesse: int = 0
 var tode: int = 0
+## Zahlen für die Auswertung am Rundenende
+var werte: Rundenwerte = Rundenwerte.new()
 
 var spieler: Spieler
 var startwert: int = randi()

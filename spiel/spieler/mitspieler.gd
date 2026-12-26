@@ -16,6 +16,8 @@ var nr: int = 0
 var figur: Figur
 ## Was gerade gezeichnet wird. null, solange noch nichts da ist.
 var lage: Lage
+## Man sieht gerade durch seine Augen. Dann stört die eigene Figur nur.
+var aus_den_augen: bool = false
 
 var _verlauf: Lagenverlauf = Lagenverlauf.new()
 var _schuesse: Array[Dictionary] = []
@@ -76,10 +78,10 @@ func zeige(takt: float, dt: float) -> void:
 	var alt: Lage = lage
 	lage = neu
 	var phase: float = figur.schrittphase
-	figur.show()
+	figur.visible = not aus_den_augen
 	figur.bild(dt, lage)
 	if _schild != null:
-		_schild.visible = lage.hat(Lage.Merkmal.LEBT)
+		_schild.visible = lage.hat(Lage.Merkmal.LEBT) and not aus_den_augen
 		_schild.global_position = lage.ort + Vector3.UP * (lage.hoehe + 0.35)
 	if alt != null:
 		_spiele_geraeusche(alt, phase)
