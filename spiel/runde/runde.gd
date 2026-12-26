@@ -243,8 +243,10 @@ func _zeige_schuss(strahlen: Array[Dictionary]) -> void:
 	var waffe: Waffendaten = spieler.waffen.waffe()
 	ansicht.schiesse(steuerung.sicht.zielen)
 	Klang.spiele(waffe.kennung, self)
-	wirkung.zeige_schuss(strahlen, ansicht.ort_in_der_welt(&"muendung"))
 	var art: Bauart = ansicht.art()
+	var muendung: Vector3 = ansicht.ort_in_der_welt(&"muendung")
+	wirkung.zeige_schuss(strahlen, muendung)
+	wirkung.zeige_rauch(muendung, -steuerung.kamera.global_basis.z, art.rauch)
 	if art.verschluss_nach > 0.0:
 		_lade_durch(art)
 	elif art.huelse > 0.0:
@@ -327,6 +329,8 @@ func _zeige_fremdschuss(wer: Mitspieler, schuss: Dictionary) -> void:
 	for i: int in schuss.orte.size():
 		strahlen.append(_finde_einschlag(wer.lage, schuss.orte[i], schuss.am_koerper & (1 << i) != 0))
 	wirkung.zeige_schuss(strahlen, muendung)
+	if not strahlen.is_empty():
+		wirkung.zeige_rauch(muendung, (strahlen[0].ort as Vector3) - muendung, Bauart.von(waffe.kennung).rauch)
 
 
 ## Der Server schickt je Kugel nur den Ort. Woran die Kugel dort hängen blieb, sucht das Bild selbst.

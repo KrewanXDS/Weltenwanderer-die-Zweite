@@ -8,12 +8,24 @@ gewehr = false
 huefte = Vector3(0.088, -0.128, -0.38)
 auge = 0.46
 stoss = Vector4(1.5, 7.5, 1.2, 2.4)
+anschlag_dreh = Vector3(0.02, -0.03, 0.03)
+anschlag_ort = Vector3(-0.05, 0.02, -0.035)
+anschlag_halt = 0.8
+tritt = 0.42
+kipp = 2.6
+weben = 0.9
+weben_takt = 2
+druck = 0.2
+vorlehnen = 0
+zittern = 0.002
+nach = Array[PackedFloat32Array]([PackedFloat32Array(0.02, 0.62, 0.2, 0.03, 0.1, 0.01, 0.022, 0.03)])
 blitz = 0.26
+rauch = 1.2
 huelse = 0.0
 huelse_laden = 0.032
-hand = Vector3(-0.0374, -0.0604, 0.012)
+hand = Vector3(-0.0558, -0.0583, 0.0146)
 griffe = Dictionary[StringName, PackedVector3Array]({
-&"patrone": PackedVector3Array(-0.0426, -0.0128, 0.0294, 0.296, 0.312, 0.685),
-&"trommel": PackedVector3Array(-0.022, 0.008, -0.045, 0.194, 0.21, 0.843)
+&"patrone": PackedVector3Array(-0.0426, -0.0128, 0.0294, 0.2256, 0.215, 0.7138),
+&"trommel": PackedVector3Array(-0.022, 0.008, -0.045, 0.1396, 0.1047, 0.8794)
 })
 faengt = false

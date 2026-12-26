@@ -182,6 +182,9 @@ Eine Karte aus dem alten Spiel neu bauen (Beispiel Calvarienberg, braucht das al
 - Eine Waffe erscheint im Spiel, sobald es ihr Modell gibt. Dazu gehören: `assets/modelle/waffen/<kennung>.glb` mit Händen (auch die der Figur), `waffen/bauarten/<kennung>.tres` (wie sie in der Hand liegt), mehrere Schussklänge `<kennung>_1.wav` und so weiter und ein Ablauf zum Nachladen in `waffen/ladeplaene/<ladeart>.gd`.
 - **Drei getrennte Teile:** Die *Regel* (Pause, Magazin, Nachladen, Streuung) läuft auf Server und Client. Der *Treffer* läuft nur auf dem Server. Die *Ansicht* (Hände, Mündungsfeuer, Hülsen, Klang) läuft nur beim Spieler.
 - Modelle entstehen in Blender im echten Maß. Magazin, Schlitten und Abzug sind eigene Teile, damit das Nachladen glaubwürdig aussieht.
+- Wie sich eine Waffe beim Schießen aus der Hüfte bewegt, steht mit den Zahlen aus dem alten Spiel in ihrer Bauart (`anschlag_…` bis `nach`), gerechnet wird in `waffen/hueftschuss.gd`. Beim Zielen wirkt davon nichts.
+- Pistolen haben lose Ärmel (`aermel_rechts`, `aermel_links`): Die Ellbogen bleiben am Körper, die Unterarme folgen den Händen.
+- `werkzeuge/waffenbilder.gd` nimmt Bildfolgen der Waffe in der Hand auf, zum Vergleich mit `tools/bewegung-bilder.mjs` im alten Spiel.
 - Klänge kommen aus den alten CC0-Aufnahmen, nah und fern getrennt.
 - Reihenfolge: AR-556 und P9 in Stufe 2, MPK-9, Model 87, .44 Magnum und SxS 12 in Stufe 7, die übrigen vier und das Messer in den Stufen 7 und 8.
 

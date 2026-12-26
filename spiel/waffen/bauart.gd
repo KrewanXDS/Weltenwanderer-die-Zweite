@@ -11,8 +11,25 @@ extends Resource
 @export var auge: float = 0.115
 ## Stoß je Schuss: zurück, hoch, seitlich, rollen
 @export var stoss: Vector4 = Vector4(1.0, 1.7, 0.8, 1.4)
+## Anschlag beim Schießen aus der Hüfte: Drehung und Ort gegenüber der Ruhe. Alles bis nach: siehe hueftschuss.gd
+@export var anschlag_dreh: Vector3 = Vector3.ZERO
+@export var anschlag_ort: Vector3 = Vector3.ZERO
+## So viele Sekunden bleibt der Anschlag nach dem letzten Schuss
+@export var anschlag_halt: float = 0.5
+## Langsamer Stoß in die Schulter (m/s) und Hochwandern der Mündung (rad/s) je Schuss
+@export var tritt: float = 0.0
+@export var kipp: float = 0.0
+## Seitliches Wandern je Schuss (rad/s). Kleiner Takt wandert weit, großer wechselt schnell die Seite.
+@export var weben: float = 0.0
+@export var weben_takt: float = 1.0
+## Dauerfeuer baut je Schuss so viel Druck auf (0 bis 1). Bei vollem Druck lehnt man sich so weit hinein (m) und zittert (rad).
+@export var druck: float = 0.0
+@export var vorlehnen: float = 0.0
+@export var zittern: float = 0.0
 ## Größe des Mündungsfeuers
 @export var blitz: float = 0.2
+## Menge an Pulverrauch vor der Mündung, 0 = keiner
+@export var rauch: float = 0.0
 ## Länge der ausgeworfenen Hülse, 0 = beim Schuss fällt keine
 @export var huelse: float = 0.045
 ## Länge der Hülsen, die beim Nachladen herausfallen (Revolver, Doppelflinte)
@@ -49,18 +66,6 @@ static func von(kennung: StringName) -> Bauart:
 	if not _alle.has(kennung):
 		_alle[kennung] = load("res://waffen/bauarten/%s.tres" % kennung)
 	return _alle[kennung]
-
-
-## Haltung aus den Bewegungen nach dem Schuss, weich hin und zurück
-func nachhaltung(seit_schuss: float) -> Transform3D:
-	var dreh: Vector3 = Vector3.ZERO
-	var ort: Vector3 = Vector3.ZERO
-	for b: PackedFloat32Array in nach:
-		var k: float = (seit_schuss - b[0]) / (b[1] - b[0])
-		var wie: float = smoothstep(0.0, 1.0, k * 2.6) * smoothstep(0.0, 1.0, (1.0 - k) * 1.7)
-		dreh += Vector3(b[2], b[3], b[4]) * wie
-		ort += Vector3(b[5], b[6], b[7]) * wie
-	return Transform3D(Basis.from_euler(dreh), ort)
 
 
 func griff(name: StringName) -> Transform3D:

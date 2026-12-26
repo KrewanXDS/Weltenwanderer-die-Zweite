@@ -30,8 +30,8 @@ var teile: Dictionary[StringName, Node3D] = {}
 var ruhe: Dictionary[StringName, Transform3D] = {}
 var rechts: Node3D
 var links: Node3D
-## Nur beim Messer ein eigenes Teil, sonst gehört er zur Hand
-var aermel: Node3D
+## Eigene Teile beim Messer und bei Pistolen, sonst gehören sie zur Hand: rechts, links
+var aermel: Dictionary[StringName, Node3D] = {}
 
 ## Dieselbe Hand, die Finger halten eine lose Patrone. Hat nicht jede Waffe, die Figur nie.
 var _links_patrone: Node3D
@@ -59,7 +59,10 @@ static func baue(nr: int, haende: String) -> Waffenmodell:
 	m.rechts = hand.get_node("rechts")
 	# Beim Messer bleibt die eigene linke Hand unten und ist nicht zu sehen
 	m.links = hand.get_node_or_null("links")
-	m.aermel = hand.get_node_or_null("aermel")
+	for seite: StringName in [&"rechts", &"links"]:
+		var stoff: Node3D = hand.get_node_or_null("aermel_" + seite)
+		if stoff != null:
+			m.aermel[seite] = stoff
 	m._links_patrone = hand.get_node_or_null("links_patrone")
 	m.greife_patrone(false)
 	m.zeige(LOSE, false)
@@ -132,18 +135,22 @@ func loese_hand(anteil: float) -> void:
 		_hand_zuletzt = links.transform
 
 
-## Der lose Ärmel zeigt vom Handgelenk zum Ellbogen, egal wie sich die Hand dreht. ellbogen im Raum der Waffe.
+## Der lose Ärmel hängt an der Hand dieser Seite und zeigt vom Handgelenk zum Ellbogen, egal wie sich die Hand dreht. ellbogen im Raum der Waffe.
 ## knick = so weit biegt sich das Handgelenk höchstens
-func richte_aermel(ellbogen: Vector3, knick: float) -> void:
-	var gelenk: Vector3 = marke(&"gelenk")
-	var arm: Vector3 = (marke(&"ellbogen") - gelenk).normalized()
+func richte_aermel(seite: StringName, ellbogen: Vector3, knick: float) -> void:
+	if not aermel.has(seite):
+		return
+	var hand: Transform3D = rechts.transform if seite == &"rechts" else links.transform
+	ellbogen = hand.affine_inverse() * ellbogen
+	var gelenk: Vector3 = marke("gelenk_" + seite)
+	var arm: Vector3 = (marke("ellbogen_" + seite) - gelenk).normalized()
 	var bogen: Quaternion = Quaternion(arm, (ellbogen - gelenk).normalized())
 	var weit: float = bogen.get_angle()
 	var dreh: Basis = Basis(Quaternion.IDENTITY.slerp(bogen, minf(1.0, knick / maxf(weit, 0.001))))
 	# Etwas gestreckt, damit das Ende des Ärmels auch im weiten Hieb außerhalb des Bildes bleibt
 	var laenger: Vector3 = arm * STRECKUNG * minf(1.0, weit / knick)
 	dreh = dreh * Basis(Vector3.RIGHT + laenger * arm.x, Vector3.UP + laenger * arm.y, Vector3.BACK + laenger * arm.z)
-	aermel.transform = Transform3D(dreh, gelenk - dreh * gelenk)
+	aermel[seite].transform = hand * Transform3D(dreh, gelenk - dreh * gelenk)
 
 
 ## Neigt nur die Waffe, die Hand bleibt stehen.
