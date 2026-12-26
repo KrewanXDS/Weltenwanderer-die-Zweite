@@ -1,10 +1,13 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://runde/runde.gd" id="1"]
 [ext_resource type="PackedScene" path="res://spieler/steuerung.tscn" id="2"]
 [ext_resource type="Script" path="res://waffen/wirkung.gd" id="3"]
 [ext_resource type="PackedScene" path="res://oberflaeche/anzeige.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://oberflaeche/pause.tscn" id="5"]
+[ext_resource type="Script" path="res://spieler/zuschauer.gd" id="6"]
+[ext_resource type="Script" path="res://oberflaeche/zuschauerleiste.gd" id="7"]
+[ext_resource type="Script" path="res://oberflaeche/rundenende.gd" id="8"]
 
 [node name="Runde" type="Node3D"]
 script = ExtResource("1")
@@ -16,5 +19,14 @@ physics_interpolation_mode = 2
 script = ExtResource("3")
 
 [node name="Anzeige" parent="." instance=ExtResource("4")]
+
+[node name="Zuschauer" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="Leiste" type="CanvasLayer" parent="Zuschauer"]
+script = ExtResource("7")
+
+[node name="Rundenende" type="CanvasLayer" parent="."]
+script = ExtResource("8")
 
 [node name="Pause" parent="." instance=ExtResource("5")]
