@@ -351,8 +351,10 @@ func _lass_hinein(kennung: int) -> void:
 	for tuer: Tuer in _karte.tueren:
 		tueren.append(tuer.zustand + 1)
 	Netz.sende_willkommen(kennung, t.startwert, ziele, tueren)
-	if _spielart.teams > 0 and t.team == 0:
-		t.team = Mannschaft.seite(t, _teilnehmer.values(), _spielart.plaetze)
+	if not t.eingeteilt:
+		t.eingeteilt = true
+		if _spielart.teams > 0:
+			t.team = Mannschaft.seite(t, _teilnehmer.values(), _spielart.plaetze)
 		_fuelle_auf()
 	_steige_ein(t)
 	_sende_leute()
@@ -460,6 +462,7 @@ func _beginne_runde() -> void:
 		t.abschuesse = 0
 		t.tode = 0
 		t.bereit = false
+		t.eingeteilt = true
 		t.team = 0
 	if _spielart.teams > 0:
 		for t: Teilnehmer in _teilnehmer.values():
@@ -481,7 +484,7 @@ func _bereite_vor() -> void:
 
 ## Das Startsignal zählt erst herunter, wenn alle geladen haben. Wer zu lange braucht, kommt nach.
 func _warte_auf_alle() -> void:
-	var fehlen: bool = _teilnehmer.values().any(func(t: Teilnehmer) -> bool: return t.team > 0 and not t.ist_drin())
+	var fehlen: bool = _teilnehmer.values().any(func(t: Teilnehmer) -> bool: return t.eingeteilt and not t.ist_drin())
 	if _menschen_drinnen().is_empty() and not _dauerhaft or (fehlen and _takt - _phase_seit < LADEN_HOECHSTENS):
 		return
 	_start = _takt + _spielart.vorlauf * Engine.physics_ticks_per_second
@@ -491,13 +494,14 @@ func _warte_auf_alle() -> void:
 
 
 ## Hält die Zahl der Teilnehmer: Kommt ein Mensch, geht der schwächste Bot seiner Seite. Geht einer, kommt ein Bot.
+## Ohne Teams gibt es nur die eine Seite 0.
 func _fuelle_auf() -> void:
 	if _phase != Phase.RUNDE:
 		return
-	for team: int in range(1, _spielart.teams + 1):
+	for team: int in range(1, _spielart.teams + 1) if _spielart.teams > 0 else [0]:
 		var bots: Array[Teilnehmer] = _bots.filter(func(b: Teilnehmer) -> bool: return b.team == team)
 		bots.sort_custom(func(a: Teilnehmer, b: Teilnehmer) -> bool: return a.abschuesse > b.abschuesse)
-		var fehlen: int = Mannschaft.fehlende_bots(team, _teilnehmer.values(), _spielart.plaetze)
+		var fehlen: int = Mannschaft.fehlende_bots(team, _teilnehmer.values(), _spielart.plaetze) if team > 0 else Mannschaft.fehlende_bots_ohne_teams(_teilnehmer.values(), _spielart.plaetze)
 		while bots.size() > fehlen:
 			_entlasse_bot(bots.pop_back())
 		for i: int in fehlen - bots.size():
