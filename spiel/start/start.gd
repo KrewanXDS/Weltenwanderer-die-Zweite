@@ -70,4 +70,6 @@ static func _oeffne_karte(baum: SceneTree, bericht: String) -> void:
 	var datei: FileAccess = FileAccess.open(protokoll, FileAccess.WRITE)
 	datei.store_string("%s|%s|%s" % [Version.aktuell(), baum.current_scene.name, bericht.strip_edges()])
 	datei.close()
+	# Sonst endet das Spiel, bevor die alte Version ihre Datei freigibt.
+	await Aktualisierer.raeume_im_hintergrund_auf(baum)
 	baum.quit()
