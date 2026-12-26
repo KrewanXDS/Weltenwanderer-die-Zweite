@@ -1,0 +1,123 @@
+name: Bau und Release
+
+# Pull Requests werden gebaut und getestet. Ein Merge auf main veröffentlicht zusätzlich ein Release.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Auf main läuft immer nur ein Bau, damit Releases in der richtigen Reihenfolge erscheinen.
+concurrency:
+  group: bau-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GODOT_VERSION: 4.7.2
+  VERSION: 0.1.${{ github.run_number }}
+
+jobs:
+  bau:
+    name: Tests und Windows-Exe
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Godot aus dem Zwischenspeicher
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-windows-x86_64
+
+      - name: Godot laden und Prüfsummen vergleichen
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/laden" && cd "$RUNNER_TEMP/laden"
+          name="Godot_v${GODOT_VERSION}-stable"
+          for datei in "${name}_linux.x86_64.zip" "${name}_export_templates.tpz" SHA512-SUMS.txt; do
+            curl -fsSL --retry 3 -O "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/$datei"
+          done
+          grep -E "  ${name}_(linux\.x86_64\.zip|export_templates\.tpz)$" SHA512-SUMS.txt > pruefen.txt
+          test "$(wc -l < pruefen.txt)" = 2
+          sha512sum -c pruefen.txt
+          vorlagen="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p ~/godot "$vorlagen"
+          unzip -q "${name}_linux.x86_64.zip"
+          mv "${name}_linux.x86_64" ~/godot/godot
+          unzip -qj "${name}_export_templates.tpz" 'templates/windows_release_x86_64.exe' 'templates/windows_debug_x86_64.exe' 'templates/version.txt' -d "$vorlagen"
+
+      - name: Tests
+        run: |
+          echo "$HOME/godot" >> "$GITHUB_PATH"
+          export PATH="$HOME/godot:$PATH"
+          godot --headless --path spiel --import
+          timeout 600 godot --headless --path spiel -s res://tests/lauf.gd
+
+      - name: Version A (nur für den Update-Test) und Version B bauen
+        run: |
+          python3 werkzeuge/bauen.py 0.0.1 bau/a
+          python3 werkzeuge/bauen.py "$VERSION" bau/b
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bau
+          path: bau/
+          retention-days: 7
+          if-no-files-found: error
+
+  update-test:
+    name: Update von A auf B unter Windows
+    needs: bau
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: bau
+          path: bau
+      - run: python werkzeuge/test_update.py bau/a bau/b
+
+  release:
+    name: Release veröffentlichen
+    if: github.event_name == 'push'
+    needs: update-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: bau
+          path: bau
+      # Erst als Entwurf mit allen Dateien, dann sichtbar. So findet kein Spiel ein halbes Release.
+      - name: Release anlegen
+        run: |
+          python3 werkzeuge/neuigkeiten.py > "$RUNNER_TEMP/text.md"
+          gh release create "v$VERSION" --draft --target "$GITHUB_SHA" \
+            --title "Weltenwanderer $VERSION" --notes-file "$RUNNER_TEMP/text.md" \
+            bau/b/Weltenwanderer.exe bau/b/version.json
+          gh release edit "v$VERSION" --draft=false --latest
+
+  echter-test:
+    name: Update über das echte Release
+    needs: release
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: bau
+          path: bau
+      - run: python werkzeuge/test_update.py bau/a bau/b --echt

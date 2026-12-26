@@ -2,7 +2,7 @@ extends Control
 ## Erste Szene des Spiels: sucht ein Update und öffnet danach die Testkarte.
 
 const KARTE: String = "res://karten/testkarte/testkarte.tscn"
-## Schreibt die gestartete Version in eine Datei und beendet das Spiel. Nur für Tests.
+## Schreibt Version, Szene und Update-Ergebnis in eine Datei und beendet das Spiel. Nur für Tests.
 const ARG_PROTOKOLL: String = "--startprotokoll"
 const LESEZEIT_FEHLER: float = 3.0
 
@@ -21,16 +21,19 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 
+	var bericht: String = "ohne Suche"
 	if Aktualisierer.soll_suchen():
 		Aktualisierer.raeume_auf()
-		if await _aktualisiere() == Aktualisierer.Ergebnis.NEUSTART:
+		var ergebnis: Aktualisierer.Ergebnis = await _aktualisiere()
+		if ergebnis == Aktualisierer.Ergebnis.NEUSTART:
 			get_tree().quit()
 			return
+		bericht = "%s %s" % [Aktualisierer.Ergebnis.find_key(ergebnis), _aktualisierer.fehlertext]
 	else:
 		Aktualisierer.raeume_im_hintergrund_auf(get_tree())
 	_status.text = "Lade Karte …"
 	await get_tree().process_frame
-	_oeffne_karte(get_tree())
+	_oeffne_karte(get_tree(), bericht)
 
 
 func _aktualisiere() -> Aktualisierer.Ergebnis:
@@ -53,7 +56,7 @@ func _zeige_fortschritt(anteil: float) -> void:
 
 
 ## Statisch, weil diese Szene beim Wechsel verschwindet und das Protokoll danach entsteht.
-static func _oeffne_karte(baum: SceneTree) -> void:
+static func _oeffne_karte(baum: SceneTree, bericht: String) -> void:
 	var fehler: Error = baum.change_scene_to_file(KARTE)
 	if fehler != OK:
 		push_error("Die Karte lässt sich nicht laden.")
@@ -65,6 +68,8 @@ static func _oeffne_karte(baum: SceneTree) -> void:
 	await baum.scene_changed
 	await baum.physics_frame
 	var datei: FileAccess = FileAccess.open(protokoll, FileAccess.WRITE)
-	datei.store_string("%s %s" % [Version.aktuell(), baum.current_scene.name])
+	datei.store_string("%s|%s|%s" % [Version.aktuell(), baum.current_scene.name, bericht.strip_edges()])
 	datei.close()
+	# Sonst endet das Spiel, bevor die alte Version ihre Datei freigibt.
+	await Aktualisierer.raeume_im_hintergrund_auf(baum)
 	baum.quit()
