@@ -18,7 +18,7 @@ const AKTIONEN: Dictionary[String, Dictionary] = {
 		&"springen": "Springen, klettern", &"ducken": "Ducken, im Sprint rutschen", &"liegen": "Hinlegen",
 	},
 	"Kampf": {
-		&"feuer": "Schießen, Messerhieb", &"zielen": "Zielen, Messerstich", &"nachladen": "Nachladen, bei vollem Magazin ansehen",
+		&"feuer": "Schießen, Messerhieb", &"zielen": "Zielen, Messerstich", &"nachladen": "Nachladen",
 		&"ansehen": "Waffe oder Messer ansehen", &"platz_1": "Erste Waffe", &"platz_2": "Zweite Waffe", &"platz_3": "Messer",
 		&"platz_wechseln": "Waffe wechseln",
 	},
