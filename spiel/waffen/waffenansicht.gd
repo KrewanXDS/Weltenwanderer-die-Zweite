@@ -135,7 +135,7 @@ func bild(dt: float, wer: Steuerung, anteil: float) -> void:
 func _fuehre_wechsel(dt: float, platz: int) -> void:
 	if platz != _gezeigt and _wechsel >= SENKEN:
 		_wechsel = 0.0 if _wechsel >= SENKEN + HEBEN else SENKEN - clampf(_wechsel - SENKEN, 0.0, SENKEN)
-		klang.emit(&"magazin_raus")
+		klang.emit(&"waffe_ziehen")
 	_wechsel += dt
 	if platz != _gezeigt and _wechsel >= SENKEN:
 		setze(platz)

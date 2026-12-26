@@ -29,7 +29,7 @@ Drei Grundsätze:
 | Schießen der Bots | Früher wurde gewürfelt, jetzt zielen sie wirklich und schießen wie Menschen |
 | Alle Modelle: Waffen, Hände, Figuren, Karten | In Blender per Skript, als glTF. Die alten Modelle entstanden im Spielcode |
 | Karten | Eigene Szenen mit gebackener Beleuchtung und Wegen für die Bots |
-| Menü, Anzeigen, Einstellungen | Passend zur neuen Technik, zuerst nur das Nötige |
+| Hauptmenü mit Lobby, Anzeigen, Einstellungen | Angelehnt an das Lager aus dem alten Spiel, neu in Godot gebaut |
 | Bau der Exe und Selbst-Update | Ersetzt die Electron-App |
 
 ### Weggelassen
@@ -41,9 +41,9 @@ Drei Grundsätze:
 | Clans, tägliche Aufgaben, Kisten, Kosmetik-Shop, Skins nach Prominenten | Lohnt erst mit vielen Spielern. Bei echten Personen kommen Rechte dazu |
 
 ### Zurückgestellt, nicht gestrichen
-- Karten nach echten Orten (zum Beispiel Himeji, Alcatraz, Ahrweiler) und die Großkarten Frostfjord, Rotfels, Mangrovendelta und Eisenhafen. Darüber entscheiden wir Karte für Karte. Der Modus Geldraub hängt an der Karte Notenbank und wartet mit ihr.
+- Alle Karten des alten Spiels. Über jede entscheidet Torben einzeln, siehe Abschnitt 6. Der Modus Geldraub hängt an der Karte Notenbank und wartet mit ihr.
 - Capture the Flag, King of the Hill, Herrschaft und Marken sammeln. Die Regeln sind gesichert.
-- Gadgets, Autos, Boote, Hubschrauber, Zombies, Erfahrungspunkte: Stufe 8.
+- Gadgets, Autos, Boote, Hubschrauber, Zombies: nach dem Battle Royale.
 
 ## 2. Technik
 
@@ -131,25 +131,27 @@ Die Bewegung ist ein eigener Baustein: aus Zustand, Eingabe und Zeitschritt wird
 - **Streuung:** kommt aus einem gemeinsamen Startwert und der Schussnummer. Die Leuchtspur beim Schützen stimmt dadurch mit dem echten Schuss überein.
 - **Prüfungen:** Schusspause, Munition, Nachladen und Haltung führt der Server. Ungültige Eingaben verwirft er.
 - **Beitreten:** Client und Server vergleichen die Protokollnummer. Passt sie nicht, erscheint eine verständliche Meldung.
-- **Freunde:** im gleichen Netz oder über Tailscale per Adresse. Eine Vermittlung über das Internet kommt frühestens nach Stufe 6.
+- **Freunde:** Ziel ist ein Server bei Kai, als zweites Programm mit eigenem UDP-Port neben dem alten Spiel. Kai muss zustimmen. Bis dahin und als Ersatz: im gleichen Netz oder über Tailscale per Adresse.
 
 ## 6. Karten
+
+**Regel von Torben:** Vor jeder Karte aus dem alten Spiel wird einzeln gefragt, ob sie übernommen werden soll. Ohne Zusage wird keine gebaut. Mit Zusage richtet sich der Nachbau sehr genau nach dem Original: gleiche Maße, Gebäude, Räume, Wege, Deckungen und Startplätze. Neu sind Modelle, Texturen und Licht. Zum Abgleich entstehen Bilder aus denselben Blickwinkeln in beiden Spielen.
 
 | Karte | Stufe | Zweck |
 |---|---|---|
 | `testkarte` | 1 | Laufen, Update prüfen |
 | `testhalle` | 2 | Schießen auf Papier, Stahl und Klappscheiben in bekannten Entfernungen, Stufen, Kanten und Rampen |
-| `viertel` (Speicherviertel) | 4 | erste echte Karte, 127 × 127 m |
-| `lindenau` (Lindenau-Insel) | 7 | Battle Royale, 1600 × 1600 m |
+| `viertel` (Speicherviertel) | 5 | Vorschlag für die erste echte Karte, 127 × 127 m, noch nicht zugesagt |
+| `lindenau` (Lindenau-Insel) | 11 | Vorschlag fürs Battle Royale, 1600 × 1600 m, noch nicht zugesagt |
 
-Das **Speicherviertel** ist die erste echte Karte, weil es klein ist, für beide Teams gleich aufgebaut und auch zum Sprengsatz passt. In der Mitte steht das Diner, im Osten und Westen liegen die Lagerhäuser (Platz A und B), dazu Parkhäuser und je Team zehn Startplätze.
+Das **Speicherviertel** ist der Vorschlag für die erste echte Karte, weil es klein ist, für beide Teams gleich aufgebaut und auch zum Sprengsatz passt. In der Mitte steht das Diner, im Osten und Westen liegen die Lagerhäuser (Platz A und B), dazu Parkhäuser und je Team zehn Startplätze.
 
 Aufbau jeder Karte:
 - Modelle aus Blender als glTF. Einfache Kollisionskörper sind im Modell mit `-colonly` benannt, Godot übernimmt sie beim Import.
 - `NavigationRegion3D` für die Wege der Bots, vorab berechnet.
 - Startplätze, Bombenplätze und Punkte sind Markierungen in der Szene und damit im Editor sichtbar.
 - Der Untergrund (Straße, Wiese, Sand) hängt als Eigenschaft an der Kollision.
-- Licht: gebackene Lightmaps auf kleinen Karten. Für die Insel wird das in Stufe 7 neu entschieden.
+- Licht: gebackene Lightmaps auf kleinen Karten. Für die Insel wird das in Stufe 11 neu entschieden.
 - Ein Test je Karte prüft Startplätze, Wege zwischen allen Zielen und Löcher im Boden.
 
 ## 7. Waffen
@@ -158,7 +160,7 @@ Aufbau jeder Karte:
 - **Drei getrennte Teile:** Die *Regel* (Pause, Magazin, Nachladen, Streuung) läuft auf Server und Client. Der *Treffer* läuft nur auf dem Server. Die *Ansicht* (Hände, Mündungsfeuer, Hülsen, Klang) läuft nur beim Spieler.
 - Modelle entstehen in Blender im echten Maß. Magazin, Schlitten und Abzug sind eigene Teile, damit das Nachladen glaubwürdig aussieht.
 - Klänge kommen aus den alten CC0-Aufnahmen, nah und fern getrennt.
-- Reihenfolge: AR-556 und P9 in Stufe 2, die übrigen acht und das Messer in Stufe 5.
+- Reihenfolge: AR-556 und P9 in Stufe 2, die übrigen acht und das Messer in den Stufen 7 und 8.
 
 ## 8. Bots
 
@@ -168,7 +170,7 @@ Ein Bot ist auf dem Server ein Spieler, dessen Eingaben nicht aus dem Netz komme
 2. **Entscheiden:** angreifen, Deckung suchen, zurückziehen, Ziel des Modus verfolgen. Die Persönlichkeit gewichtet das.
 3. **Handeln:** Weg über die Navigation, mit begrenztem Tempo drehen, mit Fehlwinkel zielen, abdrücken.
 
-In Stufe 4 gibt es drei Persönlichkeiten: stürmisch, taktisch und vorsichtig. Zehn Teilnehmer sind dort das Maß. Für das Battle Royale messen wir vor Stufe 7, wie viele Bots ein normaler Rechner trägt. In einem Probelauf brauchten 90 bewegte Körper auf leerer Fläche etwa 1,7 ms je Takt, das Denken und die Sichtprüfung kommen noch dazu.
+In Stufe 5 sind die Bots noch einfach, in Stufe 6 kommen drei Persönlichkeiten dazu: stürmisch, taktisch und vorsichtig. Zehn Teilnehmer sind dort das Maß. Für das Battle Royale sind 100 das Ziel. Wir messen vor Stufe 11, wie viele Bots ein normaler Rechner trägt. In einem Probelauf brauchten 90 bewegte Körper auf leerer Fläche etwa 1,7 ms je Takt, das Denken und die Sichtprüfung kommen noch dazu.
 
 ## 9. Tests, Bau und Release
 
@@ -180,32 +182,41 @@ In Stufe 4 gibt es drei Persönlichkeiten: stürmisch, taktisch und vorsichtig. 
 
 ## 10. Fahrplan
 
+Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/artifact/V14n5DEVAnmDNH28jWffXz). Stufe 3 ist dort Update 1.
+
 | Stufe | Inhalt | Fertig, wenn |
 |---|---|---|
-| 1 | Grundprojekt, Testkarte, Exe, Selbst-Update | ein Update von Version A auf B im Test klappt |
-| 2 | Bewegung, Kamera, AR-556, P9, Testhalle | sich Laufen und Schießen gut anfühlt und der Server jeden Treffer berechnet |
-| 3 | Netzwerk mit Vorhersage und Zurückspulen, Beitreten per Adresse | zwei Spieler sich bei 100 ms Verzögerung sauber treffen |
-| 4 | Speicherviertel, Team-Deathmatch, Bots | eine Runde 5 gegen 5 allein oder mit Freunden Spaß macht |
-| 5 | übrige Waffen, Messer, Deathmatch, Gungame | alle zehn Waffen Modell, Klang und Test haben |
-| 6 | Sprengsatz mit Kaufphase und Rauch | eine ganze Partie bis sieben Siege läuft |
-| 7 | Lindenau-Insel, Battle Royale | eine Runde mit Absprung, Beute und Zone flüssig läuft |
-| 8 | Gadgets, Fahrzeuge, Zombies, Fortschritt | wird einzeln geplant |
+| 1 | Grundprojekt, Testkarte, Exe, Selbst-Update | erledigt |
+| 2 | Bewegung, Kamera, AR-556, P9, Testhalle | erledigt |
+| 3 | Netzwerk mit Vorhersage und Zurückspulen, Figuren, Leben, Beitreten | zwei Spieler sich bei 100 ms Verzögerung sauber treffen |
+| 4 | Hauptmenü und Lobby als Lager, angelehnt an das alte Spiel | jemand Neues ohne Erklärung in eine Runde mit Freunden findet |
+| 5 | erste echte Karte, Team-Deathmatch 5 gegen 5, einfache Bots | eine ganze Runde läuft und kein Bot hängen bleibt |
+| 6 | kluge Bots, Rundenanzeige, Auswertung, Zuschauen | eine Runde allein gegen Bots Spaß macht |
+| 7 | MPK-9, Model 87, .44 Magnum, Messer, Deathmatch | jede Waffe Modell, Klang, Animation und Test hat |
+| 8 | übrige fünf Waffen, Ausrüstungen, Gungame | alle zehn Waffen gleich gut sind |
+| 9 | Sprengsatz mit Kaufphase, Rauch und Markierungen | eine ganze Partie bis sieben Siege läuft |
+| 10 | Fortschritt, Reisepass, Musik, zweite kleine Karte, Abstimmung | es sich lohnt, noch eine Runde zu spielen |
+| 11 | Battle Royale mit Absprung, Beute und Zone | eine Runde flüssig läuft |
+| 12 | Rüstung, Aufsätze, Inventar, Aufträge, Händler | zwischen Landung und Finale kein Leerlauf entsteht |
+| danach | Gadgets, Fahrzeuge, Zombies, weitere Modi | wird einzeln geplant |
 
-Stufe 2 benutzt schon die Trennung in Server und Client, aber noch die einfache Fassung: ein Spieler, keine Verzögerung. Vorhersage, Zurückspulen und mehrere Spieler kommen in Stufe 3 dazu.
+**Hauptmenü und Lobby:** Vorlage ist das Lager aus Version 3.0 (`src/ui/basislager.js`, `lagerKamera.js`, `spielarten.js`, `lobby.js`). Die Figur steht in der Mitte, dahinter das Portal mit dem Bild der gewählten Karte. Zu jedem Reiter fährt die Kamera an einen Ort: Spielen (Portal), Ausrüstung (Werkbank), Karriere (Tisch am Feuer). Einen Shop gibt es nicht. Freunde stehen mit im Lager. Der Rundenstart führt durch das Portal, das zugleich Ladebildschirm ist.
 
-Das Battle Royale kommt spät, weil es die größte Karte, die meisten Bots und die meiste Beute braucht. Mit den kleinen Runden ist das Spiel viel früher spielbar.
+Das Battle Royale kommt spät, weil es die größte Karte, die meisten Bots und die meiste Beute braucht.
 
 ## 11. Was Version 3.0 des alten Spiels anders macht
 
-Version 3.0 liegt im alten Repo auf dem Branch `version-3` (geprüft: `f3aa269`), ist aber noch nicht veröffentlicht, und ihre Werte sind noch nicht endgültig. `SPIELREGELN.md` folgt deshalb dem veröffentlichten Stand.
+Version 3.0 ist seit dem 26.12.2026 im alten Spiel veröffentlicht. `SPIELREGELN.md` entstand kurz davor aus dem Stand `a295fc4`.
 
-**Gleich geblieben** sind die Werte für Bewegung, Kamera, Waffen, Messer, Kaufpreise, Zone, Gadgets, Fahrzeuge und Zombies. Die Stufen 1 bis 3 sind also nicht betroffen.
+**Gleich geblieben** sind die Werte für Bewegung, Kamera, Waffen, Messer, Kaufpreise, Zone, Gadgets, Fahrzeuge und Zombies. `SPIELREGELN.md` gilt dafür also unverändert.
 
 | Neu in 3.0 | Umgang im Neubau |
 |---|---|
-| Feste Teilnehmerzahl: 5 gegen 5, ohne Teams zehn, Battle Royale 100, Bots füllen auf | 5 gegen 5 und zehn übernehmen wir gleich. Über die 100 entscheidet die Messung vor Stufe 7 |
-| Westen und Helme in drei Stufen, Reparatursatz | vor Stufe 7 entscheiden |
-| Zwölf Waffenaufsätze, nie mehr Schaden | frühestens nach Stufe 5. Das Waffenmodell bekommt dafür feste Ansatzpunkte |
-| Inventarfenster, Aufträge, Händler, Rückkehrportal, Lieferungen, mehr Truhen | vor Stufe 7 entscheiden |
-| Kartenabstimmung, Rundenauswertung, Musik und Erzähler | nach Stufe 4 möglich |
-| Waffen-Skins, Reisepass, Basislager-Menü | nicht geplant |
+| Feste Teilnehmerzahl: 5 gegen 5, ohne Teams zehn, Battle Royale 100, Bots füllen auf | 5 gegen 5 und zehn übernehmen wir gleich. Die 100 sind das Ziel, vor Stufe 11 wird gemessen, was ein PC schafft |
+| Westen und Helme in drei Stufen, Reparatursatz | Stufe 12 |
+| Zwölf Waffenaufsätze, nie mehr Schaden | Stufe 12. Das Waffenmodell bekommt dafür feste Ansatzpunkte |
+| Inventarfenster, Aufträge, Händler, Rückkehrportal, Lieferungen, mehr Truhen | mehr Truhen in Stufe 11, der Rest in Stufe 12 |
+| Basislager-Menü | Stufe 4 |
+| Rundenauswertung | Stufe 6 |
+| Kartenabstimmung, Musik, Reisepass | Stufe 10 |
+| Waffen-Skins, Erzähler | nicht geplant |

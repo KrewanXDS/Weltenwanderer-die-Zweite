@@ -1,6 +1,6 @@
 class_name Huelse
 extends Node3D
-## Leere Patronenhülse: fliegt, springt auf dem Boden auf und bleibt liegen. Nur Bild.
+## Leere Patronenhülse: fliegt, springt auf dem Boden auf und bleibt liegen. Nur Bild, ohne Geräusch.
 
 const SCHWERKRAFT: float = 9.81
 
@@ -29,8 +29,6 @@ func _process(dt: float) -> void:
 		global_position += weg
 		rotate_object_local(_drall.normalized(), _drall.length() * dt)
 	else:
-		if _tempo.length() > 2.5 and _alter > 0.15:
-			Klang.spiele_am_ort(&"huelse", treffer.position, self, -10.0)
 		global_position = treffer.position + treffer.normal * 0.005
 		_tempo = _tempo.bounce(treffer.normal) * 0.38
 		if treffer.normal.y > 0.7 and _tempo.length() < 0.8:
