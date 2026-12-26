@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Waffendaten" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://waffen/waffendaten.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kennung = &"doppelzorn"
+anzeigename = "SxS 12 Doppelflinte"
+munition = "12 Gauge"
+schaden = 12
+kugeln = 12
+schuss_je_sekunde = 3.0
+dauerfeuer = false
+magazin = 2
+vorrat = 16
+nachladen = 2.4
+ladeart = &"kipplauf"
+ladeklang = &"schrot"
+streuung = 5.0
+reichweite = 45.0
+zoom = 1.2
+kopf_faktor = 2.0
+rueckstoss = 0.05

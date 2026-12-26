@@ -6,6 +6,39 @@ const AR: Waffendaten = preload("res://regeln/waffen/grenzer.tres")
 const P9: Waffendaten = preload("res://regeln/waffen/stechling.tres")
 
 
+## Nummer, Schaden, Kugeln, Schuss je Sekunde, Magazin, Vorrat, Nachladen, Streuung, Reichweite, Zoom, Treffer bis null, Treffer am Kopf
+const TABELLE: Dictionary[StringName, Array] = {
+	&"stechling": [0, 22, 1, 4.5, 15, 90, 1.4, 1.4, 110.0, 1.2, 5, 3],
+	&"flintbuechse": [1, 11, 9, 1.1, 5, 40, 0.55, 5.5, 40.0, 1.2, 2, 1],
+	&"wespe": [2, 15, 1, 11.0, 30, 180, 1.9, 2.6, 75.0, 1.3, 7, 4],
+	&"grenzer": [3, 24, 1, 7.5, 30, 180, 2.3, 1.3, 300.0, 1.6, 5, 3],
+	&"dreischlag": [4, 30, 1, 2.2, 24, 144, 2.5, 0.7, 350.0, 2.2, 4, 2],
+	&"donnerhahn": [5, 52, 1, 1.5, 6, 48, 2.8, 0.6, 160.0, 1.4, 2, 1],
+	&"hornisse": [6, 23, 1, 9.0, 100, 600, 5.0, 2.4, 300.0, 1.6, 5, 3],
+	&"falkenauge": [7, 95, 1, 0.55, 5, 40, 3.3, 4.0, 900.0, 5.0, 2, 1],
+	&"doppelzorn": [8, 12, 12, 3.0, 2, 16, 2.4, 5.0, 45.0, 1.2, 1, 1],
+	&"sternbrecher": [9, 27, 1, 7.0, 40, 240, 2.4, 0.6, 600.0, 2.2, 4, 2],
+}
+
+
+func test_werte_aller_waffen() -> void:
+	for kennung: StringName in TABELLE:
+		var nr: int = Waffenregel.nummer_von(kennung)
+		var w: Waffendaten = Waffenregel.WAFFEN[nr]
+		var ist: Array = [nr, w.schaden, w.kugeln, w.schuss_je_sekunde, w.magazin, w.vorrat, w.nachladen, w.streuung, w.reichweite, w.zoom, _schuesse_bis_null(w, false), _schuesse_bis_null(w, true)]
+		pruefe(ist == TABELLE[kennung], "%s: %s statt %s" % [w.anzeigename, ist, TABELLE[kennung]])
+
+
+func test_andere_ausruestung_reist_mit() -> void:
+	var regel: Waffenregel = Waffenregel.new([2, 5])
+	_schritt(regel, Eingabe.Taste.PLATZ_2)
+	_schritt(regel, Eingabe.Taste.FEUER_NEU)
+	var drueben: Waffenregel = Waffenregel.new()
+	drueben.entpacke(regel.packe())
+	pruefe(drueben.waffe().kennung == &"donnerhahn" and drueben.magazine == [30, 5], "Waffen und Magazine: %s %s" % [drueben.traegt, drueben.magazine])
+	pruefe(drueben.vorraete == [180, 48], "Vorrat je Platz: %s" % [drueben.vorraete])
+
+
 func test_treffer_bis_zum_ausschalten() -> void:
 	pruefe(_schuesse_bis_null(AR, false) == 5, "AR-556 braucht fünf Körpertreffer")
 	pruefe(_schuesse_bis_null(AR, true) == 3, "AR-556 braucht drei Kopftreffer")
@@ -144,7 +177,7 @@ func test_eingabe_uebersteht_den_draht() -> void:
 
 
 func _schuesse_bis_null(waffe: Waffendaten, kopf: bool) -> int:
-	return ceili(100.0 / waffe.schaden_bei(10.0, kopf))
+	return ceili(100.0 / (waffe.kugeln * waffe.schaden_bei(10.0, kopf)))
 
 
 func _halte_feuer(regel: Waffenregel, dauer: float) -> int:

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Waffendaten" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://waffen/waffendaten.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kennung = &"hornisse"
+anzeigename = "LMG-249"
+munition = "5,56 mm"
+schaden = 23
+kugeln = 1
+schuss_je_sekunde = 9.0
+dauerfeuer = true
+magazin = 100
+vorrat = 600
+nachladen = 5.0
+ladeart = &"kasten"
+ladeklang = &"gewehr"
+streuung = 2.4
+reichweite = 300.0
+zoom = 1.6
+kopf_faktor = 2.0
+rueckstoss = 0.008

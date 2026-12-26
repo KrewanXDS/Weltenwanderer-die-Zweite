@@ -2,6 +2,11 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Platz für neue Waffen
+
+- **Vorbereitung:** Unter der Haube ist jetzt Platz für alle zehn Schusswaffen aus dem alten Weltenwanderer. Für dich ändert sich noch nichts, die ersten neuen Waffen folgen in den nächsten Updates.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
 ## 26.12.2026: Calvarienberg
 
 - **Die erste echte Karte:** Der Calvarienberg aus dem alten Weltenwanderer ist da, mit denselben Maßen, Räumen und Möbeln. Kreuzgang, Kirche mit Krypta, Weinkeller und Bibliotheksturm, draußen Kreuzweg, Weinberg, die Ahr und das Dorf. Licht, Wiesen und Bäume sind neu gebaut und sehen aus wie im Original.
