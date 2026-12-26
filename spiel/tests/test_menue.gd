@@ -90,7 +90,7 @@ func test_bilanz() -> void:
 	Bilanz.werte.clear()
 	Bilanz.zaehle_schuss({"kopf": false})
 	Bilanz.zaehle_schuss({"kopf": true, "ziel": 3, "umgefallen": true})
-	Bilanz.zaehle_schuss({"kopf": true, "opfer": 2, "umgefallen": true})
+	Bilanz.zaehle_schuss({"kopf": true, "opfer": 2, "umgefallen": true, "weitere": [{"opfer": 3, "umgefallen": true}, {"ziel": 1, "umgefallen": true}, {"opfer": 4}]})
 	Bilanz.zaehle_schuss({"kopf": false, "opfer": 2, "geschuetzt": true})
 	Bilanz.zaehle(&"sekunden", 3720)
 	Bilanz.speichere(pfad)
@@ -98,7 +98,7 @@ func test_bilanz() -> void:
 	Bilanz.lade(pfad)
 	DirAccess.remove_absolute(pfad)
 	pruefe(Bilanz.werte.schuesse == 4 and Bilanz.werte.treffer == 1, "nur echte Gegner zählen als Treffer")
-	pruefe(Bilanz.werte.abschuesse == 1 and Bilanz.werte.kopftreffer == 1 and Bilanz.werte.runden == 0, "gespeichert und gelesen")
+	pruefe(Bilanz.werte.abschuesse == 2 and Bilanz.werte.kopftreffer == 1 and Bilanz.werte.runden == 0, "gespeichert und gelesen")
 	pruefe(is_equal_approx(Bilanz.anteil(&"treffer", &"schuesse"), 0.25) and Bilanz.anteil(&"siege", &"runden") == 0.0, "Anteile ohne Teilen durch null")
 	pruefe(Bilanz.spielzeit() == "1 h 02 min", Bilanz.spielzeit())
 	Bilanz.werte = vorher
