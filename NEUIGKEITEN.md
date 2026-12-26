@@ -12,6 +12,12 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Updates zuverlässiger:** Hält der Virenscanner die neue Version noch kurz fest, versucht es das Spiel ein paar Sekunden lang weiter, statt aufzugeben.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
+## 26.12.2026: Klänge aus dem alten Weltenwanderer
+
+- **Wie im Original:** Schüsse, Nachladen, Schritte, Landung, Treffer und die Scheiben in der Testhalle klingen jetzt genau wie im alten Weltenwanderer, auch in der Lautstärke zueinander.
+- **Entfernung:** Weit entfernte Schüsse haben wieder ihren eigenen, dumpferen Klang. Schaden hörst du aus der Richtung, aus der er kommt.
+- **Weg:** Der künstliche Raumhall und alle Geräusche, die es im alten Spiel nicht gab: Einschläge in Wände und Papier, der Klick beim leeren Magazin und der Waffenwechsel.
+
 ## 26.12.2026: Deathmatch
 
 - **Deathmatch:** Jeder gegen jeden auf dem Calvarienberg, zu zehnt. Wer zuerst 25 Abschüsse hat, gewinnt, spätestens nach 10 Minuten ist Schluss. Freunde können mitspielen, Bots füllen die freien Plätze auf.
