@@ -220,15 +220,21 @@ func _schiesse(t: Teilnehmer, gesehen: float) -> void:
 		var lage: Lage = a.verlauf.bei(damals)
 		if lage != null and lage.hat(Lage.Merkmal.LEBT):
 			gegner.append(lage)
-	var schuss: Dictionary = Trefferrechnung.schiesse(t.spieler, t.startwert, gegner)
-	var opfer: Teilnehmer = _mit_nr(schuss.get("opfer", 0))
-	if opfer != null:
-		_verletze(opfer, t, schuss)
+	var strahlen: Array[Dictionary] = Trefferrechnung.finde(t.spieler, t.startwert, gegner)
+	var schuss: Dictionary = Trefferrechnung.werte_aus(t.spieler, strahlen)
+	for treffer: Dictionary in [schuss] + schuss.get("weitere", []):
+		if treffer.has("opfer"):
+			_verletze(_mit_nr(treffer.opfer), t, treffer)
 	if t.bot == null:
 		Netz.sende_schuss(t.kennung, schuss)
+	var orte: PackedVector3Array = []
+	var am_koerper: int = 0
+	for i: int in strahlen.size():
+		orte.append(strahlen[i].ort)
+		am_koerper |= int(strahlen[i].has("gegner")) << i
 	for a: Teilnehmer in _menschen_drinnen():
 		if a != t:
-			Netz.sende_fremdschuss(a.kennung, t.nr, _takt, schuss.waffe, schuss.ort, opfer != null)
+			Netz.sende_fremdschuss(a.kennung, t.nr, _takt, schuss.waffe, orte, am_koerper)
 	for b: Teilnehmer in _bots:
 		if b.lebt() and sind_gegner(b, t):
 			b.bot.hoere(t.spieler.bewegung.zustand.ort)

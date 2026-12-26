@@ -4,6 +4,8 @@ extends Node3D
 ## die Regeln stehen in waffenregel.gd.
 
 signal klang(name: StringName)
+## Beim Nachladen fallen leere Hülsen heraus.
+signal huelsen_fallen(anzahl: int)
 
 ## Eigener Bildwinkel der Waffe, damit sie bei jedem Sichtfeld gleich aussieht
 const BILDWINKEL: float = 54.0
@@ -142,6 +144,8 @@ func bild(dt: float, wer: Steuerung, anteil: float) -> void:
 	_fuehre_nachladen(dt, s, waffen, anteil)
 	_lege_traeger(dt, s, wer, z)
 	s.bewege_teile(_plan, _plan_k, leer, _seit_schuss)
+	if _plan == null:
+		s.loese_hand(_laden)
 	_feuer.visible = _seit_schuss < BLITZDAUER
 	_feuerlicht.visible = _feuer.visible
 	_setze_leuchtpunkt(s)
@@ -162,12 +166,18 @@ func _fuehre_nachladen(dt: float, s: Waffenmodell, waffen: Waffenregel, anteil: 
 		var takt: float = 1.0 / Engine.physics_ticks_per_second
 		var k: float = clampf(1.0 - (waffen.laden_rest - anteil * takt) / waffen.laden_dauer, 0.0, 1.0)
 		if _plan == null or k < _plan_k - 0.2:
+			var folge: bool = _plan != null
 			_plan = Ladeplan.fuer(s.waffe, waffen.magazine[_gezeigt] > 0)
+			_plan.folge = folge
 			_plan_k = 0.0
 		var liste: Dictionary[float, StringName] = _plan.klaenge()
 		for punkt: float in liste:
 			if punkt > _plan_k and punkt <= k:
 				klang.emit(liste[punkt])
+		var huelsen: Dictionary[float, int] = _plan.auswurf()
+		for punkt: float in huelsen:
+			if punkt > _plan_k and punkt <= k:
+				huelsen_fallen.emit(huelsen[punkt])
 		_plan_k = maxf(k, _plan_k)
 		_letzte_haltung = _plan.haltung(_plan_k)
 	else:

@@ -20,6 +20,8 @@ const WAFFEN: Array[Waffendaten] = [
 const STANDARD: Array[int] = [3, 0]
 ## Mit Patronen im Magazin entfällt das Durchladen.
 const TAKTISCH: float = 0.82
+## Hier gibt es kein Durchladen, das entfallen könnte.
+const IMMER_GLEICH: Array[StringName] = [&"einzeln", &"trommel", &"kipplauf"]
 const STREUUNG_ZIELEN: float = 0.35
 const STREUUNG_BEWEGT: float = 1.6
 const STREUUNG_LUFT: float = 2.5
@@ -91,6 +93,9 @@ func schritt(e: Eingabe, zustand: Bewegungszustand, dt: float) -> bool:
 	for i: int in pausen.size():
 		# Der Rest unter null bleibt einen Takt stehen, damit Dauerfeuer im Mittel genau stimmt
 		pausen[i] = pausen[i] - dt if pausen[i] > 0.0 else 0.0
+	if laedt() and waffe().ladeart == &"einzeln" and e.hat(Eingabe.Taste.FEUER_NEU) and magazine[platz] > 0:
+		# Patrone für Patrone: Ein Schuss bricht das Laden ab
+		laden_rest = 0.0
 	if laedt():
 		laden_rest = maxf(0.0, laden_rest - dt)
 		if laden_rest == 0.0:
@@ -111,15 +116,18 @@ func schritt(e: Eingabe, zustand: Bewegungszustand, dt: float) -> bool:
 func beginne_nachladen() -> void:
 	if laedt() or magazine[platz] >= waffe().magazin or vorraete[platz] <= 0:
 		return
-	laden_dauer = waffe().nachladen * (TAKTISCH if magazine[platz] > 0 else 1.0)
+	laden_dauer = waffe().nachladen * (TAKTISCH if magazine[platz] > 0 and not waffe().ladeart in IMMER_GLEICH else 1.0)
 	laden_rest = laden_dauer
 
 
 func _fuelle_magazin() -> void:
-	var anzahl: int = mini(waffe().magazin - magazine[platz], vorraete[platz])
+	var einzeln: bool = waffe().ladeart == &"einzeln"
+	var anzahl: int = mini(1 if einzeln else waffe().magazin - magazine[platz], vorraete[platz])
 	magazine[platz] += anzahl
 	if not vorrat_endlos:
 		vorraete[platz] -= anzahl
+	if einzeln:
+		beginne_nachladen()
 
 
 ## Halber Kegelwinkel in Grad für den nächsten Schuss.
@@ -140,9 +148,10 @@ func rueckstoss(zustand: Bewegungszustand) -> float:
 
 ## Richtung eines Schusses: gleichmäßig verteilt im Kegel. Gleicher Startwert und gleiche Nummer
 ## ergeben überall dieselbe Richtung, so stimmt die Leuchtspur mit dem Schuss des Servers überein.
-static func schussrichtung(blick: Basis, winkel: float, startwert: int, nummer: int) -> Vector3:
+## kugel zählt bei Schrot die Körner eines Schusses.
+static func schussrichtung(blick: Basis, winkel: float, startwert: int, nummer: int, kugel: int = 0) -> Vector3:
 	var zufall: RandomNumberGenerator = RandomNumberGenerator.new()
-	zufall.seed = hash(Vector2i(startwert, nummer))
+	zufall.seed = hash(Vector3i(startwert, nummer, kugel))
 	var kreis: float = zufall.randf() * TAU
 	var weit: float = sqrt(zufall.randf()) * deg_to_rad(winkel)
 	return (-blick.z + (blick.x * cos(kreis) + blick.y * sin(kreis)) * weit).normalized()

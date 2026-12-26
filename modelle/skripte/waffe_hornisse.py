@@ -8,7 +8,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from baukasten import Werkbank, eck, kreis, linie, spiegel  # noqa: E402
 from waffen import abzug, buegel, feuerdaempfer, gehaeuse, pistolengriff, schlitze, stifte, taste  # noqa: E402
-from waffenteile import OLIV, bauen, draht, farbring, mantel_ohne, raendel, zweibein  # noqa: E402
+from waffenteile import OLIV, bauen, farbring, mantel_ohne, raendel, zweibein  # noqa: E402
 
 HAND = dict(neig=0.36, abzug=(0.002, -0.013, -0.048), vorn=(-0.016, -0.028, -0.275), magazin=(-0.03, -0.085, -0.125), verschluss=(0.040, 0.030, -0.116), deckel=(-0.005, 0.088, -0.05))
 
@@ -78,7 +78,7 @@ def hornisse():
 
     def tragegriff():
         K.rohr(S, -8, 8, 17, 12, seg=30)
-        draht(K, S, [(0, 15, 0), (0, 30, 0), (0, 42, 6), (0, 44, 22)], 3.6)
+        K.draht(S, [(0, 15, 0), (0, 30, 0), (0, 42, 6), (0, 44, 22)], 3.6)
         K.huelle("gummi", [dict(v=v, y=44, b=t, t=t + 3, w=90, e=2.6) for v, t in ((16, 13), (22, 17), (60, 18), (98, 17), (104, 13))], n=20, fase=1.6)
         for i in range(6):
             K.kasten("gummi", 0, 34.6, 34 + i * 10, 13, 2, 4, fase=0.6)
@@ -97,7 +97,7 @@ def hornisse():
     K.kasten(S, 0, 36, -131, 42, 48, 10, fase=1.6)
     for h in (24, 50):
         K.beid(lambda s: K.schraube(s * 21, h, -131, 3, "x" if s > 0 else "-x"))
-    draht(K, S, [(-17, 40, -300), (-23, 42, -303), (-23, 42, -325), (-17, 40, -328)], 1.8)
+    K.draht(S, [(-17, 40, -300), (-23, 42, -303), (-23, 42, -325), (-17, 40, -328)], 1.8)
     zweibein(K, 372, 0, l=215, b=30, spreiz=3)
 
     def kasten():

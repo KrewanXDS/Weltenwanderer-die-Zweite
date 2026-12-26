@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from baukasten import Werkbank, achteck, kreis, spiegel  # noqa: E402
 from waffen import abzug, buegel, klappvisier, pistolengriff, rotpunkt, schlitze, stifte, taste, wahlhebel  # noqa: E402
-from waffenteile import bauen, draht, gefaerbt  # noqa: E402
+from waffenteile import bauen, gefaerbt  # noqa: E402
 
 LICHT = 0x3FC6E8
 HAND = dict(neig=0.34, abzug=(0.002, -0.014, -0.049), vorn=(-0.016, -0.018, -0.300), magazin=(-0.005, -0.065, -0.108))
@@ -77,8 +77,8 @@ def sternbrecher():
     K.bolzen("loch", 0, y, 556, 7.2, 2, "v", fase=0)
     K.dreh("lack", [(540, 12), (540, 14.2), (543, 14.2), (543, 12)], y=y, farbe=0xF5A623, hell=0.5, zu=True)
     # Kabel und Kondensatoren
-    draht(K, "gummi", [(-20, 30, 150), (-29, 26, 172), (-31, 22, 210), (-29, 20, 260), (-24, 20, 290)], 3.2)
-    draht(K, "gummi", [(-18, 24, 156), (-26, 18, 178), (-28, 14, 214), (-26, 13, 250), (-22, 14, 276)], 2.6, farbe=0x5A2015)
+    K.draht("gummi", [(-20, 30, 150), (-29, 26, 172), (-31, 22, 210), (-29, 20, 260), (-24, 20, 290)], 3.2)
+    K.draht("gummi", [(-18, 24, 156), (-26, 18, 178), (-28, 14, 214), (-26, 13, 250), (-22, 14, 276)], 2.6, farbe=0x5A2015)
     K.beid(lambda s: K.rohr(S, 0, 7, 5, 3, x=s * 23, y=30, v=146, seg=18))
     # Schulterstütze
     K.dreh(A, [(-250, 0), (-250, 14), (-249, 15), (-121, 15), (-120, 14), (-120, 0)], y=44)

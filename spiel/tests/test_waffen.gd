@@ -80,6 +80,47 @@ func test_nachladen() -> void:
 		pruefe(regel.vorraete[fall[0]] == vorrat - regel.waffe().magazin + fall[1], "Vorrat sinkt um die nachgefüllten Patronen")
 
 
+func test_pumpgun_laedt_patrone_fuer_patrone() -> void:
+	var regel: Waffenregel = Waffenregel.new([1, 0])
+	regel.magazine[0] = 2
+	_schritt(regel, Eingabe.Taste.NACHLADEN)
+	pruefe(is_equal_approx(regel.laden_dauer, 0.55), "Jede Patrone dauert 0,55 s, war %f" % regel.laden_dauer)
+	_warte(regel, 0.6)
+	pruefe(regel.magazine[0] == 3 and regel.laedt(), "Nach der ersten geht es von selbst weiter: %d" % regel.magazine[0])
+	_warte(regel, 1.2)
+	pruefe(regel.magazine[0] == 5 and not regel.laedt() and regel.vorraete[0] == 37, "Bei fünf ist Schluss: %d, Vorrat %d" % [regel.magazine[0], regel.vorraete[0]])
+
+
+func test_schuss_bricht_das_einzelladen_ab() -> void:
+	var regel: Waffenregel = Waffenregel.new([1, 0])
+	regel.magazine[0] = 1
+	_schritt(regel, Eingabe.Taste.NACHLADEN)
+	_warte(regel, 0.7)
+	pruefe(_schritt(regel, Eingabe.Taste.FEUER_NEU), "Der Schuss fällt sofort")
+	pruefe(not regel.laedt() and regel.magazine[0] == 1, "Danach lädt nichts mehr: %d" % regel.magazine[0])
+	regel.magazine[0] = 0
+	_schritt(regel, Eingabe.Taste.NACHLADEN)
+	_warte(regel, 0.2)
+	pruefe(not _schritt(regel, Eingabe.Taste.FEUER_NEU) and regel.laedt(), "Leer lässt sich nichts abbrechen")
+
+
+func test_revolver_und_doppelflinte_laden_immer_gleich_lang() -> void:
+	for fall: Array in [[5, 3, 2.8], [8, 1, 2.4]]:
+		var regel: Waffenregel = Waffenregel.new([fall[0], 0])
+		regel.magazine[0] = fall[1]
+		_schritt(regel, Eingabe.Taste.NACHLADEN)
+		pruefe(is_equal_approx(regel.laden_dauer, fall[2]), "%s: %f" % [regel.waffe().anzeigename, regel.laden_dauer])
+
+
+func test_schrotkoerner_fliegen_verschieden() -> void:
+	var richtungen: Dictionary[Vector3, bool] = {}
+	for kugel: int in 9:
+		var richtung: Vector3 = Waffenregel.schussrichtung(Basis.IDENTITY, 5.5, 99, 1, kugel)
+		richtungen[richtung] = true
+		pruefe(rad_to_deg(richtung.angle_to(Vector3.FORWARD)) < 5.51, "Korn %d bleibt im Kegel" % kugel)
+	pruefe(richtungen.size() == 9, "neun Körner, neun Richtungen: %d" % richtungen.size())
+
+
 func test_endloser_vorrat() -> void:
 	var regel: Waffenregel = Waffenregel.new()
 	regel.vorrat_endlos = true
@@ -178,6 +219,11 @@ func test_eingabe_uebersteht_den_draht() -> void:
 
 func _schuesse_bis_null(waffe: Waffendaten, kopf: bool) -> int:
 	return ceili(100.0 / (waffe.kugeln * waffe.schaden_bei(10.0, kopf)))
+
+
+func _warte(regel: Waffenregel, dauer: float) -> void:
+	for i: int in roundi(dauer / TAKT):
+		_schritt(regel, 0)
 
 
 func _halte_feuer(regel: Waffenregel, dauer: float) -> int:

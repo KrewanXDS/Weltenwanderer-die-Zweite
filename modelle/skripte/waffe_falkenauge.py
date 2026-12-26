@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from baukasten import Werkbank, eck, spiegel  # noqa: E402
 from waffen import abzug, buegel, gehaeuse, pistolengriff, schlitze, stifte  # noqa: E402
-from waffenteile import OLIV, bauen, draht, farbring, mantel_ohne, muendungsbremse, raendel, zweibein  # noqa: E402
+from waffenteile import OLIV, bauen, farbring, mantel_ohne, muendungsbremse, raendel, zweibein  # noqa: E402
 
 HAND = dict(neig=0.21, abzug=(0.002, -0.015, -0.052), vorn=(-0.016, -0.026, -0.300), magazin=(-0.005, -0.055, -0.124), verschluss=(0.049, 0.004, 0.015))
 
@@ -28,7 +28,7 @@ def falkenauge():
         K.dreh(S, [(-58, 0), (-58, 8), (-56, 10.4), (-16, 11.4), (-15, 10.4), (-15, 0)], y=y, seg=32)
         K.kasten("lack", 0, y + 10.6, -40, 2, 0.6, 5, fase=0.1, farbe=0xB03020)
         K.dreh(S, [(-13, 0), (-13, 11.6), (-12, 12.4), (8, 12.4), (9, 11.4), (9, 0)], y=y, seg=32)
-        draht(K, S, [(9, 35, -2), (20, 31, -3), (33, 22, -8), (43, 11, -13)], 4.2, seg=14)
+        K.draht(S, [(9, 35, -2), (20, 31, -3), (33, 22, -8), (43, 11, -13)], 4.2, seg=14)
         K.lage(lambda: K.dreh("griff", [(-12, 0), (-12, 5.4), (-9, 7.6), (0, 9.2), (9, 9.8), (14, 8), (16, 4.4), (16, 0)], achse="-y", seg=26), x=47.5, y=5.6, v=-15, rz=0.88)
     K.gruppe("verschluss", (0, y, 0), verschluss)
     # Aluminiumschaft

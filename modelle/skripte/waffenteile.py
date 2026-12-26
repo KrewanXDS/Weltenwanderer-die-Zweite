@@ -20,26 +20,6 @@ def gefaerbt(K, farbe, fn, hell=1.0):
     K.fl_farbe[n:] = [c] * (len(K.fl_farbe) - n)
 
 
-def draht(K, s, punkte, r, k=6, seg=10, **o):
-    """Runder Draht durch Punkte (x, y, v), k Zwischenschritte je Abschnitt."""
-    from baukasten import linie
-    q = np.array(linie(punkte, k))
-    t = np.gradient(q, axis=0)
-    t /= np.linalg.norm(t, axis=1)[:, None]
-    u = np.cross(t[0], (0.0, 1.0, 0.0) if abs(t[0][1]) < 0.9 else (1.0, 0.0, 0.0))
-    P, F = [], []
-    for i, (p, d) in enumerate(zip(q, t)):
-        u = u - d * (u @ d)
-        u /= np.linalg.norm(u)
-        w = np.cross(d, u)
-        P += [tuple(p + (u * math.cos(a) + w * math.sin(a)) * r) for a in np.arange(seg) / seg * math.tau]
-    n = len(q)
-    for i in range(n - 1):
-        F += [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for j in range(seg)]
-    F += [tuple(reversed(range(seg))), tuple(range((n - 1) * seg, n * seg))]
-    K.teil(s, P, F, **o)
-
-
 def farbring(K, v, y, r, farbe, b=3):
     """Schmaler Ring am Lauf in der Farbe der Seltenheit."""
     K.dreh("lack", [(v, r - 0.5), (v, r), (v + 0.3, r + 0.35), (v + b - 0.3, r + 0.35), (v + b, r), (v + b, r - 0.5)], y=y, farbe=farbe, seg=32, zu=True, hell=0.5)
@@ -74,7 +54,7 @@ def zweibein(K, v, y, l=190, b=22, spreiz=5):
         for i in range(5):
             K.rohr("stahl", l * 0.6 + i * 8, l * 0.6 + i * 8 + 4.4, 5.1, 4.2, seg=16, fase=0.4)
         K.huelle("gummi", [dict(v=q, y=-1, b=k, t=k + 2, w=90, e=3) for q, k in ((l - 16, 9), (l - 12, 13), (l - 4, 14), (l, 11))], n=16, fase=1.2)
-        draht(K, "blank", [(s * 5, 5, 14), (s * 5.4, 6, 40), (s * 5, 5, 62)], 1, seg=6)
+        K.draht("blank", [(s * 5, 5, 14), (s * 5.4, 6, 40), (s * 5, 5, 62)], 1, seg=6)
     K.beid(lambda s: K.lage(lambda: bein(s), x=s * (b / 2 + 1), y=y - 10, v=v + 9, ry=-s * math.radians(spreiz), rx=-0.03))
 
 

@@ -3,8 +3,8 @@ extends Node3D
 ## Der eigene Spieler: sammelt Tasten und Maus, rechnet sofort selbst (Vorhersage), schickt die
 ## Eingaben an den Server und gleicht sich mit dessen Stand ab. Führt außerdem die Kamera.
 
-## strahl kommt aus Trefferrechnung.finde()
-signal geschossen(strahl: Dictionary)
+## strahlen kommen aus Trefferrechnung.finde()
+signal geschossen(strahlen: Array[Dictionary])
 signal schritt_getan(staerke: float)
 signal gelandet(tempo: float)
 

@@ -7,6 +7,15 @@ const MODELL: String = "res://assets/modelle/waffen/%s.glb"
 const HAENDE_ICH: String = "waffen/haende_"
 const HAENDE_FIGUR: String = "figur/figurhaende_"
 
+const PUMPWEG: float = 0.075
+## Drehung der Trommel je Schuss und ihre Dauer
+const TROMMELSCHRITT: float = PI / 3.0
+const TROMMELDAUER: float = 0.12
+## Diese Teile bewegt nur das Nachladen. Zu Beginn jedes Bildes stehen sie in Ruhe.
+const LADETEILE: Array[StringName] = [&"magazin", &"trommel", &"laeufe", &"hebel", &"patronen_1", &"patronen_2", &"patronen_3", &"patrone_l", &"patrone_r", &"patrone"]
+## Lose Patrone in der Hand, sonst unsichtbar
+const LOSE: StringName = &"patrone"
+
 var nummer: int
 var waffe: Waffendaten
 var art: Bauart
@@ -16,6 +25,9 @@ var teile: Dictionary[StringName, Node3D] = {}
 var ruhe: Dictionary[StringName, Transform3D] = {}
 var rechts: Node3D
 var links: Node3D
+
+## Wo die linke Hand beim Nachladen zuletzt war
+var _hand_zuletzt: Transform3D = Transform3D.IDENTITY
 
 static var _szenen: Dictionary[String, PackedScene] = {}
 
@@ -37,6 +49,7 @@ static func baue(nr: int, haende: String) -> Waffenmodell:
 		m.ruhe[knoten.name] = (knoten as Node3D).transform
 	m.rechts = hand.get_node("rechts")
 	m.links = hand.get_node("links")
+	m.zeige(LOSE, false)
 	return m
 
 
@@ -67,16 +80,34 @@ func marke(name: StringName) -> Vector3:
 
 ## plan = null, wenn nicht nachgeladen wird. leer = kein Schuss mehr im Magazin.
 func bewege_teile(plan: Ladeplan, k: float, leer: bool, seit_schuss: float) -> void:
-	var offen: float = sin(seit_schuss / art.verschluss_dauer * PI) if seit_schuss < art.verschluss_dauer else 0.0
-	if leer and art.faengt and seit_schuss >= art.verschluss_dauer * 0.5:
+	var k_schuss: float = (seit_schuss - art.verschluss_nach) / art.verschluss_dauer
+	if art.verschluss_nach > 0.0:
+		k_schuss = smoothstep(0.0, 1.0, k_schuss)
+	var offen: float = sin(k_schuss * PI) if k_schuss > 0.0 and k_schuss < 1.0 and (plan == null or art.verschluss_nach == 0.0) else 0.0
+	if leer and art.faengt and k_schuss >= 0.5:
 		offen = 1.0
 	schiebe_verschluss(offen)
+	for name: StringName in LADETEILE:
+		versetze(name, Transform3D.IDENTITY)
+		zeige(name, name != LOSE)
+	versetze(&"pumpe", Transform3D(Basis.IDENTITY, Vector3(0, 0, PUMPWEG * offen)))
+	if seit_schuss < TROMMELDAUER:
+		drehe_trommel(TROMMELSCHRITT * smoothstep(0.0, TROMMELDAUER, seit_schuss))
+	versetze(&"hahn", Transform3D(Basis.from_euler(Vector3(0.55 * sin(minf(seit_schuss / TROMMELDAUER, 1.0) * PI), 0, 0)), Vector3.ZERO))
 	if teile.has(&"abzug"):
 		teile[&"abzug"].rotation.x = 0.28 * (1.0 - smoothstep(0.05, 0.12, seit_schuss))
-	links.transform = Transform3D.IDENTITY
-	versetze(&"magazin", Transform3D.IDENTITY)
+	links.transform = mitnahme(art.hand_teil)
 	if plan != null:
 		plan.bewege(self, k)
+		_hand_zuletzt = links.transform
+
+
+## Nach dem Nachladen kehrt die linke Hand weich zurück. anteil = wie viel davon noch fehlt, 1 bis 0
+func loese_hand(anteil: float) -> void:
+	if anteil > 0.01:
+		links.transform = links.transform.interpolate_with(_hand_zuletzt, anteil)
+	else:
+		_hand_zuletzt = links.transform
 
 
 ## 0 = zu, 1 = ganz hinten
@@ -91,9 +122,30 @@ func versetze(name: StringName, weg: Transform3D) -> void:
 		teile[name].transform = Transform3D(weg.basis * ruhe[name].basis, ruhe[name].origin + weg.origin)
 
 
+func zeige(name: StringName, an: bool) -> void:
+	if teile.has(name):
+		teile[name].visible = an
+
+
+## Dreht die Trommel samt Patronen um ihre Achse.
+func drehe_trommel(winkel: float) -> void:
+	for name: StringName in [&"trommel", &"patronen_1", &"patronen_2", &"patronen_3"]:
+		versetze(name, Transform3D(Basis(Vector3.BACK, winkel), Vector3.ZERO))
+
+
+## Wie weit sich ein Teil gerade aus seiner Ruhelage bewegt hat. Hängt die Hand daran, macht sie dasselbe.
+func mitnahme(name: StringName) -> Transform3D:
+	return teile[name].transform * ruhe[name].affine_inverse() if teile.has(name) else Transform3D.IDENTITY
+
+
+## Platz der linken Hand vorn an der Waffe, als Ziel für fuehre_hand()
+func vorn() -> Transform3D:
+	return mitnahme(art.hand_teil) * Transform3D(Basis.IDENTITY, art.hand)
+
+
 ## Führt die linke Hand von ihrem Platz vorn der Reihe nach zu den Zielen: [Lage der Hand, Anteil 0 bis 1]
 func fuehre_hand(ziele: Array[Array]) -> void:
-	var lage: Transform3D = Transform3D(Basis.IDENTITY, art.hand)
+	var lage: Transform3D = vorn()
 	for ziel: Array in ziele:
 		lage = lage.interpolate_with(ziel[0], ziel[1])
 	links.transform = lage * Transform3D(Basis.IDENTITY, -art.hand)
