@@ -46,6 +46,30 @@ func _ready() -> void:
 		_blaetter.append(koerper)
 
 
+## Ist das ein Türflügel aus Holz? Durch ihn gehen die Kugeln fast aller Waffen.
+static func ist_holz(koerper: Object) -> bool:
+	return koerper is StaticBody3D and (koerper as Node).is_in_group(&"tuer") and (koerper as Node).get_meta(&"stoff", &"") == &"holz"
+
+
+## Wo eine Kugel, die bei ort in den Flügel dringt, wieder herauskommt: ort, normale und koerper
+static func austritt(koerper: StaticBody3D, ort: Vector3, richtung: Vector3) -> Dictionary:
+	var form: CollisionShape3D = koerper.get_child(0)
+	var halb: Vector3 = (form.shape as BoxShape3D).size * 0.5
+	var p: Vector3 = form.global_transform.affine_inverse() * ort
+	var r: Vector3 = form.global_basis.inverse() * richtung
+	var weit: float = INF
+	var normale: Vector3 = Vector3.ZERO
+	for achse: int in 3:
+		if absf(r[achse]) < 0.0001:
+			continue
+		var t: float = (halb[achse] * signf(r[achse]) - p[achse]) / r[achse]
+		if t < weit:
+			weit = t
+			normale = Vector3.ZERO
+			normale[achse] = signf(r[achse])
+	return {"ort": ort + richtung * maxf(weit, 0.0), "normale": (form.global_basis * normale).normalized(), "koerper": koerper}
+
+
 ## Wie weit ist jemand von der Tür weg? INF, wenn die Höhe nicht passt.
 func abstand(ort: Vector3) -> float:
 	if ort.y < global_position.y - 1.3 or ort.y > global_position.y + hoehe:

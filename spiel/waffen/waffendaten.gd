@@ -26,6 +26,8 @@ extends Resource
 ## Halber Kegelwinkel aus der Hüfte in Grad
 @export var streuung: float
 @export var reichweite: float
+## Geht die Kugel durch Holztüren? Dahinter bleibt der Schaden gleich.
+@export var durchschlag: bool = true
 @export var zoom: float
 ## Beim Zielen schaut man durch ein Fernrohr: Die Waffe verschwindet, der Schuss sitzt fast genau.
 @export var fernrohr: bool = false

@@ -18,6 +18,7 @@ ladeart = &"pistole"
 ladeklang = &"pistole"
 streuung = 1.4
 reichweite = 110.0
+durchschlag = false
 zoom = 1.2
 kopf_faktor = 2.0
 rueckstoss = 0.012

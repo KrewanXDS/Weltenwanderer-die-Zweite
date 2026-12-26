@@ -9,6 +9,7 @@ const EBENE_TREFFER: int = 4
 
 ## Strahlen des zuletzt abgegebenen Schusses, je Kugel einer. gegner = Lagen der anderen, so wie der Schütze
 ## sie sieht. Jeder enthält von, ort und bei einem Treffer normale, dazu koerper (Welt, Ziel) oder gegner und kopf.
+## Durchschlagene Türen stehen in loecher.
 static func finde(schuetze: Spieler, startwert: int, gegner: Array[Lage] = []) -> Array[Dictionary]:
 	var regel: Waffenregel = schuetze.waffen
 	var winkel: float = regel.streuwinkel(schuetze.bewegung.zustand)
@@ -22,16 +23,38 @@ static func finde(schuetze: Spieler, startwert: int, gegner: Array[Lage] = []) -
 static func _finde_kugel(schuetze: Spieler, richtung: Vector3, gegner: Array[Lage]) -> Dictionary:
 	var von: Vector3 = schuetze.auge()
 	var nach: Vector3 = von + schuetze.waffen.waffe().reichweite * richtung
-	var frage: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(von, nach, EBENE_WELT | EBENE_TREFFER)
-	frage.exclude = [schuetze.get_rid()]
-	var treffer: Dictionary = schuetze.get_world_3d().direct_space_state.intersect_ray(frage)
-	var strahl: Dictionary = {"von": von, "ort": nach}
-	if not treffer.is_empty():
-		strahl = {"von": von, "ort": treffer.position, "normale": treffer.normal, "koerper": treffer.collider}
+	var strahl: Dictionary = verfolge(schuetze.get_world_3d(), von, nach, schuetze.waffen.waffe().durchschlag, [schuetze.get_rid()])
+	var loecher: Array[Dictionary] = strahl.loecher
 	for lage: Lage in gegner:
 		var k: Dictionary = Trefferkoerper.treffe(lage, von, strahl.ort)
 		if not k.is_empty():
 			strahl = {"von": von, "ort": von + richtung * k.weit, "normale": k.normale, "gegner": lage, "kopf": k.kopf}
+	# Hinter dem Getroffenen fliegt die Kugel nicht weiter
+	var weit: float = von.distance_squared_to(strahl.ort)
+	strahl.loecher = loecher.filter(func(l: Dictionary) -> bool: return von.distance_squared_to(l.ort) < weit)
+	return strahl
+
+
+## Weg einer Kugel bis zu dem, was sie aufhält. Holztüren durchschlägt sie, wenn die Waffe stark genug ist.
+## Ergebnis: von, ort, bei einem Hindernis normale und koerper, dazu loecher: Ein- und Austritt an jeder Tür, der Reihe nach.
+static func verfolge(welt: World3D, von: Vector3, nach: Vector3, durchschlag: bool, ausser: Array[RID] = []) -> Dictionary:
+	var strahl: Dictionary = {"von": von, "ort": nach}
+	var loecher: Array[Dictionary] = []
+	var frage: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(von, nach, EBENE_WELT | EBENE_TREFFER, ausser)
+	while true:
+		var treffer: Dictionary = welt.direct_space_state.intersect_ray(frage)
+		if treffer.is_empty():
+			break
+		if not (durchschlag and Tuer.ist_holz(treffer.collider)):
+			strahl.merge({"ort": treffer.position, "normale": treffer.normal, "koerper": treffer.collider}, true)
+			break
+		loecher.append({"ort": treffer.position, "normale": treffer.normal, "koerper": treffer.collider})
+		var austritt: Dictionary = Tuer.austritt(treffer.collider, treffer.position, von.direction_to(nach))
+		if von.distance_squared_to(austritt.ort) < von.distance_squared_to(nach):
+			loecher.append(austritt)
+		ausser = ausser + ([treffer.rid] as Array[RID])
+		frage.exclude = ausser
+	strahl.loecher = loecher
 	return strahl
 
 
