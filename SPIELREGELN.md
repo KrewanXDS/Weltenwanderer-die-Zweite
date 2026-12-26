@@ -277,7 +277,15 @@ Acht Persönlichkeiten, je Bot leicht abgewandelt. Werte von 0 bis 1, außer `fl
 
 `mut` = wie schlecht es stehen darf, bevor er flieht · `druck` = rückt vor · `flucht` = zieht sich darunter zurück · `weite` = Wunschabstand · `deckung` = sucht Deckung · `lauer` = legt sich auf die Lauer · `gier` = Beute vor Kampf · `neugier` = geht Schüssen nach · `koennen` = Treffsicherheit · `hilfe` = eilt dem Team zu Hilfe.
 
-In Stufe 6 reichen drei davon: stürmisch, taktisch, vorsichtig.
+Eingebaut sind drei davon: stürmisch, taktisch, vorsichtig. Jeder Bot weicht leicht davon ab: Werte von 0 bis 1 um höchstens 0,1, `flucht` um 15 %, `weite` und `koennen` um 12 %, `reaktion` um 20 %. **Neu:** Der Name bestimmt den Charakter, und jedes Team ist gemischt.
+
+**Taktik im Gefecht**, nach `botKampf.js`: vorrücken, halten, Deckung, von der Seite angreifen oder zurückziehen. Neu gewählt wird alle 2 bis 7 s und bei leerem Magazin.
+
+- Lage: (Leben − 85) / 100 + 0,35 je Freund in 45 m (höchstens zwei), − 0,35 je weiterem Gegner, den er in den letzten 4 s bemerkt hat, − 0,25 beim Nachladen, + 0,3, wenn der Gegner nachlädt.
+- Rückzug: Leben unter `flucht` und Lage unter 0,25, oder Lage unter −1,1 · `mut` − 0,35. Hinter der Deckung lädt er nach und bleibt bis 85 Leben, höchstens 12 s.
+- Deckung: geduckt verdeckt, bis 11 m entfernt. Unten 0,7 bis 1,4 s, oben oder um die Ecke 1,3 bis 2,4 s.
+
+**Gehör (neu, im alten Spiel hörten Bots nur im Battle Royale):** Schüsse bis 60 m, Sprinten bis 18 m, Gehen bis 11 m, Schritte hinter Wänden 40 % weniger weit. Schleichen und Stehen ist lautlos. Der gehörte Ort liegt bis zu 12 % der Entfernung daneben. Sieht ein Bot einen Gegner, erfahren es Bots im eigenen Team in 35 m Umkreis.
 
 ## 8. Sprengsatz
 Quelle: `src/net/bombe.js`, `shop.js`.

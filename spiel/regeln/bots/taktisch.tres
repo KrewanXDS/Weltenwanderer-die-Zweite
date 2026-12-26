@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Botwerte" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://bots/botwerte.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+anzeigename = "taktisch"
+mut = 0.6
+druck = 0.45
+flucht = 45.0
+weite = 1.0
+deckung = 0.75
+lauer = 0.3
+neugier = 0.4
+koennen = 1.08
+reaktion = 0.47
+hilfe = 0.85
+flankiert = true
