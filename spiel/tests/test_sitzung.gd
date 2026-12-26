@@ -104,6 +104,7 @@ func test_gastgeber_beendet_die_runde() -> void:
 	await get_tree().create_timer(2.0).timeout
 	Sitzung.tritt_bei("127.0.0.1:%d" % port)
 	pruefe(await warte_bis(func() -> bool: return Sitzung.leute.size() == 2), "beide stehen im Lager")
+	pruefe(Sitzung.name_von(Sitzung.raum.anfuehrer) == "Gegner", "mit Namen: %s" % Sitzung.name_von(Sitzung.raum.anfuehrer))
 	pruefe(not Sitzung.fuehrt_an() and Sitzung.phase() == Spielserver.Phase.LAGER, "der Gastgeber führt an")
 	# Ein Gast darf nichts bestimmen
 	Netz.waehle_raum("testhalle", "frei")
@@ -115,7 +116,6 @@ func test_gastgeber_beendet_die_runde() -> void:
 	if await starte(Callable()):
 		pruefe(Sitzung.phase() == Spielserver.Phase.RUNDE, "und nur er kann für alle beenden")
 		pruefe(Sitzung.leute.size() == 2, "beide stehen in der Tabelle")
-		pruefe(Sitzung.name_von(1) == "Gegner", "mit Namen: %s" % Sitzung.name_von(1))
 		pruefe(await warte_bis(func() -> bool: return not _grund.is_empty(), 900), "die Runde endet")
 		pruefe(_grund == "Der Gastgeber hat das Lager verlassen.", "mit Grund: %s" % _grund)
 	beende()

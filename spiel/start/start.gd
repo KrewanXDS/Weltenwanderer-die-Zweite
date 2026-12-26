@@ -34,6 +34,8 @@ func _ready() -> void:
 	Einstellungen.lade()
 	Einstellungen.wende_an()
 	Bilanz.lade()
+	Knopfklang.schalte_ein(get_tree())
+	Titelkarte.faellig = Startargumente.wert(Hauptmenue.ARG_VERBINDE).is_empty()
 	_status.text = ""
 	await get_tree().process_frame
 	_oeffne_menue(get_tree(), bericht)

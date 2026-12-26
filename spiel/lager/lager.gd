@@ -89,9 +89,6 @@ func _ready() -> void:
 		_werkbank.add_child(w)
 		_waffen.append(w)
 	zeige_waffe(0)
-	for klang: Node in [$Feuer/Klang, $Nacht]:
-		(klang.get(&"stream") as AudioStreamOggVorbis).loop = true
-		klang.call(&"play")
 
 
 func _process(dt: float) -> void:
@@ -237,7 +234,6 @@ func gehe_hindurch() -> void:
 		return
 	fahre_zu(&"portal", ort != &"portal")
 	_gang = 0.0
-	Klang.spiele(&"portal", self, 0.0, 0.02, Klang.BUS_TROCKEN)
 	_gangfahrt = create_tween()
 	_gangfahrt.tween_property(self, "_gang", 1.0, 1.9).set_delay(0.35)
 	_gangfahrt.tween_callback(am_portal.emit)
