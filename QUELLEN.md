@@ -15,6 +15,8 @@ Neues Material kommt erst ins Spiel, wenn es hier eingetragen ist.
 | Zeichen und Symbole in `spiel/oberflaeche/symbole.gd` | altes Weltenwanderer, `src/ui/logo.js` und `symbole.js` | MIT |
 | Lager `spiel/lager` | selbst gebaut mit `modelle/skripte/lager.py`, Aufbau und Kamerafahrt nach dem Basislager im alten Weltenwanderer | gehört zum Projekt, Aufbau MIT |
 | Boden und Laub im Lager `spiel/assets/texturen` (`erde_*`, `gras_*`, `laub.png`) | altes Weltenwanderer, Ordner `texturen/` | MIT |
+| Musik `spiel/assets/musik` | altes Weltenwanderer, `klaenge/musik/`, umgewandelt mit `werkzeuge/musik_umwandeln.py`. Melodie aus „Der Wanderer“, D 489, von Franz Schubert (gemeinfrei), eigene Bearbeitung ohne fremde Aufnahme, Instrumente aus dem SoundFont MuseScore_General | MIT, Texte unten |
+| Klicks der Knöpfe `spiel/assets/klaenge/knopf*.wav` | erzeugt mit `werkzeuge/bedienklaenge_erzeugen.py`, Werte aus dem alten Weltenwanderer | gehört zum Projekt, Werte MIT |
 | Mündungsfeuer, Rauch, Einschüsse in `spiel/assets/texturen` | selbst erzeugt mit `werkzeuge/wirkungsbilder_erzeugen.py` | gehört zum Projekt |
 | Oberflächen `modelle/texturen/` (Beton, Holz, Metall, Putz, Polymer, Fels, Stein, Rinde, Stoff, Leder), stecken auch in den Modellen | altes Weltenwanderer, https://github.com/DerSigi/weltenwanderer-spiel, Ordner `texturen/`, umgewandelt mit `werkzeuge/texturen_umwandeln.py` | MIT, Copyright (c) 2026 Kai, Text unten |
 | Spielfigur und ihre Hände `spiel/assets/modelle/figur` | selbst gebaut mit `modelle/skripte/figur.py` und `haende.py`, Kopfform nach dem alten Weltenwanderer | gehört zum Projekt, Kopfform MIT |
@@ -45,15 +47,18 @@ Alle Aufnahmen stehen unter CC0 1.0 (gemeinfrei). Die Nennung ist freiwillig.
 | `schritt_*`, `landung_*` | [Concrete Footsteps](https://freesound.org/s/465299/) | SoftDistortionFX |
 | `schritt_*` | [footsteps on surfaced road in boots](https://freesound.org/s/456428/) | Frigus_XIII |
 | `landung_*` | [Footsteps_Mountain_Boots_Rock_Jump_Sequence_Mono](https://freesound.org/s/558477/) | Nox_Sound |
-| `lagerfeuer` | [Crackling Flames (loop)](https://freesound.org/s/813328/) | NickTayloe |
-| `waldnacht` | [Night Woods](https://freesound.org/s/532301/) | widgetstudios |
-| `portal` | [Whoosh Swirl Spinning](https://freesound.org/s/877983/) | Qvantor |
-| `portal` | [Magic Vortex Swirl](https://freesound.org/s/880777/) | Qvantor |
-| `klick` | [Soft UI Button Click](https://freesound.org/s/528561/) | Jummit |
 
 ## Altes Weltenwanderer
 
 Copyright (c) 2026 Kai. Es gilt derselbe MIT-Lizenztext wie unten bei der Godot Engine.
+
+## MuseScore_General (Instrumente der Musik)
+
+Adaptation for MuseScore_General Copyright © 2018-2021 S. Christian Collins ·
+Fluid (R3) Mono GM: Copyright © 2014-2017 Michael Cowgill, Temple Blocks Copyright © 2002 Ethan Winer, Drumline Cymbals Copyright © 2016 Michael Schorsch ·
+Fluid (R3) GM: Copyright © 2000-2002, 2008 Frank Wen
+
+Es gilt derselbe MIT-Lizenztext wie unten bei der Godot Engine.
 
 ## Godot Engine
 

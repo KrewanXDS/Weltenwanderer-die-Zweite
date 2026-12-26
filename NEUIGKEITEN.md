@@ -2,6 +2,14 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Musik statt Lagerfeuer
+
+- **Weg:** Das dauernde Knistern vom Lagerfeuer und das Waldrauschen sind ganz raus.
+- **Musik wie im Original:** Im Lager läuft jetzt die Musik aus dem alten Weltenwanderer. Beim Start zeigt sich das Zeichen zur Titelmelodie „Der Wanderer“, jede Taste überspringt es.
+- **Durch das Portal, Sieg und Niederlage:** haben ihre eigenen Stücke von dort. Auch die letzten 30 Sekunden eines Duells haben Musik. Sonst bleibt es in der Runde still, damit du Schritte hörst.
+- **Knöpfe:** klicken leise wie im Original.
+- **Regler:** Musik hat in den Einstellungen und in der Pause einen eigenen. Ganz links ist sie aus.
+
 ## 26.12.2026: Das Lager
 
 - **Neues Hauptmenü:** Du stehst nachts in einem Lager im Wald. Hinter dir leuchtet ein großes Portal mit dem Bild der Karte. Zu jedem Reiter fährt die Kamera: Spielen am Portal, Ausrüstung an der Werkbank, Karriere am Tisch neben dem Feuer. Mit Q und E blätterst du.

@@ -1,7 +1,5 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=30 format=3]
 
-[ext_resource type="AudioStream" path="res://assets/klaenge/lagerfeuer.ogg" id="feuerklang"]
-[ext_resource type="AudioStream" path="res://assets/klaenge/waldnacht.ogg" id="nachtklang"]
 [ext_resource type="Script" path="res://lager/lager.gd" id="1"]
 [ext_resource type="PackedScene" path="res://lager/lager.glb" id="2"]
 [ext_resource type="Shader" path="res://lager/portal.gdshader" id="3"]
@@ -383,11 +381,3 @@ preprocess = 4.0
 process_material = SubResource("rauchlauf")
 draw_pass_1 = SubResource("rauchbild")
 cast_shadow = 0
-
-[node name="Klang" type="AudioStreamPlayer3D" parent="Feuer"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-stream = ExtResource("feuerklang")
-unit_size = 5.0
-
-[node name="Nacht" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("nachtklang")

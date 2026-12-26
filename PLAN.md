@@ -81,7 +81,7 @@ spiel/                  Godot-Projekt
   karten/<id>/          je Karte eine Szene <id>.tscn mit ihren Dateien
   lager/                das nächtliche Lager hinter dem Menü
   oberflaeche/          Menü, Portal als Ladebildschirm, Anzeigen, Einstellungen
-  assets/               modelle/, texturen/, klaenge/
+  assets/               modelle/, texturen/, klaenge/, musik/
   tests/                nicht in der Exe enthalten
 ```
 
@@ -205,7 +205,7 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 | 7 | MPK-9, Model 87, .44 Magnum, Messer, Deathmatch | jede Waffe Modell, Klang, Animation und Test hat |
 | 8 | übrige fünf Waffen, Ausrüstungen, Gungame | alle zehn Waffen gleich gut sind |
 | 9 | Sprengsatz mit Kaufphase, Rauch und Markierungen | eine ganze Partie bis sieben Siege läuft |
-| 10 | Fortschritt, Reisepass, Musik, zweite kleine Karte, Abstimmung | es sich lohnt, noch eine Runde zu spielen |
+| 10 | Fortschritt, Reisepass, zweite kleine Karte, Abstimmung | es sich lohnt, noch eine Runde zu spielen |
 | 11 | Battle Royale mit Absprung, Beute und Zone | eine Runde flüssig läuft |
 | 12 | Rüstung, Aufsätze, Inventar, Aufträge, Händler | zwischen Landung und Finale kein Leerlauf entsteht |
 | danach | Gadgets, Fahrzeuge, Zombies, weitere Modi | wird einzeln geplant |
@@ -230,5 +230,6 @@ Version 3.0 ist seit dem 26.12.2026 im alten Spiel veröffentlicht. `SPIELREGELN
 | Inventarfenster, Aufträge, Händler, Rückkehrportal, Lieferungen, mehr Truhen | mehr Truhen in Stufe 11, der Rest in Stufe 12 |
 | Basislager-Menü | erledigt in Stufe 4 |
 | Rundenauswertung | Stufe 6 |
-| Kartenabstimmung, Musik, Reisepass | Stufe 10 |
+| Kartenabstimmung, Reisepass | Stufe 10 |
+| Musik | im Lager, am Portal und zum Rundenende seit Stufe 4. Eine Karte bekommt ihr eigenes Stück, sobald `assets/musik/welt_<id>.ogg` da ist |
 | Waffen-Skins, Erzähler | nicht geplant |

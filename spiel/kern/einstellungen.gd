@@ -5,7 +5,7 @@ extends RefCounted
 const PFAD: String = "user://einstellungen.cfg"
 const ABSCHNITT: String = "spiel"
 const NAMEN: Array[StringName] = [
-	&"empfindlichkeit", &"empfindlichkeit_zielen", &"bildwinkel", &"lautstaerke", &"kopfwippen", &"tempoeffekt", &"vollbild",
+	&"empfindlichkeit", &"empfindlichkeit_zielen", &"bildwinkel", &"lautstaerke", &"musik", &"kopfwippen", &"tempoeffekt", &"vollbild",
 	&"spielername", &"startwaffe", &"letzte_adresse", &"port"
 ]
 
@@ -15,6 +15,8 @@ static var empfindlichkeit_zielen: float = 1.0
 ## Senkrechter Bildwinkel in Grad
 static var bildwinkel: float = 72.0
 static var lautstaerke: float = 0.8
+## 0 schaltet sie aus. Wirkt im Quadrat, so ist der Regler gleichmäßiger.
+static var musik: float = 0.7
 static var kopfwippen: bool = true
 static var tempoeffekt: bool = true
 static var vollbild: bool = false
@@ -39,6 +41,7 @@ static func lade(pfad: String = PFAD) -> void:
 	empfindlichkeit_zielen = clampf(empfindlichkeit_zielen, 0.05, 10.0)
 	bildwinkel = clampf(bildwinkel, 55.0, 90.0)
 	lautstaerke = clampf(lautstaerke, 0.0, 1.0)
+	musik = clampf(musik, 0.0, 1.0)
 	startwaffe = clampi(startwaffe, 0, 1)
 	port = clampi(port, 1024, 65535)
 
@@ -52,6 +55,7 @@ static func speichere(pfad: String = PFAD) -> void:
 
 static func wende_an() -> void:
 	AudioServer.set_bus_volume_linear(0, lautstaerke)
+	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index(&"Musik"), musik * musik)
 	if DisplayServer.get_name() != "headless":
 		var ziel: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_FULLSCREEN if vollbild else DisplayServer.WINDOW_MODE_WINDOWED
 		if vollbild != (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN):
