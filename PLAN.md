@@ -34,15 +34,15 @@ Drei Grundsätze:
 | Hauptmenü mit Lobby, Anzeigen, Einstellungen | Angelehnt an das Lager aus dem alten Spiel, neu in Godot gebaut |
 | Bau der Exe und Selbst-Update | Ersetzt die Electron-App |
 
-### Weggelassen (Stand vor dem Leitbild)
-Torben entscheidet noch, was davon zu „dasselbe Spiel“ gehört und zurückkommt. Bis dahin wird nichts davon gebaut.
-
+### Weggelassen
 | Was | Warum |
 |---|---|
-| Browser-Version | Ziel ist die Windows-Exe |
+| Erzähler, Panzer, Kampfjet | von Torben am 26.12.2026 ausgeschlossen |
 | Eingebautes Tailscale („Spielrunde“) | Eine normal installierte Tailscale-Verbindung funktioniert weiter |
-| Surf, Panzer, Kampfjet, Emotes, Werkstatt | Viel Aufwand, wenig Nutzen für den Kern |
-| Clans, tägliche Aufgaben, Kisten, Kosmetik-Shop, Skins nach Prominenten | Lohnt erst mit vielen Spielern. Bei echten Personen kommen Rechte dazu |
+| Werkstatt (eigene Kosmetik hochladen) | erst sinnvoll, wenn es Outfits gibt |
+
+### Zurückgeholt
+Torben hat am 26.12.2026 zugesagt: Waffen-Skins, Shop mit Siegpunkten, Kisten, tägliche Aufgaben, Outfits, Emotes, Siegesposen, Clans, Surf und Browser-Version. Sie stehen im Fahrplan ab Stufe 15, Surf ruht mit den anderen Spielmodi. Bei Outfits nach echten Personen wird vorher einzeln gefragt.
 
 ### Zurückgestellt, nicht gestrichen
 - Alle Karten des alten Spiels. Über jede entscheidet Torben einzeln, siehe Abschnitt 6. Der Modus Geldraub hängt an der Karte Notenbank und wartet mit ihr.
@@ -225,7 +225,11 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 | 12 | Killcam, Markierungen, Chat, Serie, Siegerszene | eine Runde Team-Deathmatch so vollständig ist wie in WW1 |
 | 13 | Stufen, Statistiken, Reisepass, Werkbank mit Aufsätzen | es sich lohnt, noch eine Runde zu spielen |
 | 14 | zweite Karte nach Rückfrage, Reisekarte, Abstimmung | die Karte im Bildvergleich dem Original entspricht |
-| ruht | Sprengsatz, Gungame, Capture the Flag, King of the Hill, Herrschaft, Marken sammeln, Geldraub, Zombies, Battle Royale | Torben nimmt sie einzeln wieder auf |
+| 15 | Waffen-Skins, Siegpunkte, Shop, Kisten, tägliche Aufgaben | man einen Skin verdienen, anlegen und bei Freunden sehen kann |
+| 16 | Outfits, Emotes, Siegesposen | jedes Outfit zu allen Bewegungen passt und Gegner erkennbar bleiben |
+| 17 | Clans mit Konten, braucht einen dauerhaften Server | ein Clan den Neustart des Servers übersteht |
+| 18 | Browser-Version, zuerst als Versuch: dort gibt es nur den Renderer „Compatibility“ und kein ENet über UDP | Browser und Exe zusammen in einer Runde spielen |
+| ruht | Sprengsatz, Gungame, Capture the Flag, King of the Hill, Herrschaft, Marken sammeln, Geldraub, Zombies, Surf, Battle Royale | Torben nimmt sie einzeln wieder auf |
 
 **Keine neuen Spielmodi:** Das hat Torben am 26.12.2026 festgelegt. Vorarbeiten dafür, etwa Preise im Shop und Bombenplätze, bleiben erhalten.
 
@@ -254,4 +258,5 @@ Version 3.0 ist seit dem 26.12.2026 im alten Spiel veröffentlicht. `SPIELREGELN
 | Reisepass | Stufe 13 |
 | Reisekarte, Kartenabstimmung | Stufe 14 |
 | Musik | im Lager, am Portal und zum Rundenende seit Stufe 4. Eine Karte bekommt ihr eigenes Stück, sobald `assets/musik/welt_<id>.ogg` da ist |
-| Waffen-Skins, Erzähler | offen, Torben entscheidet |
+| Waffen-Skins | Stufe 15 |
+| Erzähler | wird nicht übernommen |
