@@ -77,6 +77,11 @@ func laedt() -> bool:
 	return laden_rest > 0.0
 
 
+## Patrone für Patrone. Ein Schuss bricht das ab.
+func laedt_einzeln() -> bool:
+	return laedt() and waffe().ladeart == &"einzeln"
+
+
 ## Muss vor der Bewegung laufen: Zielen und Nachladen bremsen den Spieler.
 func bereite_vor(e: Eingabe, zustand: Bewegungszustand) -> void:
 	for i: int in 2:
@@ -93,8 +98,7 @@ func schritt(e: Eingabe, zustand: Bewegungszustand, dt: float) -> bool:
 	for i: int in pausen.size():
 		# Der Rest unter null bleibt einen Takt stehen, damit Dauerfeuer im Mittel genau stimmt
 		pausen[i] = pausen[i] - dt if pausen[i] > 0.0 else 0.0
-	if laedt() and waffe().ladeart == &"einzeln" and e.hat(Eingabe.Taste.FEUER_NEU) and magazine[platz] > 0:
-		# Patrone für Patrone: Ein Schuss bricht das Laden ab
+	if laedt_einzeln() and e.hat(Eingabe.Taste.FEUER_NEU) and magazine[platz] > 0:
 		laden_rest = 0.0
 	if laedt():
 		laden_rest = maxf(0.0, laden_rest - dt)

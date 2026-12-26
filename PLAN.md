@@ -177,7 +177,7 @@ Eine Karte aus dem alten Spiel neu bauen (Beispiel Calvarienberg, braucht das al
 - **Drei getrennte Teile:** Die *Regel* (Pause, Magazin, Nachladen, Streuung) läuft auf Server und Client. Der *Treffer* läuft nur auf dem Server. Die *Ansicht* (Hände, Mündungsfeuer, Hülsen, Klang) läuft nur beim Spieler.
 - Modelle entstehen in Blender im echten Maß. Magazin, Schlitten und Abzug sind eigene Teile, damit das Nachladen glaubwürdig aussieht.
 - Klänge kommen aus den alten CC0-Aufnahmen, nah und fern getrennt.
-- Reihenfolge: AR-556 und P9 in Stufe 2, die übrigen acht und das Messer in den Stufen 7 und 8.
+- Reihenfolge: AR-556 und P9 in Stufe 2, MPK-9, Model 87, .44 Magnum und SxS 12 in Stufe 7, die übrigen vier und das Messer in den Stufen 7 und 8.
 
 ## 8. Bots
 

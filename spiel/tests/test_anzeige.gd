@@ -33,6 +33,12 @@ func test_hinweis_unter_dem_fadenkreuz() -> void:
 	pruefe(Ladeanzeige.hinweis(w).is_empty(), "ohne Vorrat hilft Nachladen nicht")
 	w.magazine[0] = 0
 	pruefe(Ladeanzeige.hinweis(w) == "Keine Munition mehr", "alles leer")
+	w = Waffenregel.new([1, 0])
+	w.magazine[0] = 3
+	w.beginne_nachladen()
+	w.laden_rest *= 0.5
+	pruefe(Ladeanzeige.hinweis(w) == "Lädt nach 3/5", "Pumpgun zählt mit: %s" % Ladeanzeige.hinweis(w))
+	pruefe(is_equal_approx(Ladeanzeige.anteil(w), 0.7), "und der Balken zeigt das Rohr: %f" % Ladeanzeige.anteil(w))
 
 
 func test_stand_ohne_teams() -> void:

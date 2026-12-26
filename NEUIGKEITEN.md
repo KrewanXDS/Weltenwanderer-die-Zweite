@@ -2,6 +2,13 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Vier Waffen für die Nähe
+
+- **MPK-9, Model 87 Pumpgun, .44 Magnum und SxS 12 Doppelflinte:** Die vier Waffen aus dem alten Weltenwanderer sind fertig gebaut, mit denselben Werten, neuen Modellen und echten Aufnahmen beim Schießen und Nachladen. Aussuchen kannst du sie, sobald mit einem der nächsten Updates die neuen Ausrüstungen ins Lager kommen.
+- **Schrot:** Pumpgun und Doppelflinte verschießen 9 und 12 Körner auf einmal. Aus der Nähe ist das verheerend, auf Entfernung kaum noch zu spüren. Ein Schuss kann auch mehrere Gegner treffen.
+- **Nachladen:** Die Pumpgun lädt Patrone für Patrone, und du kannst jederzeit schießen, statt zu warten, bis sie voll ist. Beim Revolver klappt die Trommel heraus, bei der Doppelflinte kippen die Läufe.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
 ## 26.12.2026: Neue Anzeige in der Runde
 
 - **Leben und Munition groß unten:** wie in Version 3.0 des alten Weltenwanderers. Links steht dein Leben mit Balken, rechts die Waffe in der Hand als Umriss mit Magazin und Vorrat, darüber klein die andere. Wird es knapp, färbt sich die Zahl gelb, dann rot.
