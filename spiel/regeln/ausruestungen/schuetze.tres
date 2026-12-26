@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Ausruestungsdaten" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://waffen/ausruestungsdaten.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kennung = &"schuetze"
+anzeigename = "Schütze"
+beschreibung = "Drei Schuss je Druck, genau auf mittlere Entfernung."
+waffen = Array[StringName]([&"dreischlag", &"stechling"])
