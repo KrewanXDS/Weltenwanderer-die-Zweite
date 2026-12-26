@@ -37,6 +37,8 @@ static func hinweis(waffen: Waffenregel) -> String:
 	var vorrat: int = waffen.vorraete[waffen.platz]
 	if waffen.laedt():
 		return "Lädt nach %d/%d" % [im_magazin, waffen.waffe().magazin] if waffen.laedt_einzeln() else "Nachladen"
+	if not Einstellungen.magazinhinweis:
+		return ""
 	if vorrat > 0:
-		return "R   Nachladen" if im_magazin * 4 <= waffen.waffe().magazin else ""
+		return Tastenbelegung.name_von(&"nachladen") + "   Nachladen" if im_magazin * 4 <= waffen.waffe().magazin else ""
 	return "Keine Munition mehr" if im_magazin == 0 else ""

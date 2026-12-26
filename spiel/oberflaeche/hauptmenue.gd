@@ -132,14 +132,16 @@ func _unhandled_input(ereignis: InputEvent) -> void:
 			_oeffne_freunde(false)
 		else:
 			_zeige_seite(Seite.SPIELEN)
+	elif Einstellungsseite.bereich_fuer(ereignis) >= 0 and not _shop.visible:
+		_springe_in_einstellungen(Einstellungsseite.bereich_fuer(ereignis) as Einstellungsseite.Bereich)
+	elif ereignis.is_action_pressed(&"shop") and not (%Einstellungen as Control).visible:
+		_zeige_seite(Seite.AUSRUESTUNG)
+		_oeffne_shop()
 	elif ereignis is InputEventKey and ereignis.is_pressed() and not ereignis.is_echo() and not (%Einstellungen as Control).visible:
 		# Wie im alten Weltenwanderer blättern Q und E durch die Reiter
 		match (ereignis as InputEventKey).physical_keycode:
 			KEY_Q: _zeige_seite(maxi(0, _seite - 1) as Seite)
 			KEY_E: _zeige_seite(mini(_reiter.size() - 1, _seite + 1) as Seite)
-			KEY_B:
-				_zeige_seite(Seite.AUSRUESTUNG)
-				_oeffne_shop()
 
 
 # ---------- Seiten ----------
@@ -167,12 +169,20 @@ func _oeffne_freunde(an: bool) -> void:
 		(%Eroeffnen as Button).grab_focus()
 
 
-func _oeffne_einstellungen(an: bool) -> void:
+func _oeffne_einstellungen(an: bool, bereich: Einstellungsseite.Bereich = Einstellungsseite.Bereich.GRAFIK) -> void:
 	(%Einstellungen as Control).visible = an
 	if an:
+		(%Seite as Einstellungsseite).zeige(bereich)
 		(%EinstellungenFertig as Button).grab_focus()
 	else:
-		Einstellungen.speichere()
+		(%Seite as Einstellungsseite).schliesse()
+		(%Ausruestung as Ausruestung).zeige()
+
+
+## F1, F3, F4 und F7 wie in der Runde
+func _springe_in_einstellungen(bereich: Einstellungsseite.Bereich) -> void:
+	var offen: bool = (%Einstellungen as Control).visible
+	_oeffne_einstellungen(not offen or (%Seite as Einstellungsseite).aktiv != bereich, bereich)
 
 
 ## Was gerade zu sehen ist, hängt von Seite und Verbindung ab.

@@ -15,6 +15,7 @@ var _kacheln: Array[Button] = []
 var _name: Label = _label(&"Titel")
 var _art: Label = _label(&"Leise")
 var _werte: GridContainer = GridContainer.new()
+var _shop: Button = Button.new()
 
 
 func _ready() -> void:
@@ -40,11 +41,9 @@ func _ready() -> void:
 	var hinweis: Label = _label(&"Leise")
 	hinweis.text = "Du hast beide Waffen dabei. Die markierte ist beim Einstieg in deiner Hand."
 	hinweis.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var shop: Button = Button.new()
-	shop.name = "Shop"
-	shop.text = "Shop öffnen  (B)"
-	shop.pressed.connect(will_in_den_shop.emit)
-	for teil: Control in [reihe, _name, _art, _werte, hinweis, shop]:
+	_shop.name = "Shop"
+	_shop.pressed.connect(will_in_den_shop.emit)
+	for teil: Control in [reihe, _name, _art, _werte, hinweis, _shop]:
 		spalte.add_child(teil)
 	zeige()
 
@@ -77,6 +76,7 @@ func _melde() -> void:
 
 
 func zeige() -> void:
+	_shop.text = Tastenbelegung.beschrifte("Shop öffnen  ({shop})")
 	for platz: int in _kacheln.size():
 		_kacheln[platz].text = Waffenregel.WAFFEN[nummern()[platz]].anzeigename
 		_kacheln[platz].set_pressed_no_signal(platz == Einstellungen.startwaffe)

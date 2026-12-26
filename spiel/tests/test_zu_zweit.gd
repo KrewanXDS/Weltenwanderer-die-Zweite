@@ -74,6 +74,9 @@ func test_ausscheiden_und_wieder_einsteigen() -> void:
 		return
 	var s: Steuerung = runde.steuerung
 	pruefe(await warte_bis(func() -> bool: return runde.leben < 100, 1200), "wird getroffen")
+	# Der Schaden kommt sofort an, sein Schuss ist erst 100 ms später zu sehen und zu hören
+	var hoert_schuss: Callable = func() -> bool: return runde.anzeige.geraeusche.zeichen.values().any(func(z: Geraeuschanzeige.Zeichen) -> bool: return z.art == Geraeuschanzeige.Art.SCHUSS)
+	pruefe(await warte_bis(hoert_schuss, 60), "die Geräusch-Anzeige zeigt seine Schüsse")
 	pruefe(await warte_bis(func() -> bool: return not s.lebt, 600), "scheidet aus")
 	pruefe(runde.leben == 0, "kein Leben mehr: %d" % runde.leben)
 	var ab: int = Time.get_ticks_msec()

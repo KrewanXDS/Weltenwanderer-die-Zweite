@@ -72,7 +72,7 @@ spiel/                  Godot-Projekt
   project.godot  export_presets.cfg
   start/                start.tscn: liest Argumente, prüft Updates, öffnet Menü oder Server
   aktualisierung/       Selbst-Update
-  kern/                 Version, Startargumente, Einstellungen
+  kern/                 Version, Startargumente, Einstellungen, Tastenbelegung, Klang
   regeln/               Werte als .tres: waffen/, haltungen, modi/, bots/
   netz/                 Verbindung, Nachrichten, Snapshots, Vorhersage, Zurückspulen
   server/               Ablauf einer Runde auf dem Server
@@ -224,7 +224,7 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 | 8 | BR-7, LMG-249, AWR .300, XM-E1 und Shop | erledigt, Gungame ruht |
 | 9 | Waffen wie in WW1: Schussverhalten, Handhaltung, Durchschuss durch Holztüren, Waffe ansehen | jede Waffe im direkten Vergleich mindestens so gut ist wie in WW1 |
 | 10 | Bild und Leistung: Messung auf echtem Windows, Grafikstufen, Bildratenanzeige, Licht und Texturen | das Spiel auf Torbens PC schneller läuft als WW1 und besser aussieht |
-| 11 | Patch Notes im Menü, Tastenbelegung, Lautstärke je Gruppe, Tastenhinweise, Geräusch-Anzeige | alle Einstellungen aus WW1 da sind, die es für die vorhandenen Teile gibt |
+| 11 | Patch Notes im Menü, Tastenbelegung, Lautstärke je Gruppe, Tastenhinweise, Geräusch-Anzeige | erledigt, es fehlen nur 3D-Raumklang für Kopfhörer (kann Godot nicht von Haus aus) und die Erzählerstimme |
 | 12 | Killcam, Markierungen, Chat, Serie, Siegerszene | eine Runde Team-Deathmatch so vollständig ist wie in WW1 |
 | 13 | Stufen, Statistiken, Reisepass, Werkbank mit Aufsätzen | es sich lohnt, noch eine Runde zu spielen |
 | 14 | zweite Karte nach Rückfrage, Reisekarte, Abstimmung | die Karte im Bildvergleich dem Original entspricht |
@@ -241,6 +241,8 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 **Hauptmenü und Lobby:** Vorlage ist das Lager aus Version 3.0 (`src/ui/basislager.js`, `lagerKamera.js`, `spielarten.js`, `lobby.js`). Die Figur steht in der Mitte, dahinter das Portal mit dem Bild der gewählten Karte. Zu jedem Reiter fährt die Kamera an einen Ort: Spielen (Portal), Ausrüstung (Werkbank), Karriere (Tisch am Feuer). Der Shop liegt als Fenster darüber und lässt sich mit B auch in der Runde öffnen. Freunde stehen mit im Lager. Der Rundenstart führt durch das Portal, das zugleich Ladebildschirm ist.
 
 **Anzeige in der Runde:** Vorlage ist `src/ui/hud.js`, `hud.css` und `modusHud.js` aus Version 3.0. Jeder Teil hat in `oberflaeche/` eine eigene Datei: `lebensanzeige`, `waffenanzeige`, `ladeanzeige`, `rundenstand`, `abschussliste`, `punktetabelle`, `kompass` und `minikarte`. Schriften und Farben kommen aus `anzeigestil.gd`, die Umrisse der Waffen aus `waffensymbole.gd`. `anzeige.gd` setzt sie nur zusammen. Rundenstand und Tabelle lesen Teams und Ziel aus der Spielart, neue Spielarten brauchen dort nichts.
+
+**Einstellungen und Tasten:** Vorlage sind `src/ui/steuerung.js`, `audioSettings.js`, `anzeige.js` und `src/game/tasten.js`. Die Werte stehen in `kern/einstellungen.gd`, die Bereiche in `oberflaeche/einstellungen/`, gemeinsam für Lager und Pause. Eine neue Einstellung braucht einen Eintrag in `NAMEN` und eine Zeile in ihrem Bereich. Eine neue Taste bekommt ihre Vorgabe in `project.godot` und ihren Namen in `kern/tastenbelegung.gd`. Texte nennen Tasten nie fest, sondern mit `Tastenbelegung.name_von()`. Neue Klänge gehören in eine der Gruppen aus `kern/klang.gd`. Was andere hören lassen, meldet `runde.gd` zusätzlich der `geraeuschanzeige`.
 
 **Neue Karte im Menü:** in `karten/kartenliste.gd` eintragen und ein Bild `bild.jpg` (1280 × 720) in ihren Ordner legen. Ab zwei Karten erscheinen die Pfeile zum Blättern von selbst.
 

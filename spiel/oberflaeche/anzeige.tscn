@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://oberflaeche/anzeige.gd" id="1"]
 [ext_resource type="Script" path="res://oberflaeche/fadenkreuz.gd" id="2"]
@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://oberflaeche/punktetabelle.gd" id="9"]
 [ext_resource type="Script" path="res://oberflaeche/minikarte.gd" id="10"]
 [ext_resource type="Script" path="res://oberflaeche/kompass.gd" id="11"]
+[ext_resource type="Script" path="res://oberflaeche/geraeuschanzeige.gd" id="geraeusche"]
+[ext_resource type="Script" path="res://oberflaeche/tastenhinweise.gd" id="tipps"]
 
 [sub_resource type="Gradient" id="randfarbe"]
 offsets = PackedFloat32Array(0.55, 0.8, 1)
@@ -91,6 +93,14 @@ anchor_bottom = 1.0
 mouse_filter = 2
 texture = SubResource("randbild")
 expand_mode = 1
+
+[node name="Geraeusche" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("geraeusche")
 
 [node name="Fadenkreuz" type="Control" parent="."]
 unique_name_in_owner = true
@@ -387,3 +397,20 @@ offset_right = 300.0
 offset_bottom = 152.0
 label_settings = SubResource("klein")
 horizontal_alignment = 1
+
+[node name="Tipps" type="HBoxContainer" parent="Spielfeld"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.87
+anchor_right = 0.5
+anchor_bottom = 0.87
+offset_left = -400.0
+offset_top = -36.0
+offset_right = 400.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("tipps")
