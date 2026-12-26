@@ -325,8 +325,8 @@ class Werkbank:
                     l = math.hypot(dx, dy)
                     dx, dy = dx * d / l, dy * d / l
                     n = len(P)
-                    # Betrachter rechts sieht "vorn" links, deshalb läuft die Schrift dort nach hinten
-                    P += [(X, y + c[1], v - seite * c[0]) for c in
+                    # Betrachter rechts der Waffe hat "vorn" auf seiner rechten Seite
+                    P += [(X, y + c[1], v + seite * c[0]) for c in
                           [(a[0] - dx - dy, a[1] - dy + dx), (a[0] - dx + dy, a[1] - dy - dx), (b[0] + dx + dy, b[1] + dy - dx), (b[0] + dx - dy, b[1] + dy + dx)]]
                     F.append((n, n + 1, n + 2, n + 3))
             v0 += e * (3.6 if z in "I.1" else 5)
@@ -553,7 +553,9 @@ def _fertigstellen(k, name, ziel, textur, proben, kantenwinkel):
     mod = obj.modifiers.new("n", "WEIGHTED_NORMAL")
     mod.keep_sharp = True
     mod.weight = 100
+    obj.modifiers.new("d", "TRIANGULATE").keep_custom_normals = True
     bpy.ops.object.modifier_apply(modifier="n")
+    bpy.ops.object.modifier_apply(modifier="d")
     auspacken(obj)
     backen(obj, name, textur, proben, mit_glut=NAMEN.index("glut") in k.fl_stoff)
     # In bewegliche Teile zerlegen
