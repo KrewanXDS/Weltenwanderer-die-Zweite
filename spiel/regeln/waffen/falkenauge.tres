@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Waffendaten" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://waffen/waffendaten.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kennung = &"falkenauge"
+anzeigename = "AWR .300"
+munition = ".300 Magnum"
+schaden = 95
+kugeln = 1
+schuss_je_sekunde = 0.55
+dauerfeuer = false
+magazin = 5
+vorrat = 40
+nachladen = 3.3
+ladeart = &"kammer"
+ladeklang = &"gewehr"
+streuung = 4.0
+reichweite = 900.0
+zoom = 5.0
+kopf_faktor = 2.5
+rueckstoss = 0.07

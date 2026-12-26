@@ -2,6 +2,20 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Deine Runde in Zahlen
+
+- **Auswertung:** Neben der Tabelle am Rundenende steht jetzt, was du geschafft hast: Abschüsse, Schaden, Trefferquote, Kopftreffer, weitester Abschuss, Weg zu Fuß, stärkste Waffe, Lieblingsgegner und härtester Gegner.
+- **Eigene Rekorde:** Schaffst du mehr Abschüsse, mehr Schaden oder einen weiteren Abschuss als je zuvor in dieser Spielart, steht „Neuer Rekord“ dabei. Das zählt auch in Runden allein gegen Bots.
+- **Zuschauen:** Bist du ausgeschieden, siehst du kurz deinen Sturz und dann durch die Augen eines Mitspielers, bis du wieder einsteigst. Unten stehen sein Leben, seine Waffe und seine Abschüsse. Mit A und D, Leertaste oder Klick wechselst du. Spielt jeder für sich, siehst du allen zu.
+- **Schneller zurück:** Mit Enter überspringst du die Tabelle. Mit Freunden geht es ins Lager, sobald alle gedrückt haben.
+- **Letzte Runde ansehen:** Im Lager unter Karriere kannst du die Zahlen noch einmal nachlesen, bis du das Spiel beendest.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
+## 26.12.2026: Platz für neue Waffen
+
+- **Vorbereitung:** Unter der Haube ist jetzt Platz für alle zehn Schusswaffen aus dem alten Weltenwanderer. Für dich ändert sich noch nichts, die ersten neuen Waffen folgen in den nächsten Updates.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
 ## 26.12.2026: Calvarienberg
 
 - **Die erste echte Karte:** Der Calvarienberg aus dem alten Weltenwanderer ist da, mit denselben Maßen, Räumen und Möbeln. Kreuzgang, Kirche mit Krypta, Weinkeller und Bibliotheksturm, draußen Kreuzweg, Weinberg, die Ahr und das Dorf. Licht, Wiesen und Bäume sind neu gebaut und sehen aus wie im Original.

@@ -235,7 +235,8 @@ Gemeinsam: 5 s Vorlauf, Wiedereinstieg nach 4 s, danach 2,5 s Schutz, der mit de
 - **Herrschaft:** drei Punkte A, B, C. Erobern 5 s, jeder weitere Mitspieler + 40 %, höchstens zwei. Fremder Fortschritt wird doppelt so schnell abgebaut. Alle 2 s ein Punkt je gehaltenem Ort.
 - **Marken:** Eine Marke liegt 25 s, Umkreis 1,5 m. Eigene Marken aufheben verhindert nur den Punkt.
 - **Startplatz:** möglichst weit weg von Gegnern (bis 45 m zählt), nicht in deren Sicht, nah am eigenen Team, nicht zweimal in 2,5 s derselbe.
-- **Rundenende:** bei Teamsieg 9 s Siegerehrung, dann 12 s Tabelle, dann Lobby.
+- **Rundenende:** bei Teamsieg 9 s Siegerehrung, dann 12 s Tabelle mit der eigenen Auswertung, dann Lobby. Drücken alle Menschen Enter, geht es sofort zurück.
+- **Zuschauen:** Nach dem Ausscheiden sieht man 1,6 s den eigenen Sturz (früher 3,2 s, bei 4 s Wartezeit blieb kaum etwas zu sehen), dann durch die Augen eines Mitspielers. In Teams nur dem eigenen Team, sonst allen.
 
 Ausrüstungen zur Wahl, sie gelten ab dem nächsten Einstieg:
 

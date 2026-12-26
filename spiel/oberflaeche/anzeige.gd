@@ -161,16 +161,19 @@ static func beschreibe(schuss: Dictionary) -> String:
 func bild(dt: float, runde: Runde) -> void:
 	var wer: Steuerung = runde.steuerung
 	_spielfeld.show()
-	($Spielfeld/Lebensfeld as Control).visible = not schaut
-	($Spielfeld/Munition as Control).visible = not schaut
+	# Beim Zuschauen und neben der Endtabelle stören die eigenen Werte nur
+	var vorbei: bool = Sitzung.phase() == Spielserver.Phase.ENDE
+	($Spielfeld/Lebensfeld as Control).visible = not schaut and not vorbei
+	($Spielfeld/Munition as Control).visible = not schaut and not vorbei
+	_verlauf.visible = not vorbei
 	_aus.visible = _ausgeschieden and not schaut
-	fadenkreuz.visible = not _ausgeschieden
+	fadenkreuz.visible = not _ausgeschieden and not vorbei
 	_zeige_waffe(wer.spieler.waffen)
 	_leben.text = str(runde.leben)
 	_leben.modulate = WARNUNG if runde.leben <= 35 else Color.WHITE
 	_balken.value = runde.leben
 	_balken.modulate = _leben.modulate
-	schaden.bild(dt, wer.kamera.global_transform, 0.0 if schaut else 1.0 - runde.leben / Teilnehmer.LEBEN)
+	schaden.bild(dt, wer.kamera.global_transform, 0.0 if schaut or vorbei else 1.0 - runde.leben / Teilnehmer.LEBEN)
 	_info_rest = maxf(0.0, _info_rest - dt)
 	_info.modulate.a = clampf(_info_rest * 2.0, 0.0, 1.0)
 	_folge_rest = maxf(0.0, _folge_rest - dt)

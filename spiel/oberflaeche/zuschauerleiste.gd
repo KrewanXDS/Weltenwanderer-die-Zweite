@@ -81,7 +81,7 @@ func zeige(lage: Lage, leben: int, stelle: int, anzahl: int, rest: float) -> voi
 	_leben.text = str(leben)
 	_leben.modulate = Anzeige.WARNUNG if leben <= WENIG else Color.WHITE
 	_balken.modulate = _leben.modulate
-	_waffe.text = Waffenregel.WAFFEN[clampi(lage.platz, 0, Waffenregel.WAFFEN.size() - 1)].anzeigename
+	_waffe.text = Waffenregel.WAFFEN[clampi(lage.waffe, 0, Waffenregel.WAFFEN.size() - 1)].anzeigename
 	var zahl: int = zeile[Teilnehmer.Spalte.ABSCHUESSE] if not zeile.is_empty() else 0
 	_abschuesse.text = "%d %s" % [zahl, "Abschuss" if zahl == 1 else "Abschüsse"]
 	_tasten.modulate.a = 1.0 if anzahl > 1 else 0.0

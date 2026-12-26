@@ -24,6 +24,7 @@ func _ready() -> void:
 	_spalte.anchor_bottom = 0.5
 	_spalte.offset_left = -PLATZ
 	_spalte.offset_right = -RAND
+	_spalte.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_spalte.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_spalte.add_theme_constant_override(&"separation", 14)
 	_feld.add_child(_auswertung)

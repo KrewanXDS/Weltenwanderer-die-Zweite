@@ -16,7 +16,8 @@ class Gegner:
 
 
 class Waffe:
-	var platz: int
+	## Nummer nach Waffenregel.WAFFEN
+	var nummer: int
 	var schuesse: int = 0
 	var treffer: int = 0
 	var abschuesse: int = 0
@@ -41,12 +42,12 @@ var _letzter_ort: Vector3 = Vector3.INF
 
 
 ## Ein Schuss zählt einmal, auch wenn er aus mehreren Kugeln besteht.
-func zaehle_schuss(platz: int, getroffen: bool, kopf: bool) -> void:
+func zaehle_schuss(waffe: int, getroffen: bool, kopf: bool) -> void:
 	schuesse += 1
-	_waffe(platz).schuesse += 1
+	_waffe(waffe).schuesse += 1
 	if getroffen:
 		treffer += 1
-		_waffe(platz).treffer += 1
+		_waffe(waffe).treffer += 1
 		kopftreffer += int(kopf)
 
 
@@ -61,10 +62,10 @@ func erleide(taeter: String, menge: float) -> void:
 	_person(taeter).von += menge
 
 
-func zaehle_abschuss(opfer: String, platz: int, entfernung: float) -> void:
+func zaehle_abschuss(opfer: String, waffe: int, entfernung: float) -> void:
 	abschuesse += 1
 	_person(opfer).abschuesse += 1
-	_waffe(platz).abschuesse += 1
+	_waffe(waffe).abschuesse += 1
 	weitester = maxf(weitester, entfernung)
 
 
@@ -94,7 +95,7 @@ func _beste_waffe() -> Dictionary:
 	for w: Waffe in _waffen.values():
 		if (w.abschuesse > 0 or w.treffer > 0) and (beste == null or Vector2i(w.abschuesse, w.treffer) > Vector2i(beste.abschuesse, beste.treffer)):
 			beste = w
-	return {"platz": beste.platz, "schuesse": beste.schuesse, "treffer": beste.treffer, "abschuesse": beste.abschuesse} if beste != null else {}
+	return {"nummer": beste.nummer, "schuesse": beste.schuesse, "treffer": beste.treffer, "abschuesse": beste.abschuesse} if beste != null else {}
 
 
 ## Wen man am öftesten ausgeschaltet hat, bei Gleichstand der mit dem meisten Schaden
@@ -114,11 +115,11 @@ func _haertester() -> Dictionary:
 	return {"name": g.name, "anzahl": g.tode, "schaden": roundi(g.von)} if g != null else {}
 
 
-func _waffe(platz: int) -> Waffe:
-	if not _waffen.has(platz):
-		_waffen[platz] = Waffe.new()
-		_waffen[platz].platz = platz
-	return _waffen[platz]
+func _waffe(waffe: int) -> Waffe:
+	if not _waffen.has(waffe):
+		_waffen[waffe] = Waffe.new()
+		_waffen[waffe].nummer = waffe
+	return _waffen[waffe]
 
 
 func _person(name: String) -> Gegner:

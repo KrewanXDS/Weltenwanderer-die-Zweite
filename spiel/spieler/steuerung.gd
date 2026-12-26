@@ -102,7 +102,7 @@ func steige_ein(einstieg: int, stand: Array, blick: float) -> void:
 	_ruck = 0.0
 	_auge_neu = spieler.auge()
 	_auge_alt = _auge_neu
-	ansicht.setze(spieler.waffen.platz)
+	ansicht.ruest_aus(spieler.waffen.traegt, spieler.waffen.platz)
 	ansicht.show()
 	lebt = true
 	set_physics_process(true)
@@ -127,7 +127,7 @@ func schaue_durch(wer: Mitspieler) -> void:
 		_ruck = 0.0
 		_auge_neu = wer.lage.ort
 		_uebernimm(wer.lage)
-		ansicht.setze(wer.lage.platz)
+		ansicht.setze(spieler.waffen.platz)
 
 
 ## Ein Treffer neigt den Blick kurz um die Blickachse. Das Ziel bleibt in der Bildmitte.
@@ -328,11 +328,23 @@ func _uebernimm(lage: Lage) -> void:
 	gier = lage.gier
 	nick = lage.nick
 	var w: Waffenregel = spieler.waffen
-	w.platz = lage.platz
+	_nimm_in_die_hand(lage.waffe)
 	w.zielt = lage.hat(Lage.Merkmal.ZIELT)
 	w.magazine[w.platz] = w.waffe().magazin if lage.hat(Lage.Merkmal.PATRONEN) else 0
 	w.laden_dauer = w.waffe().nachladen * (Waffenregel.TAKTISCH if lage.hat(Lage.Merkmal.PATRONEN) else 1.0)
 	w.laden_rest = (1.0 - lage.laden) * w.laden_dauer if lage.laden >= 0.0 else 0.0
+
+
+## Was der Beobachtete dabei hat, zeigt sich erst, wenn er es zieht.
+func _nimm_in_die_hand(nummer: int) -> void:
+	var w: Waffenregel = spieler.waffen
+	if not w.traegt.has(nummer):
+		w.traegt.append(nummer)
+		w.magazine.append(0)
+		w.vorraete.append(0)
+		w.pausen.append(0.0)
+		ansicht.ruest_aus(w.traegt, w.platz)
+	w.platz = w.traegt.find(nummer)
 
 
 func schwung() -> float:

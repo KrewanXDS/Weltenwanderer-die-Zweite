@@ -25,7 +25,7 @@ func _init() -> void:
 	kopf.add_child(titel)
 	kopf.add_child(_ort)
 	_zahlen.columns = 3
-	_zahlen.add_theme_constant_override(&"h_separation", 14)
+	_zahlen.add_theme_constant_override(&"h_separation", 12)
 	_zahlen.add_theme_constant_override(&"v_separation", 12)
 	_zeilen.add_theme_constant_override(&"separation", 8)
 	for teil: Control in [kopf, _zahlen, HSeparator.new(), _zeilen]:
@@ -56,13 +56,14 @@ func fuelle(runde: Dictionary) -> void:
 	_schreibe_zahl(b.erlitten, "Schaden erlitten")
 	if b.geheilt > 0:
 		_schreibe_zahl(b.geheilt, "geheilt")
-	_schreibe_zahl(b.weg, "zu Fuß", " m")
+	# Ab einem Kilometer in Zehnteln, sonst wird die Zahl zu breit
+	_schreibe_zahl(b.weg, "zu Fuß", " m" if b.weg < 1000 else " km")
 	if not b.waffe.is_empty():
 		var w: Dictionary = b.waffe
 		var text: String = _abschuesse(w.abschuesse)
 		if w.schuesse > 0:
 			text += ", %d %% Treffer" % anteil(w.treffer, w.schuesse)
-		_schreibe_zeile("Stärkste Waffe", Waffenregel.WAFFEN[clampi(w.platz, 0, Waffenregel.WAFFEN.size() - 1)].anzeigename, text)
+		_schreibe_zeile("Stärkste Waffe", Waffenregel.WAFFEN[clampi(w.nummer, 0, Waffenregel.WAFFEN.size() - 1)].anzeigename, text)
 	for eintrag: Array in [["Lieblingsgegner", b.liebling], ["Härtester Gegner", b.haertester]]:
 		var g: Dictionary = eintrag[1]
 		if not g.is_empty():
@@ -80,7 +81,7 @@ func zaehle_hoch() -> void:
 
 
 func _setze(wert: float, feld: Array) -> void:
-	(feld[0] as Label).text = zahl(roundi(wert)) + feld[2]
+	(feld[0] as Label).text = ("%.1f" % (wert / 1000.0)).replace(".", ",") + feld[2] if feld[2] == " km" else zahl(roundi(wert)) + feld[2]
 
 
 ## Mit Punkt nach jeder dritten Stelle, wie man es auf Deutsch schreibt
@@ -104,11 +105,12 @@ func _schreibe_zahl(wert: int, name_zahl: String, anhang: String = "", rekorde: 
 	feld.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	feld.add_theme_constant_override(&"separation", -2)
 	var gross: Label = _label(&"Zahl")
+	gross.add_theme_font_size_override(&"font_size", 28)
 	feld.add_child(gross)
 	var klein: Label = _label(&"Leise")
 	klein.text = name_zahl
 	klein.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	klein.custom_minimum_size.x = 110
+	klein.custom_minimum_size.x = 104
 	feld.add_child(klein)
 	if rekorde.has(rekord):
 		var marke: Label = _label(&"Leise")

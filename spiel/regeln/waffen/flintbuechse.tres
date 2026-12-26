@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Waffendaten" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://waffen/waffendaten.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kennung = &"flintbuechse"
+anzeigename = "Model 87 Pumpgun"
+munition = "12 Gauge"
+schaden = 11
+kugeln = 9
+schuss_je_sekunde = 1.1
+dauerfeuer = false
+magazin = 5
+vorrat = 40
+nachladen = 0.55
+ladeart = &"einzeln"
+ladeklang = &"schrot"
+streuung = 5.5
+reichweite = 40.0
+zoom = 1.2
+kopf_faktor = 2.0
+rueckstoss = 0.05

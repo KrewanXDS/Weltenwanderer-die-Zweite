@@ -9,13 +9,13 @@ func test_lage_uebersteht_den_draht() -> void:
 	a.gier = -2.5
 	a.nick = -0.7
 	a.hoehe = 1.2
-	a.platz = 1
+	a.waffe = 1
 	a.laden = 0.5
 	a.merkmale = Lage.Merkmal.LEBT | Lage.Merkmal.PATRONEN | Lage.Merkmal.SCHUTZ
 	var daten: PackedByteArray = Lage.packe_alle([a, a])
 	pruefe(daten.size() == Lage.LAENGE * 2, "Länge %d" % daten.size())
 	var n: Lage = Lage.lies_alle(daten)[1]
-	pruefe(n.nr == 7 and n.merkmale == a.merkmale and n.platz == 1, "Zahlen und Schalter")
+	pruefe(n.nr == 7 and n.merkmale == a.merkmale and n.waffe == 1, "Zahlen und Schalter")
 	pruefe(n.ort.distance_to(a.ort) < 0.001 and n.tempo.distance_to(a.tempo) < 0.01, "Ort und Tempo")
 	pruefe(absf(angle_difference(n.gier, a.gier)) < 0.0002 and absf(n.nick - a.nick) < 0.0002, "Blick")
 	pruefe(absf(n.hoehe - 1.2) < 0.006 and absf(n.laden - 0.5) < 0.005, "Höhe und Nachladen")

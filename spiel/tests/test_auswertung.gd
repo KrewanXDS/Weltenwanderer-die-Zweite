@@ -20,7 +20,7 @@ func test_bilanz() -> void:
 	var b: Dictionary = w.bilanz()
 	pruefe(b.schuesse == 4 and b.treffer == 3 and b.kopftreffer == 1, "Schüsse und Treffer: %s" % b)
 	pruefe(b.schaden == 154 and b.erlitten == 100 and b.weitester == 42, "Schaden und Entfernung")
-	pruefe(b.waffe == {"platz": 0, "schuesse": 3, "treffer": 2, "abschuesse": 1}, "stärkste Waffe: %s" % b.waffe)
+	pruefe(b.waffe == {"nummer": 0, "schuesse": 3, "treffer": 2, "abschuesse": 1}, "stärkste Waffe: %s" % b.waffe)
 	pruefe(b.liebling == {"name": "Anna", "anzahl": 1, "schaden": 64}, "ein Abschuss zählt mehr als Schaden: %s" % b.liebling)
 	pruefe(b.haertester.name == "Anna", "ebenso beim härtesten Gegner")
 	pruefe(Auswertung.lohnt_sich(b) and not Auswertung.lohnt_sich(Rundenwerte.new().bilanz()), "ohne Taten keine Auswertung")

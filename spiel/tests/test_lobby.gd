@@ -26,7 +26,7 @@ func test_vom_lager_in_die_runde_und_zurueck() -> void:
 	var ich: Array = Sitzung.zeile_von(Sitzung.nr)
 	pruefe(not ich[Teilnehmer.Spalte.DRIN], "vor dem Start kommt niemand in die Runde")
 	pruefe(Sitzung.raum.karte == "testhalle" and Sitzung.raum.spielart == "duell", "Unbekanntes wird nicht gewählt")
-	pruefe(ich[Teilnehmer.Spalte.WAFFE] == 1, "die Waffe ist gewählt, Unsinn zählt nicht")
+	pruefe(ich[Teilnehmer.Spalte.WAFFE] == Waffenregel.STANDARD[1], "die Waffe ist gewählt, Unsinn zählt nicht")
 	pruefe(ich[Teilnehmer.Spalte.WUNSCH] == 2 and ich[Teilnehmer.Spalte.TEAM] == 0, "das Team ist vorgemerkt")
 	Netz.waehle_raum("testhalle", "frei")
 	pruefe(await warte_bis(func() -> bool: return Sitzung.raum.spielart == "frei"), "der Anführer wählt die Spielart")

@@ -62,7 +62,7 @@ func letzter_takt() -> int:
 	return _verlauf.letzter_takt()
 
 
-## schuss: takt, platz, ort und am_koerper. Zu sehen ist er erst, wenn die Figur so weit ist.
+## schuss: takt, waffe, ort und am_koerper. Zu sehen ist er erst, wenn die Figur so weit ist.
 func merke_schuss(schuss: Dictionary) -> void:
 	_schuesse.append(schuss)
 
@@ -104,7 +104,7 @@ func _spiele_geraeusche(alt: Lage, phase: float) -> void:
 	if lage.hat(Lage.Merkmal.AM_BODEN) and not alt.hat(Lage.Merkmal.AM_BODEN) and alt.tempo.y < -2.0:
 		Klang.spiele_am_ort(&"landung", lage.ort, self, -4.0)
 	if lage.laden >= 0.0:
-		var plan: Ladeplan = Ladeplan.new(lage.platz == 0, lage.hat(Lage.Merkmal.PATRONEN))
+		var plan: Ladeplan = Ladeplan.fuer(Waffenregel.WAFFEN[lage.waffe], lage.hat(Lage.Merkmal.PATRONEN))
 		var liste: Dictionary[float, StringName] = plan.klaenge()
 		for punkt: float in liste:
 			if punkt > _lade_k and punkt <= lage.laden:

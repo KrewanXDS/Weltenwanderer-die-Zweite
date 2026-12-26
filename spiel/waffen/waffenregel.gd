@@ -3,10 +3,21 @@ extends RefCounted
 ## Schusspause, Magazin, Nachladen und Waffenwechsel. Läuft gleich auf Server und Spieler.
 ## Ob ein Schuss trifft, entscheidet allein der Server (server/trefferrechnung.gd).
 
+## Alle Waffen. Die Nummer in dieser Liste steht in Lagen und Nachrichten, neue kommen deshalb ans Ende.
 const WAFFEN: Array[Waffendaten] = [
-	preload("res://regeln/waffen/grenzer.tres"),
 	preload("res://regeln/waffen/stechling.tres"),
+	preload("res://regeln/waffen/flintbuechse.tres"),
+	preload("res://regeln/waffen/wespe.tres"),
+	preload("res://regeln/waffen/grenzer.tres"),
+	preload("res://regeln/waffen/dreischlag.tres"),
+	preload("res://regeln/waffen/donnerhahn.tres"),
+	preload("res://regeln/waffen/hornisse.tres"),
+	preload("res://regeln/waffen/falkenauge.tres"),
+	preload("res://regeln/waffen/doppelzorn.tres"),
+	preload("res://regeln/waffen/sternbrecher.tres"),
 ]
+## Sturm: AR-556 und P9
+const STANDARD: Array[int] = [3, 0]
 ## Mit Patronen im Magazin entfällt das Durchladen.
 const TAKTISCH: float = 0.82
 const STREUUNG_ZIELEN: float = 0.35
@@ -19,10 +30,14 @@ const RUECKSTOSS_HALTUNG: Dictionary[Bewegung.Haltung, float] = {
 	Bewegung.Haltung.STEHEN: 1.0, Bewegung.Haltung.DUCKEN: 0.75, Bewegung.Haltung.LIEGEN: 0.5
 }
 
+## Nummern der getragenen Waffen, je Platz eine
+var traegt: Array[int] = []
+## Platz der Waffe in der Hand
 var platz: int = 0
+## Alles Weitere zählt je Platz
 var magazine: Array[int] = []
 var vorraete: Array[int] = []
-## Restzeit bis zum nächsten Schuss, je Waffe
+## Restzeit bis zum nächsten Schuss
 var pausen: Array[float] = []
 ## Restzeit des Nachladens, 0 = lädt nicht
 var laden_rest: float = 0.0
@@ -34,15 +49,26 @@ var zielt: bool = false
 var vorrat_endlos: bool = false
 
 
-func _init() -> void:
-	for waffe: Waffendaten in WAFFEN:
-		magazine.append(waffe.magazin)
-		vorraete.append(waffe.vorrat)
+func _init(ausruestung: Array[int] = STANDARD) -> void:
+	traegt = ausruestung.duplicate()
+	for nr: int in traegt:
+		magazine.append(WAFFEN[nr].magazin)
+		vorraete.append(WAFFEN[nr].vorrat)
 		pausen.append(0.0)
 
 
+## Nummer zu einer Kennung, -1 = gibt es nicht
+static func nummer_von(kennung: StringName) -> int:
+	return WAFFEN.find_custom(func(w: Waffendaten) -> bool: return w.kennung == kennung)
+
+
+## Nummer der Waffe in der Hand
+func nummer() -> int:
+	return traegt[platz]
+
+
 func waffe() -> Waffendaten:
-	return WAFFEN[platz]
+	return WAFFEN[traegt[platz]]
 
 
 func laedt() -> bool:
@@ -123,7 +149,7 @@ static func schussrichtung(blick: Basis, winkel: float, startwert: int, nummer: 
 
 
 func packe() -> Array:
-	return [platz, magazine, vorraete, pausen, laden_rest, laden_dauer, schussnummer, zielt].duplicate(true)
+	return [platz, magazine, vorraete, pausen, laden_rest, laden_dauer, schussnummer, zielt, traegt].duplicate(true)
 
 
 func entpacke(werte: Array) -> void:
@@ -135,3 +161,4 @@ func entpacke(werte: Array) -> void:
 	laden_dauer = werte[5]
 	schussnummer = werte[6]
 	zielt = werte[7]
+	traegt.assign(werte[8])

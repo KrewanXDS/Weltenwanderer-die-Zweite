@@ -13,9 +13,10 @@ signal willkommen(startwert: int, ziele: PackedByteArray, tueren: PackedByteArra
 signal eingestiegen(einstieg: int, stand: Array, gier: float)
 signal stand_erhalten(takt: int, nummer: int, einstieg: int, leben: int, stand: Array, andere: PackedByteArray)
 signal schuss_erhalten(schuss: Dictionary)
-signal fremdschuss_erhalten(nr: int, takt: int, platz: int, ort: Vector3, am_koerper: bool)
+## waffe ist hier und bei ausgeschaltet die Nummer nach Waffenregel.WAFFEN
+signal fremdschuss_erhalten(nr: int, takt: int, waffe: int, ort: Vector3, am_koerper: bool)
 signal schaden_erhalten(leben: int, schaden: int, von: Vector3)
-signal ausgeschaltet(taeter: int, opfer: int, kopf: bool, platz: int)
+signal ausgeschaltet(taeter: int, opfer: int, kopf: bool, waffe: int)
 signal ziel_erhalten(kennung: int, steht: bool)
 signal tuer_erhalten(kennung: int, zustand: int)
 ## Paare aus Platznummer und Leben
@@ -39,7 +40,7 @@ signal runde_gestartet(kennung: int)
 signal runde_beendet(kennung: int)
 
 ## Bei jeder Änderung an den Nachrichten erhöhen.
-const PROTOKOLL: int = 5
+const PROTOKOLL: int = 6
 const NUR_HIER: String = "127.0.0.1"
 const PORT: int = 27420
 const KANAL_EINGABE: int = 1
@@ -138,6 +139,7 @@ func melde_bereit(an: bool) -> void:
 	_bereit.rpc_id(1, an)
 
 
+## Platz der Waffe, die man beim Einstieg in der Hand hält
 func waehle_waffe(platz: int) -> void:
 	_waffe.rpc_id(1, platz)
 
@@ -290,16 +292,16 @@ func sende_schuss(kennung: int, schuss: Dictionary) -> void:
 	_schuss.rpc_id(kennung, schuss)
 
 
-func sende_fremdschuss(kennung: int, nr: int, takt: int, platz: int, ort: Vector3, am_koerper: bool) -> void:
-	_fremdschuss.rpc_id(kennung, nr, takt, platz, ort, am_koerper)
+func sende_fremdschuss(kennung: int, nr: int, takt: int, waffe: int, ort: Vector3, am_koerper: bool) -> void:
+	_fremdschuss.rpc_id(kennung, nr, takt, waffe, ort, am_koerper)
 
 
 func sende_schaden(kennung: int, leben: int, schaden: int, von: Vector3) -> void:
 	_schaden.rpc_id(kennung, leben, schaden, von)
 
 
-func sende_ausgeschaltet(kennung: int, taeter: int, opfer: int, kopf: bool, platz: int) -> void:
-	_ausgeschaltet.rpc_id(kennung, taeter, opfer, kopf, platz)
+func sende_ausgeschaltet(kennung: int, taeter: int, opfer: int, kopf: bool, waffe: int) -> void:
+	_ausgeschaltet.rpc_id(kennung, taeter, opfer, kopf, waffe)
 
 
 func sende_ziel(kennung: int, ziel: int, steht: bool) -> void:
@@ -359,8 +361,8 @@ func _schuss(schuss: Dictionary) -> void:
 
 
 @rpc("authority", "call_remote", "unreliable", KANAL_FREMDSCHUSS)
-func _fremdschuss(nr: int, takt: int, platz: int, ort: Vector3, am_koerper: bool) -> void:
-	fremdschuss_erhalten.emit(nr, takt, platz, ort, am_koerper)
+func _fremdschuss(nr: int, takt: int, waffe: int, ort: Vector3, am_koerper: bool) -> void:
+	fremdschuss_erhalten.emit(nr, takt, waffe, ort, am_koerper)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -369,8 +371,8 @@ func _schaden(leben: int, schaden: int, von: Vector3) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _ausgeschaltet(taeter: int, opfer: int, kopf: bool, platz: int) -> void:
-	ausgeschaltet.emit(taeter, opfer, kopf, platz)
+func _ausgeschaltet(taeter: int, opfer: int, kopf: bool, waffe: int) -> void:
+	ausgeschaltet.emit(taeter, opfer, kopf, waffe)
 
 
 @rpc("authority", "call_remote", "reliable")
