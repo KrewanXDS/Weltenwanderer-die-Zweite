@@ -27,8 +27,8 @@ const RELIEFS: Dictionary[Stoff, Texture2D] = {
 	Stoff.STAHL: preload("res://assets/texturen/einschuss_stahl_normal.png"),
 }
 const GROESSEN: Dictionary[Stoff, float] = {Stoff.BETON: 0.15, Stoff.PAPIER: 0.024, Stoff.STAHL: 0.09, Stoff.HOLZ: 0.05}
-const KLAENGE: Dictionary[Stoff, StringName] = {Stoff.BETON: &"beton", Stoff.PAPIER: &"papier", Stoff.STAHL: &"stahl", Stoff.KOERPER: &"koerper", Stoff.HOLZ: &"papier", Stoff.ERDE: &"koerper"}
-const LAUTSTAERKEN: Dictionary[Stoff, float] = {Stoff.STAHL: 0.0, Stoff.KOERPER: -3.0}
+## Wie im alten Spiel klingen nur die festen Ziele am Schießstand. Papier, Wände und Körper bleiben stumm.
+const KLAENGE: Dictionary[Ziel.Art, StringName] = {Ziel.Art.STAHL: &"stahl", Ziel.Art.KLAPP: &"klapp_treffer"}
 
 var _loecher: Array[Decal] = []
 var _huelsen: Array[Huelse] = []
@@ -50,6 +50,7 @@ func _ready() -> void:
 ## Bei Schrot hinterlässt jedes Korn ein Loch, Leuchtspuren und Splitter aber nur die ersten.
 func zeige_schuss(strahlen: Array[Dictionary], muendung: Vector3) -> void:
 	var stoffe: Dictionary[Stoff, int] = {}
+	var geklungen: Array[Ziel.Art] = []
 	for i: int in strahlen.size():
 		var strahl: Dictionary = strahlen[i]
 		if i < SPUREN:
@@ -61,8 +62,10 @@ func zeige_schuss(strahlen: Array[Dictionary], muendung: Vector3) -> void:
 		stoffe[stoff] = bisher + 1
 		if bisher < SPLITTER_JE_STOFF:
 			_zeige_splitter(strahl.ort, strahl.normale, stoff)
-		if bisher == 0:
-			Klang.spiele_am_ort(KLAENGE[stoff], strahl.ort, self, LAUTSTAERKEN.get(stoff, -4.0))
+		var ziel: Ziel = Ziel.von_koerper(strahl.get("koerper"))
+		if ziel != null and KLAENGE.has(ziel.art) and not geklungen.has(ziel.art):
+			geklungen.append(ziel.art)
+			Klang.spiele_am_ort(KLAENGE[ziel.art], strahl.ort, self, 0.0, Klang.WEITE_ENDLOS)
 
 
 ## Loch und Bewegung des Getroffenen

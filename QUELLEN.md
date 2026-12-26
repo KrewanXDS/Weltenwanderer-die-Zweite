@@ -2,17 +2,16 @@
 
 Alles, was nicht für dieses Spiel selbst gemacht wurde, steht hier mit Herkunft und Lizenz.
 Neues Material kommt erst ins Spiel, wenn es hier eingetragen ist.
+Klänge kommen nur aus dem alten Weltenwanderer.
 
 | Was | Herkunft | Lizenz |
 |---|---|---|
 | Godot Engine 4.7.2 (steckt in der Exe) | https://godotengine.org | MIT, Text unten. Mitgelieferte Bibliotheken: https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt |
 | Symbol `spiel/icon.svg` | selbst gemacht | gehört zum Projekt |
 | Bodenraster `spiel/karten/testkarte/boden.gdshader` | selbst gemacht | gehört zum Projekt |
-| Schüsse `spiel/assets/klaenge/grenzer_*.wav` (AR-15) und `stechling_*.wav` (Walther PPQ) | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) von Ben Jaszczak, Brian Nelson, Kevin Heras und Matthew Nanney, geschnitten mit `werkzeuge/klaenge_schneiden.py` | CC0 1.0 |
-| Schüsse `wespe_*.wav`, `flintbuechse_*.wav`, `donnerhahn_*.wav`, `doppelzorn_*.wav` | altes Weltenwanderer, `klaenge/smg_*`, `shotgun_*`, `revolver_*` und `doppel_*`, umgewandelt mit `werkzeuge/alte_schuesse.sh`. Aufnahmen aus der [Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | CC0 1.0 |
-| Nachladetöne `laden_*.wav` | altes Weltenwanderer, dort live erzeugt in `src/game/sound.js`, nachgerechnet mit `werkzeuge/ladeklaenge_erzeugen.py` | MIT |
-| Eigene Treffer `spiel/assets/klaenge/treffer_*.mp3` | Sammlungen von [rubberduck](https://opengameart.org/users/rubberduck): [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx), [75 CC0 breaking / falling / hit SFX](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx), [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx), [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2), gemischt für das alte Weltenwanderer | CC0 1.0 |
-| Übrige Klänge in `spiel/assets/klaenge` | Aufnahmen von Freesound, Liste unter „Klänge von Freesound“, geschnitten und gemischt mit `werkzeuge/klaenge_schneiden.py` | CC0 1.0 |
+| Schüsse `spiel/assets/klaenge/<Waffe>_*.wav` | altes Weltenwanderer, Ordner `klaenge/`, umgewandelt mit `werkzeuge/alte_klaenge.py`. Aufnahmen aus [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) von Ben Jaszczak, Brian Nelson, Kevin Heras und Matthew Nanney | CC0 1.0 |
+| Eigene Treffer `spiel/assets/klaenge/treffer_*.wav` | Sammlungen von [rubberduck](https://opengameart.org/users/rubberduck): [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx), [75 CC0 breaking / falling / hit SFX](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx), [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx), [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2), gemischt für das alte Weltenwanderer, umgewandelt mit `werkzeuge/alte_klaenge.py` | CC0 1.0 |
+| Schritte, Landung, Schaden, Stahl- und Klappscheiben (`schritt_*`, `landung`, `schaden_*`, `stahl`, `klapp_*`) und Nachladen (`laden_*`) in `spiel/assets/klaenge` | nachgerechnet mit `werkzeuge/alte_klaenge.py` und `werkzeuge/ladeklaenge_erzeugen.py`, Zahlen und Rechenweg aus dem alten Weltenwanderer (`src/game/sound.js`, `schadenklang.js`, `schiessstand.js`) | MIT |
 | Schriften `spiel/assets/schriften` | [Barlow Condensed](https://github.com/jpt/barlow) von Jeremy Tribby und [Archivo](https://github.com/Omnibus-Type/Archivo) von Omnibus-Type, übernommen aus dem alten Weltenwanderer | SIL OFL 1.1, Texte liegen daneben |
 | Zeichen und Symbole in `spiel/oberflaeche/symbole.gd` | altes Weltenwanderer, `src/ui/logo.js` und `symbole.js` | MIT |
 | Umrisse der Waffen in `spiel/oberflaeche/waffensymbole.gd` | altes Weltenwanderer, `src/ui/waffenSymbole.js` | MIT |
@@ -29,32 +28,6 @@ Neues Material kommt erst ins Spiel, wenn es hier eingetragen ist.
 | Oberflächen `modelle/texturen/` (Beton, Holz, Metall, Putz, Polymer, Fels, Stein, Rinde, Stoff, Leder), stecken auch in den Modellen | altes Weltenwanderer, https://github.com/DerSigi/weltenwanderer-spiel, Ordner `texturen/`, umgewandelt mit `werkzeuge/texturen_umwandeln.py` | MIT, Copyright (c) 2026 Kai, Text unten |
 | Spielfigur und ihre Hände `spiel/assets/modelle/figur` | selbst gebaut mit `modelle/skripte/figur.py` und `haende.py`, Kopfform nach dem alten Weltenwanderer | gehört zum Projekt, Kopfform MIT |
 | Waffen, Hände, Testhalle, Zielscheiben (`.glb`) | selbst gebaut mit den Blender-Skripten in `modelle/skripte`, Maße der Waffen aus dem alten Weltenwanderer | gehört zum Projekt, Maße MIT |
-
-## Klänge von Freesound
-
-Alle Aufnahmen stehen unter CC0 1.0 (gemeinfrei). Die Nennung ist freiwillig.
-
-| Klang im Spiel | Aufnahme | Von |
-|---|---|---|
-| `magazin_*_gewehr`, `schlitten_gewehr` (AR-15), Mechanik der Klappscheiben | [AR15 Various Sounds](https://freesound.org/s/263513/) | wadaltmon |
-| `magazin_*_pistole` (Glock 17) | [Glock17_Magazine](https://freesound.org/s/842729/) | Stoniac |
-| `schlitten_pistole` (Glock 17) | [Glock17_Slide](https://freesound.org/s/842731/) | Stoniac |
-| `schlitten_pistole` (Sig Sauer P229) | [Sig Sauer P229 Handgun slide rack](https://freesound.org/s/442560/) | nikkolaus |
-| `leer` | [Glock 17 Trigger Pull](https://freesound.org/s/842748/) | qubodup |
-| `leer` | [A rifle being dry fired once](https://freesound.org/s/725402/) | serøutōnin//deprivəd |
-| `waffe_ziehen` | [A rifle being moved around and handled w/ magazine removals](https://freesound.org/s/725403/) | serøutōnin//deprivəd |
-| `beton_*` | [ROCKImpt_Brick25](https://freesound.org/s/702860/) | InMotionAudio |
-| `beton_*` | [Concrete Hit 2](https://freesound.org/s/321478/) | dslrguide |
-| `beton_*` | [Bullet impact ground (subsonic) SFX](https://freesound.org/s/789388/) | modusmogulus |
-| `stahl_*`, `klapp_faellt` | [S31-15 Shooting gallery; hitting metal targets](https://freesound.org/s/675951/) | craigsmith |
-| `stahl_*`, `klapp_*` | [Metal Plate Hit 5](https://freesound.org/s/784156/) | loganzsound |
-| `klapp_faellt` | [Hard steel chain plate drop](https://freesound.org/s/167917/) | ani_music |
-| `papier_*` | [Paper impacts indoor](https://freesound.org/s/855035/) | pushkin |
-| `papier_*`, `koerper_*` | [Paper-covered Cardboard Impacts](https://freesound.org/s/625306/) | HECKFRICKER |
-| `koerper_*` | [Three Flesh Impacts](https://freesound.org/s/344409/) | jawbutch |
-| `schritt_*`, `landung_*` | [Concrete Footsteps](https://freesound.org/s/465299/) | SoftDistortionFX |
-| `schritt_*` | [footsteps on surfaced road in boots](https://freesound.org/s/456428/) | Frigus_XIII |
-| `landung_*` | [Footsteps_Mountain_Boots_Rock_Jump_Sequence_Mono](https://freesound.org/s/558477/) | Nox_Sound |
 
 ## Altes Weltenwanderer
 
