@@ -2,6 +2,14 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Kluge Bots
+
+- **Deckung:** Bots suchen im Gefecht Mauern, Möbel und Ecken, ducken sich dahinter, tauchen zum Schießen auf und laden unten nach.
+- **Rückzug:** Wer schwer getroffen ist, läuft hinter etwas Festes, erholt sich und kommt wieder.
+- **Gehör:** Sie hören Schüsse und Schritte, aber nur ungefähr woher. Sprinten verrät dich am weitesten, Schleichen hört niemand.
+- **Drei Charaktere:** Stürmische rücken vor, Taktische kommen gern von der Seite, Vorsichtige lauern und bleiben auf Abstand. Der Charakter gehört zum Namen: Hai Herbert stürmt immer, Frau Raureif ist immer vorsichtig. Jedes Team ist gemischt.
+- **Teamspiel:** Sieht ein Bot einen Gegner, wissen Bots aus seinem Team in der Nähe Bescheid und helfen. Auch deine Schüsse holen Hilfe.
+
 ## 26.12.2026: Deine Runde in Zahlen
 
 - **Auswertung:** Neben der Tabelle am Rundenende steht jetzt, was du geschafft hast: Abschüsse, Schaden, Trefferquote, Kopftreffer, weitester Abschuss, Weg zu Fuß, stärkste Waffe, Lieblingsgegner und härtester Gegner.
