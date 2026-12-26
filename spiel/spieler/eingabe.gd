@@ -15,7 +15,9 @@ enum Taste {
 	PLATZ_2 = 512,  ## gerade gedrückt
 }
 
-const LAENGE: int = 16
+const LAENGE: int = 20
+## So genau reist der gesehene Takt über die Leitung.
+const TEILE_JE_TAKT: float = 8.0
 const NICK_MIN: float = -1.5
 const NICK_MAX: float = 1.45
 
@@ -25,6 +27,8 @@ var weg: Vector2 = Vector2.ZERO
 var gier: float = 0.0
 var nick: float = 0.0
 var tasten: int = 0
+## Takt des Servers, in dem der Spieler die anderen gerade sieht. Danach rechnet der Server Treffer zurück.
+var gesehen: float = 0.0
 
 
 func hat(taste: Taste) -> bool:
@@ -51,6 +55,7 @@ func schreibe(puffer: StreamPeerBuffer) -> void:
 	puffer.put_float(gier)
 	puffer.put_float(nick)
 	puffer.put_u16(tasten)
+	puffer.put_u32(roundi(maxf(0.0, gesehen) * TEILE_JE_TAKT))
 
 
 ## Liest und prüft eine Eingabe. Unsinnige Zahlen ergeben null.
@@ -63,6 +68,7 @@ static func lies(puffer: StreamPeerBuffer) -> Eingabe:
 	e.gier = puffer.get_float()
 	e.nick = puffer.get_float()
 	e.tasten = puffer.get_u16()
+	e.gesehen = puffer.get_u32() / TEILE_JE_TAKT
 	if not is_finite(e.gier) or not is_finite(e.nick) or absf(e.gier) > 1.0e5:
 		return null
 	e.nick = clampf(e.nick, NICK_MIN, NICK_MAX)

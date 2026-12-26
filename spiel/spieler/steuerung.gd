@@ -14,6 +14,7 @@ const ABWEICHUNG: float = 0.05
 const GEDAECHTNIS: int = 120
 const EINGABEN_JE_PAKET: int = 3
 const ANGLEICHEN: float = 14.0
+const FALLDAUER: float = 0.7
 const WIPPEN: Vector2 = Vector2(0.014, 0.016)
 ## Tasten, die nur im Moment des Drückens zählen
 const EINMAL: Dictionary[StringName, Eingabe.Taste] = {
@@ -43,6 +44,11 @@ var phase: float = 0.0
 var sicht: Sichtfeld = Sichtfeld.new()
 ## So oft musste neu gerechnet werden. Für Tests.
 var korrekturen: int = 0
+## Ausgeschieden: Der Körper steht still, bis der Server einen neuen Einstieg schickt.
+var lebt: bool = false
+var uhr: Taktuhr = Taktuhr.new()
+## Liefert die Lagen der anderen, wie sie gerade zu sehen sind: func() -> Array[Lage]
+var sichtbare: Callable
 
 var _nummer: int = 0
 var _gedrueckt: int = 0
@@ -54,6 +60,9 @@ var _auge_alt: Vector3
 var _auge_neu: Vector3
 var _versatz: Vector3 = Vector3.ZERO
 var _schwung: float = 0.0
+var _einstieg: int = 0
+var _fall: float = 0.0
+var _ruck: float = 0.0
 
 @onready var kamera: Camera3D = $Kamera
 @onready var ansicht: Waffenansicht = $Kamera/Waffenansicht
@@ -65,21 +74,49 @@ func _ready() -> void:
 	Netz.stand_erhalten.connect(_merke_stand)
 
 
-## Ab hier läuft das Spiel. Der Stand kommt vom Server.
-func beginne(neuer_spieler: Spieler, stand: Array, neuer_startwert: int, blick: Basis) -> void:
+## Ab hier gehört dieser Körper dem Spieler. Los geht es mit dem ersten Einstieg.
+func beginne(neuer_spieler: Spieler, neuer_startwert: int, wer_ist_zu_sehen: Callable) -> void:
 	spieler = neuer_spieler
 	startwert = neuer_startwert
+	sichtbare = wer_ist_zu_sehen
+
+
+## Neues Leben. Stand und Blick kommen vom Server.
+func steige_ein(einstieg: int, stand: Array, blick: float) -> void:
+	_einstieg = einstieg
+	_verlauf.clear()
+	_neuer_stand = []
+	_neue_nummer = _nummer
 	spieler.entpacke(stand)
-	gier = blick.get_euler().y
+	gier = blick
+	nick = 0.0
+	_gedrueckt = 0
+	_ruhe = Blickruhe.new()
+	_versatz = Vector3.ZERO
+	_fall = 0.0
+	_ruck = 0.0
 	_auge_neu = spieler.auge()
 	_auge_alt = _auge_neu
 	ansicht.setze(spieler.waffen.platz)
+	ansicht.show()
+	lebt = true
 	set_physics_process(true)
 	set_process(true)
 
 
+func scheide_aus() -> void:
+	lebt = false
+	set_physics_process(false)
+	ansicht.hide()
+
+
+## Ein Treffer neigt den Blick kurz um die Blickachse. Das Ziel bleibt in der Bildmitte.
+func rucke(staerke: float) -> void:
+	_ruck = staerke
+
+
 func _unhandled_input(ereignis: InputEvent) -> void:
-	if spieler == null or not bedienbar:
+	if spieler == null or not bedienbar or not lebt:
 		return
 	if ereignis is InputEventMouseMotion:
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -112,7 +149,7 @@ func _physics_process(dt: float) -> void:
 	var fall: float = -zustand.tempo.y
 	var schoss: bool = spieler.rechne(e, dt)
 	if schoss:
-		geschossen.emit(Trefferrechnung.finde(spieler, startwert))
+		geschossen.emit(Trefferrechnung.finde(spieler, startwert, sichtbare.call()))
 		nick = minf(nick + spieler.waffen.rueckstoss(zustand), Eingabe.NICK_MAX)
 	_merke(e)
 
@@ -130,6 +167,7 @@ func _sammle() -> Eingabe:
 	e.nummer = _nummer
 	e.gier = gier
 	e.nick = nick
+	e.gesehen = uhr.gezeigt
 	if bedienbar:
 		e.weg = Input.get_vector(&"links", &"rechts", &"zurueck", &"vor")
 		e.tasten = _gedrueckt
@@ -171,8 +209,9 @@ func _gehe_weiter(dt: float) -> void:
 
 
 # ---------- Abgleich mit dem Server ----------
-func _merke_stand(nummer: int, stand: Array) -> void:
-	if spieler != null and nummer > _neue_nummer:
+func _merke_stand(takt: int, nummer: int, einstieg: int, _leben: int, stand: Array, _andere: PackedByteArray) -> void:
+	uhr.melde(takt, Taktuhr.eigene_zeit())
+	if lebt and einstieg == _einstieg and not stand.is_empty() and nummer > _neue_nummer:
 		_neue_nummer = nummer
 		_neuer_stand = stand
 
@@ -219,6 +258,14 @@ func _process(dt: float) -> void:
 	if Einstellungen.kopfwippen:
 		var staerke: float = _schwung * (1.0 - 0.9 * sicht.zielen)
 		ort += blick.x * sin(phase) * WIPPEN.x * staerke + Vector3.UP * (absf(cos(phase)) - 0.6) * -WIPPEN.y * staerke
+	_ruck *= exp(-9.0 * dt)
+	blick = blick * Basis(Vector3.BACK, _ruck)
+	if not lebt:
+		# Umgefallen: Der Blick sinkt zu Boden und kippt zur Seite
+		_fall = minf(1.0, _fall + dt / FALLDAUER)
+		var k: float = pow(smoothstep(0.0, 1.0, _fall), 1.5)
+		ort.y = lerpf(ort.y, z.ort.y + 0.22, k)
+		blick = blick * Basis(Vector3.BACK, 0.9 * k)
 	kamera.global_transform = Transform3D(blick, ort)
 	ansicht.bild(dt, self, anteil)
 

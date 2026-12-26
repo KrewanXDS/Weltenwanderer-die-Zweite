@@ -31,3 +31,7 @@ func _enter_tree() -> void:
 func startplatz(nummer: int) -> Transform3D:
 	var plaetze: Array[Node] = $Startplaetze.get_children()
 	return (plaetze[nummer % plaetze.size()] as Marker3D).global_transform
+
+
+func anzahl_startplaetze() -> int:
+	return $Startplaetze.get_child_count()
