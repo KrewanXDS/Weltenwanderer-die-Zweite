@@ -1,0 +1,90 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/texturen/rauch.png" id="1"]
+
+[sub_resource type="Curve" id="weg"]
+_data = [Vector2(0, 0), 0.0, 9.0, 0, 0, Vector2(0.08, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -0.4, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="wegbild"]
+curve = SubResource("weg")
+
+[sub_resource type="Curve" id="gross"]
+_data = [Vector2(0, 0.1), 0.0, 2.2, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="grossbild"]
+curve = SubResource("gross")
+
+[sub_resource type="ParticleProcessMaterial" id="rauch"]
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -50.0
+angular_velocity_max = 50.0
+direction = Vector3(0, 0, -1)
+spread = 9.0
+initial_velocity_min = 0.6
+initial_velocity_max = 5.0
+gravity = Vector3(0, 0.15, 0)
+damping_min = 4.0
+damping_max = 6.0
+scale_min = 0.5
+scale_max = 0.95
+scale_curve = SubResource("grossbild")
+color = Color(0.5, 0.48, 0.45, 0.24)
+alpha_curve = SubResource("wegbild")
+
+[sub_resource type="StandardMaterial3D" id="rauchstoff"]
+transparency = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1")
+billboard_mode = 3
+billboard_keep_scale = true
+proximity_fade_enabled = true
+proximity_fade_distance = 0.15
+
+[sub_resource type="QuadMesh" id="rauchform"]
+material = SubResource("rauchstoff")
+
+[sub_resource type="ParticleProcessMaterial" id="funken"]
+particle_flag_align_y = true
+direction = Vector3(0, 0, -1)
+spread = 11.0
+initial_velocity_min = 5.0
+initial_velocity_max = 16.0
+gravity = Vector3(0, -9.8, 0)
+damping_min = 3.0
+damping_max = 3.0
+scale_min = 0.5
+
+[sub_resource type="StandardMaterial3D" id="funkenstoff"]
+shading_mode = 0
+albedo_color = Color(5, 3, 1.4, 1)
+
+[sub_resource type="BoxMesh" id="funkenform"]
+material = SubResource("funkenstoff")
+size = Vector3(0.002, 0.045, 0.002)
+
+[node name="Pulverrauch" type="Node3D"]
+physics_interpolation_mode = 2
+
+[node name="Rauch" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 3
+lifetime = 1.2
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+cast_shadow = 0
+process_material = SubResource("rauch")
+draw_pass_1 = SubResource("rauchform")
+
+[node name="Funken" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 4
+lifetime = 0.12
+one_shot = true
+explosiveness = 1.0
+cast_shadow = 0
+process_material = SubResource("funken")
+draw_pass_1 = SubResource("funkenform")

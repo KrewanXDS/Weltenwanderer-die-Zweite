@@ -8,8 +8,12 @@ const SPUREN: int = 3
 const SPLITTER_JE_STOFF: int = 4
 const SPUR_TEMPO: float = 420.0
 const SPUR_LAENGE: float = 7.0
+## Nur jede dritte Kugel leuchtet hell, die anderen so viel schwächer.
+const SPUR_HELL_JEDE: int = 3
+const SPUR_SCHWACH: float = 0.28
 const HUELSE: PackedScene = preload("res://waffen/huelse.tscn")
 const SPLITTER: PackedScene = preload("res://waffen/splitter.tscn")
+const PULVERRAUCH: PackedScene = preload("res://waffen/pulverrauch.tscn")
 
 enum Stoff { BETON, PAPIER, STAHL, KOERPER, HOLZ, ERDE }
 
@@ -32,11 +36,15 @@ const KLAENGE: Dictionary[Ziel.Art, StringName] = {Ziel.Art.STAHL: &"stahl", Zie
 
 var _loecher: Array[Decal] = []
 var _huelsen: Array[Huelse] = []
+var _spuren: int = 0
+var _spur_hell: StandardMaterial3D = preload("res://waffen/leuchtspur.tres")
+var _spur_schwach: StandardMaterial3D = _spur_hell.duplicate()
 
 
 ## Hält alle Einschussbilder von Anfang an im gemeinsamen Bildspeicher der Decals. Kommt dort mitten
 ## im Spiel ein neues Bild dazu, bleiben Löcher sonst unsichtbar.
 func _ready() -> void:
+	_spur_schwach.albedo_color.a *= SPUR_SCHWACH
 	for stoff: Stoff in BILDER:
 		var probe: Decal = Decal.new()
 		probe.texture_albedo = BILDER[stoff]
@@ -66,6 +74,21 @@ func zeige_schuss(strahlen: Array[Dictionary], muendung: Vector3) -> void:
 		if ziel != null and KLAENGE.has(ziel.art) and not geklungen.has(ziel.art):
 			geklungen.append(ziel.art)
 			Klang.spiele_am_ort(KLAENGE[ziel.art], strahl.ort, self, 0.0, Klang.WEITE_ENDLOS)
+
+
+## Pulverrauch und Funken vor der Mündung. menge kommt aus der Bauart der Waffe.
+func zeige_rauch(muendung: Vector3, richtung: Vector3, menge: float) -> void:
+	if menge <= 0.0 or richtung.is_zero_approx():
+		return
+	var wolke: Node3D = PULVERRAUCH.instantiate()
+	add_child(wolke)
+	var oben: Vector3 = Vector3.UP if absf(richtung.normalized().y) < 0.99 else Vector3.RIGHT
+	wolke.global_transform = Transform3D(Basis.looking_at(richtung, oben), muendung + richtung.normalized() * 0.06)
+	var rauch: GPUParticles3D = wolke.get_node("Rauch")
+	rauch.amount = roundi(2.0 + 2.0 * menge)
+	rauch.emitting = true
+	(wolke.get_node("Funken") as GPUParticles3D).emitting = true
+	get_tree().create_timer(1.8).timeout.connect(wolke.queue_free)
 
 
 ## Loch und Bewegung des Getroffenen
@@ -116,7 +139,8 @@ func _zeige_spur(von: Vector3, nach: Vector3) -> void:
 	var form: BoxMesh = BoxMesh.new()
 	form.size = Vector3(0.012, 0.012, 1.0)
 	spur.mesh = form
-	spur.material_override = preload("res://waffen/leuchtspur.tres")
+	spur.material_override = _spur_hell if _spuren % SPUR_HELL_JEDE == 0 else _spur_schwach
+	_spuren += 1
 	spur.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(spur)
 	var richtung: Vector3 = (nach - von) / weit

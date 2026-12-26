@@ -18,8 +18,10 @@ def patrone(K, x, y):
 
 
 # Maße der Hände, Erklärung in haende.py
-HAND = dict(patrone=True, kurz=True, neig=0.30, kn=0.004, hoch=-0.038, abzug=(0.002, -0.022, -0.050),
-            ellbogen=((0.18, -0.45, 0.20), (-0.25, -0.45, 0.10)), bogen=0.18)
+HAND = dict(patrone=True, kurz=True, rechts=((0.40, -0.12, -0.91), (-0.91, -0.02, -0.40), (0.034, -0.043, 0.004)), links=((0.48, -0.36, -0.80), (0.86, 0.0, 0.51), (-0.050, -0.064, -0.030)),
+            spitzen=[(0.038, y, -0.048 + k * 0.007) for k, y in enumerate((-0.056, -0.075, -0.093, -0.108))],
+            daumen=((-0.027, 0.004, -0.030), (-0.029, -0.014, -0.060)), abzug=(0.002, -0.022, -0.050),
+            ellbogen=((0.17, -0.44, 0.38), (-0.28, -0.44, 0.36)), bogen=0.12)
 
 
 def donnerhahn():

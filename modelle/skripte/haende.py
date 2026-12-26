@@ -124,6 +124,64 @@ def zeige(h, i, ziel):
     h.w[i] = [float(a) for a in best]
 
 
+def umfasse(h, i, baum, start, spitze=None, luft=0.0006):
+    """Finger von der Haltung `start` aus (Spreizung und drei Gelenke) satt um die Form legen.
+
+    Anders als greife() sucht es nur in der Nähe: So bleibt der Finger auf der Seite, auf der er beginnt.
+    spitze = Ort, zu dem die Fingerspitze außerdem zeigen soll.
+    """
+    def note(w):
+        h.w[i] = w
+        n = 0.0
+        teile = h.kapseln(i)
+        for j, (a, b, ra, rb) in enumerate(teile):
+            for k in range(1, 6):
+                t = k / 5
+                d = baum.find_nearest(a.lerp(b, t))[3] - (ra + (rb - ra) * t) - luft
+                n += (d * d if d > 0 else 25 * d * d) * (0.5, 1.0, 1.3)[j]
+        if spitze is not None:
+            n += (teile[2][1] - Vector(spitze)).length_squared * 4
+        # Mittel- und Endgelenk beugen sich beim Menschen gemeinsam
+        return n + 2e-5 * (w[3] - 0.7 * w[2]) ** 2 + 4e-5 * (w[0] - start[0]) ** 2
+
+    grenzen = ((-0.15, 0.15), (-0.4, 1.6), (0.0, 1.9), (0.0, 1.3)) if i < 4 else ((-0.9, 0.9), (-0.9, 0.9), (-0.15, 0.9), (-0.25, 0.9))
+    w, weite = list(start), 0.25
+    best = note(w)
+    while weite > 0.004:
+        besser = False
+        for a in range(4):
+            for v in (weite, -weite):
+                q = list(w)
+                q[a] = min(max(q[a] + v, grenzen[a][0]), grenzen[a][1])
+                n = note(q)
+                if n < best:
+                    best, w, besser = n, q, True
+        if not besser:
+            weite *= 0.6
+    h.w[i] = w
+    return best
+
+
+def beidhaendig(m, K, baum, ohne_abzug):
+    """Faustfeuerwaffe mit beiden Händen: Die rechte sitzt hoch am Griffrücken, ihre Finger liegen um den Griff.
+    Die linke füllt die freie Seite des Griffs, ihre Finger liegen über denen der rechten, beide Daumen zeigen nach vorn."""
+    R = richtung(*m["rechts"][:2])
+    r = Haltung(1, R, Vector(m["rechts"][2]) - R @ Vector((-0.0095, 0.003, -0.0955)), [[0, 0, 0, 0]] * 5)
+    for i in (1, 2, 3):
+        umfasse(r, i, ohne_abzug, (-0.03 * (i - 1), 0.35, 1.45, 0.9))
+    zeige(r, 0, m["abzug"])
+    umfasse(r, 4, baum, (0.2, -0.3, 0.1, 0.1), m["daumen"][0])
+    P, Q, _, _ = baue_hand(r)
+    V = [Vector(p) for p in P] + [Vector((x, z, -y)) for x, y, z in K.ecken]
+    beide = BVHTree.FromPolygons(V, [tuple(map(int, q)) for q in Q] + [tuple(i + len(P) for i in f) for f in K.flaechen])
+    L = richtung(*m["links"][:2])
+    l = Haltung(-1, L, Vector(m["links"][2]) - L @ Vector((0.0095, 0.003, -0.0955)), [[0, 0, 0, 0]] * 5)
+    for i in range(4):
+        umfasse(l, i, beide, (-0.03 * (i - 1), 0.5, 1.0, 0.7), m["spitzen"][i])
+    umfasse(l, 4, beide, (0.2, -0.3, 0.1, 0.1), m["daumen"][1])
+    return r, l
+
+
 # ---------- Abstandsfunktion ----------
 def weich(a, b, r):
     k = np.maximum(r - np.abs(a - b), 0) / r
@@ -273,8 +331,8 @@ def baue_hand(h):
     return P @ W.T + np.array(h.ort), Q, farben, stoff
 
 
-def baue_aermel(h, ellbogen, bogen, farbe=0x4B4E3E):
-    """Ärmel vom Bund zum Ellbogen mit Falten."""
+def baue_aermel(h, ellbogen, bogen, farbe=0x4B4E3E, weiter=0.012):
+    """Ärmel vom Bund zum Ellbogen mit Falten. weiter = so viel dicker ist er am Ellbogen."""
     start = np.array(h.welt(Vector((0, 0, 0.040))))
     weg = np.array(h.R @ Vector((0, 0, 1)))
     ende = np.array(ellbogen)
@@ -295,7 +353,7 @@ def baue_aermel(h, ellbogen, bogen, farbe=0x4B4E3E):
         saum = 0.0025 * float(stufe(0.0, 0.002, s) * stufe(0.016, 0.014, s))
         for k in range(n):
             a = k / n * math.tau
-            grund = 0.0385 + 0.012 * t + saum
+            grund = 0.0385 + weiter * t + saum
             # Stauchfalten vor allem innen am Bogen, sonst ruhiger Stoff
             innen_bogen = 0.35 + 0.65 * max(0.0, math.cos(a - 1.2))
             f = (0.0020 * math.sin(s * 150 + 2.6 * math.sin(a * 2 + 1.0) + 1.7 * math.sin(a * 3 + s * 20)) * innen_bogen
@@ -350,9 +408,12 @@ def eigene(name):
 
 def handmasse(name):
     """Lage der Hände: Neigung des Griffs, Fingergrundgelenk, Abzug, linke Hand am Vorderschaft.
-    kurz = Faustfeuerwaffe, die linke Hand liegt um die rechte."""
+    kurz = Faustfeuerwaffe, siehe beidhaendig(). Dort je Hand Fingerrichtung, Richtung der Handfläche und Grundgelenk
+    des Mittelfingers, dazu die Ziele der linken Fingerspitzen und beider Daumen."""
     masse = {
-        "stechling": dict(kurz=True, neig=0.28, kn=0.004, hoch=-0.040, abzug=(0.002, -0.021, -0.053), ellbogen=((0.18, -0.45, 0.20), (-0.25, -0.45, 0.10)), bogen=0.18),
+        "stechling": dict(kurz=True, rechts=((0.40, -0.12, -0.91), (-0.91, -0.02, -0.40), (0.034, -0.041, 0.008)), links=((0.48, -0.36, -0.80), (0.86, 0.0, 0.51), (-0.050, -0.062, -0.026)),
+                          spitzen=[(0.040, y, -0.046 + k * 0.007) for k, y in enumerate((-0.054, -0.073, -0.091, -0.106))],
+                          daumen=((-0.028, 0.006, -0.026), (-0.030, -0.011, -0.058)), abzug=(0.002, -0.021, -0.053), ellbogen=((0.17, -0.44, 0.38), (-0.28, -0.44, 0.36)), bogen=0.12),
         "grenzer": dict(neig=0.42),
     }
     lang = dict(kurz=False, patrone=False, kn=0.010, hoch=-0.043, abzug=(0.002, -0.014, -0.046), vorn=(-0.016, -0.004, -0.295),
@@ -364,6 +425,8 @@ def haltungen(name, K):
     m = handmasse(name)
     baum = netzbaum(K)
     ohne_abzug = netzbaum(K, ("abzug",))
+    if m["kurz"]:
+        return beidhaendig(m, K, baum, ohne_abzug)
     # Rechte Hand am Griff: Grundgelenk des Mittelfingers rechts vorn am Griff
     neig, kn = m["neig"], m["kn"]
     R = richtung((0.36, -neig * 0.55 - 0.02, -0.93), (-0.93, 0.05, -0.36))
@@ -377,29 +440,16 @@ def haltungen(name, K):
         r.ort += R @ Vector((0, -0.001, 0))
     greife(r, ohne_abzug, (1, 2, 3, 4))
     zeige(r, 0, m["abzug"])
-    # Linke Hand: Pistole um die rechte Hand, Gewehr unter den Handschutz
-    if m["kurz"]:
-        R = richtung((0.52, -0.42, -0.74), (0.8, 0.1, 0.5))
-        l = Haltung(-1, R, Vector((-0.050, -0.062, kn)) - R @ Vector((0, 0, -0.055)), [[0.03, 0.4, 0.35, 0.15], [0, 0.4, 0.35, 0.15], [-0.03, 0.4, 0.35, 0.15], [-0.06, 0.4, 0.35, 0.15], [0.1, 0, 0.05, 0.05]])
-        V, F = [], []
-        for t in (baue_hand(r),):
-            V += [Vector(p) for p in t[0]]
-            F += [tuple(int(i) for i in q) for q in t[1]]
-        n = len(V)
-        V += [Vector((x, z, -y)) for x, y, z in K.ecken]
-        F += [tuple(i + n for i in f) for f in K.flaechen]
-        ziel = BVHTree.FromPolygons(V, F)
-        schub = Vector((1, 0, -0.15)).normalized()
-    else:
-        R = richtung((0.46, 0.20, -0.86), (0.55, 0.83, 0.05))
-        l = Haltung(-1, R, Vector(m["vorn"]) - R @ Vector((0, 0, -0.055)), [[0.03, 0.25, 0.3, 0.15], [0, 0.25, 0.3, 0.15], [-0.03, 0.25, 0.3, 0.15], [-0.07, 0.25, 0.3, 0.15], [0.15, 0, 0.05, 0.05]])
-        ziel, schub = baum, Vector((0.25, 1, 0)).normalized()
+    # Linke Hand unter den Handschutz
+    R = richtung((0.46, 0.20, -0.86), (0.55, 0.83, 0.05))
+    l = Haltung(-1, R, Vector(m["vorn"]) - R @ Vector((0, 0, -0.055)), [[0.03, 0.25, 0.3, 0.15], [0, 0.25, 0.3, 0.15], [-0.03, 0.25, 0.3, 0.15], [-0.07, 0.25, 0.3, 0.15], [0.15, 0, 0.05, 0.05]])
+    schub = Vector((0.25, 1, 0)).normalized()
     for _ in range(60):
-        nah = min(ziel.find_nearest(l.welt(Vector((-p[0], p[1], p[2]))))[3] for p in ((-0.02, 0, -0.07), (0.0, 0, -0.06), (0.02, 0, -0.05), (-0.025, -0.006, -0.04), (0, 0, -0.03)))
+        nah = min(baum.find_nearest(l.welt(Vector((-p[0], p[1], p[2]))))[3] for p in ((-0.02, 0, -0.07), (0.0, 0, -0.06), (0.02, 0, -0.05), (-0.025, -0.006, -0.04), (0, 0, -0.03)))
         if nah < 0.0155:
             break
         l.ort += schub * 0.001
-    greife(l, ziel)
+    greife(l, baum)
     return r, l
 
 
@@ -420,24 +470,28 @@ def baue(name, textur, proben, ziel, figur=False):
     haende = {"rechts": (r, ellbogen[0]), "links": (l, ellbogen[1])}
     if handmasse(name)["patrone"] and not figur:
         haende[MIT_PATRONE] = (Haltung(-1, l.R, l.ort, ZANGE), ellbogen[1])
-    schreibe(name, haende, bogen, textur, proben, ziel, figur)
+    kurz = handmasse(name)["kurz"]
+    schreibe(name, haende, bogen, textur, proben, ziel, figur, lose=kurz and not figur, weiter=0.0 if kurz else 0.012)
 
 
-def schreibe(name, haende, bogen, textur, proben, ziel, figur=False, lose=False):
+def schreibe(name, haende, bogen, textur, proben, ziel, figur=False, lose=False, weiter=0.012):
     """Hände formen, backen und ausgeben. haende: Name -> (Haltung, Ort des Ellbogens)
 
-    Mit lose wird der Ärmel ein eigenes Teil „aermel“ mit den Marken gelenk und ellbogen, damit sich das
-    Handgelenk bewegen kann. Das geht nur mit einer Hand.
+    Mit lose werden die Ärmel eigene Teile „aermel_rechts“ und „aermel_links“ mit den Marken gelenk_… und ellbogen_…,
+    damit sich die Handgelenke bewegen können. Die Hand mit der Patrone teilt sich den Ärmel mit der linken.
     """
     objekte = []
     for n, (h, ellbogen) in haende.items():
         if lose:
-            objekte += [objekt(n, [baue_hand(h)]), objekt("aermel", [baue_aermel(h, ellbogen, bogen)])]
-            continue
-        objekte.append(objekt(n, [baue_hand(h)], 0.045) if figur else objekt(n, [baue_hand(h), baue_aermel(h, ellbogen, bogen)]))
+            objekte.append(objekt(n, [baue_hand(h)]))
+            if n != MIT_PATRONE:
+                objekte.append(objekt("aermel_" + n, [baue_aermel(h, ellbogen, bogen, weiter=weiter)], 0.4))
+        else:
+            objekte.append(objekt(n, [baue_hand(h)], 0.045) if figur else objekt(n, [baue_hand(h), baue_aermel(h, ellbogen, bogen, weiter=weiter)]))
         if n == MIT_PATRONE:
             # Zum Backen liegt sie abseits, sonst verschatten sich die beiden linken Hände
             objekte[-1].data.transform(Matrix.Translation((ABSEITS, 0, 0)))
+    namen = [o.name for o in objekte]
     # Alle zusammen auf eine UV-Karte backen und danach wieder trennen
     for w, o in enumerate(objekte):
         a = o.data.attributes.new("seite", "INT", "FACE")
@@ -456,7 +510,7 @@ def schreibe(name, haende, bogen, textur, proben, ziel, figur=False, lose=False)
     seite = np.empty(len(ganz.data.polygons), np.int32)
     ganz.data.attributes["seite"].data.foreach_get("value", seite)
     teile = [ganz]
-    for n in ["aermel"] if lose else list(haende)[1:]:
+    for n in namen[1:]:
         o = ganz.copy()
         o.data = ganz.data.copy()
         o.name = n
@@ -479,9 +533,10 @@ def schreibe(name, haende, bogen, textur, proben, ziel, figur=False, lose=False)
         for n, (h, _) in haende.items():
             marke("gelenk_" + n, h)
     if lose:
-        h, ellbogen = next(iter(haende.values()))
-        marke("gelenk", h)
-        marke("ellbogen", h, ellbogen)
+        for n, (h, ellbogen) in haende.items():
+            if n != MIT_PATRONE:
+                marke("gelenk_" + n, h)
+                marke("ellbogen_" + n, h, ellbogen)
     ausgeben(os.path.abspath(f"{ziel}/{datei}.glb"))
 
 

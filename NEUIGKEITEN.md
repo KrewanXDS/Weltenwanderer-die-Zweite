@@ -2,6 +2,12 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: AR-556 schießt wie früher, Pistolen liegen richtig in der Hand
+
+- **AR-556:** Beim Schießen bewegt sie sich jetzt wie im alten Weltenwanderer. Der erste Schuss nimmt sie in den Anschlag, jeder weitere drückt sie in die Schulter, und im Dauerfeuer lehnst du dich hinein. Im Visier bleibt der rote Punkt genau in der Mitte. Schaden, Streuung, Rückstoß und Schusstempo waren schon gleich und bleiben es.
+- **P9 und .44 Magnum:** Beide Hände umfassen jetzt wirklich den Griff, die Daumen liegen an der Seite statt über dem Schlitten. Die Unterarme folgen den Händen beim Schießen, Zielen und Nachladen. Der Magnum reißt nach jedem Schuss sichtbar hoch.
+- **Alle Schusswaffen:** Jede hat ihre eigene Schussbewegung aus dem alten Weltenwanderer. Aus dem Sprint kommt die Waffe beim Schuss sofort nach vorn. Vor der Mündung stehen kurz Pulverrauch und Funken, und nur noch jede dritte Leuchtspur ist hell. Das Energiegewehr raucht nicht.
+
 ## 26.12.2026: Kompass und Minikarte
 
 - **Minikarte:** Rechts oben siehst du wie im alten Weltenwanderer deine Umgebung von oben. Sie dreht sich mit deinem Blick, blaue Pfeile zeigen deine Freunde. Gegner siehst du dort nicht. Darunter steht, wo du bist, zum Beispiel „Kreuzgang“.

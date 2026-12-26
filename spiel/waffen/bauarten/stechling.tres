@@ -8,12 +8,23 @@ gewehr = false
 huefte = Vector3(0.088, -0.128, -0.38)
 auge = 0.46
 stoss = Vector4(1, 4.6, 0.9, 1.6)
+anschlag_dreh = Vector3(0, -0.03, 0.03)
+anschlag_ort = Vector3(-0.045, 0.022, -0.045)
+anschlag_halt = 0.55
+tritt = 0.16
+kipp = 1.5
+weben = 0.5
+weben_takt = 2.4
+druck = 0.16
+vorlehnen = 0.012
+zittern = 0.002
 blitz = 0.15
+rauch = 0.6
 huelse = 0.019
-hand = Vector3(-0.025, -0.05, -0.01)
+hand = Vector3(-0.0433, -0.0441, -0.0024)
 griffe = Dictionary[StringName, PackedVector3Array]({
-&"fanghebel": PackedVector3Array(-0.031, -0.04, -0.006, 0.06, 0.05, 0.05),
-&"magazin": PackedVector3Array(-0.02, -0.15, 0.03, -0.2, 0.2, 0.1)
+&"fanghebel": PackedVector3Array(-0.031, -0.04, -0.006, -0.05181, 0.01489, 0.1037),
+&"magazin": PackedVector3Array(-0.02, -0.15, 0.03, -0.3097, 0.1574, 0.1646)
 })
 verschluss = &"schlitten"
 verschluss_weg = 0.038

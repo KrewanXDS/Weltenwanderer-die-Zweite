@@ -14,6 +14,13 @@ const TIEFE: float = 0.35
 const SENKEN: float = 0.14
 const HEBEN: float = 0.34
 const BLITZDAUER: float = 0.04
+## Ellbogen vor dem Auge, aus der Hüfte und beim Zielen. Nur Waffen mit losen Ärmeln brauchen sie.
+const ELLBOGEN_RECHTS: Vector3 = Vector3(0.26, -0.56, 0.00)
+const ELLBOGEN_RECHTS_ZIELEN: Vector3 = Vector3(0.25, -0.60, -0.08)
+const ELLBOGEN_LINKS: Vector3 = Vector3(-0.20, -0.56, -0.02)
+const ELLBOGEN_LINKS_ZIELEN: Vector3 = Vector3(-0.25, -0.57, -0.10)
+## Weiter knickt das Handgelenk nicht.
+const KNICK: float = 0.6
 
 
 ## Je Platz eine
@@ -34,7 +41,7 @@ var _traege_x: Feder = Feder.new(120.0, 15.0)
 var _traege_y: Feder = Feder.new(120.0, 15.0)
 var _hub: Feder = Feder.new(130.0, 15.0)
 var _sprint: float = 0.0
-var _anschlag: float = 0.0
+var _hueftschuss: Hueftschuss = Hueftschuss.new()
 var _duck: float = 0.0
 var _seit_schuss: float = 9.0
 ## Laufende Bewegung des Messers, siehe Messerbahn
@@ -107,6 +114,7 @@ static func _vor_die_kamera(stoff: BaseMaterial3D) -> void:
 ## Zeigt diese Waffe sofort.
 func setze(platz: int) -> void:
 	_gezeigt = platz
+	_hueftschuss = Hueftschuss.new()
 	for i: int in _stuecke.size():
 		_stuecke[i].visible = i == platz
 	_punkt.visible = false
@@ -121,8 +129,10 @@ func schiesse(zielen: float) -> void:
 	_seite.tempo += s[2] * randf_range(-1.0, 1.0)
 	_rollen.tempo += s[3] * randf_range(-1.0, 1.0)
 	_seit_schuss = 0.0
-	_anschlag = maxf(_anschlag, 0.8)
-	_sprint *= 0.2
+	if _sprint > 0.08:
+		_hueftschuss.lege_an()
+		_sprint *= 0.2
+	_hueftschuss.schiesse(art(), randf())
 	var groesse: float = art().blitz * randf_range(0.8, 1.2) * lerpf(1.0, 0.7, zielen)
 	(_feuer.material_override as StandardMaterial3D).albedo_texture = _blitze.pick_random()
 	_feuer.transform = Transform3D(Basis.from_euler(Vector3(0.0, 0.0, randf() * TAU)).scaled(Vector3.ONE * groesse), _marke(&"muendung") + Vector3(0, 0, -0.03))
@@ -163,6 +173,7 @@ func bild(dt: float, wer: Steuerung, anteil: float) -> void:
 	s.bewege_teile(_plan, _plan_k, leer, _seit_schuss)
 	if _plan == null:
 		s.loese_hand(_laden)
+	_richte_aermel(s, wer.sicht.zielen)
 	_feuer.visible = _seit_schuss < BLITZDAUER
 	_feuerlicht.visible = _feuer.visible
 	_setze_leuchtpunkt(s)
@@ -212,10 +223,11 @@ func _lege_traeger(dt: float, s: Waffenmodell, wer: Steuerung, z: Bewegungszusta
 	var frei: float = 1.0 - ziel
 	var ruhig: float = 1.0 - 0.9 * ziel
 	var schwung: float = wer.schwung() if Einstellungen.kopfwippen else 0.0
-	_anschlag = maxf(0.0, _anschlag - dt * 1.6) if _seit_schuss > 0.55 else minf(1.0, _anschlag + dt * 9.0)
+	_hueftschuss.schritt(dt, s.art, _plan != null)
+	var anschlag: float = _hueftschuss.anschlag
 	var rennt: float = wer.spieler.bewegung.anlauf_anteil() if z.sprintet else 0.0
-	rennt *= (1.0 - _anschlag) * frei
-	_sprint += (rennt - _sprint) * (1.0 - exp(-11.0 * dt))
+	rennt *= (1.0 - anschlag) * frei
+	_sprint += (rennt - _sprint) * (1.0 - exp(-(22.0 if anschlag > 0.5 else 11.0) * dt))
 	_duck += (clampf((1.8 - z.hoehe) / 0.6, 0.0, 1.0) - _duck) * (1.0 - exp(-10.0 * dt))
 
 	# Beim Umsehen hinkt die Waffe leicht nach
@@ -231,7 +243,7 @@ func _lege_traeger(dt: float, s: Waffenmodell, wer: Steuerung, z: Bewegungszusta
 	var seite: float = _seite.schritt(dt)
 	var rollen: float = _rollen.schritt(dt)
 
-	var g: float = schwung * ruhig * (1.0 - 0.45 * _anschlag)
+	var g: float = schwung * ruhig * (1.0 - 0.45 * anschlag * frei)
 	var lauf: float = 1.0 + _sprint * 1.5
 	var ph: float = wer.phase
 	var atem: float = _zeit * 1.55
@@ -245,6 +257,7 @@ func _lege_traeger(dt: float, s: Waffenmodell, wer: Steuerung, z: Bewegungszusta
 	)
 	dreh += Vector3(hoch * (1.0 - 0.62 * ziel), seite * (1.0 - 0.6 * ziel), rollen * (1.0 - 0.55 * ziel))
 	dreh += Vector3(0.02, 0.045 * (1.0 - _sprint), -0.03 + _duck * 0.16) * frei
+	dreh += _hueftschuss.dreh * frei
 	# Sprint: Gewehr quer vor den Körper, Pistole nach oben
 	dreh += Vector3(-0.34, 0.88, 0.22) * _sprint if s.art.gewehr else Vector3(0.62, 0.22, 0.1) * _sprint
 	dreh += Vector3(-0.75, 0.0, 0.25) * wechsel
@@ -253,7 +266,7 @@ func _lege_traeger(dt: float, s: Waffenmodell, wer: Steuerung, z: Bewegungszusta
 	ort += Vector3(sin(ph) * 0.0085 * g * lauf, (0.6 - absf(cos(ph))) * 0.0095 * g * lauf, 0.0)
 	ort += Vector3(ty * 0.10 - _duck * 0.03, sin(atem) * 0.0022 * still + _duck * 0.018 - tx * 0.07 + hub * 0.35, 0.0)
 	ort += (Vector3(-0.075, -0.045, -0.02) if s.art.gewehr else Vector3(-0.02, -0.03, -0.02)) * _sprint
-	ort += Vector3(-0.03, 0.02, 0.03) * _anschlag * frei * (1.0 if s.art.gewehr else 0.6)
+	ort += _hueftschuss.ort
 	ort.y -= wechsel * 0.16
 
 	if s.waffe.ist_nahkampf():
@@ -268,18 +281,24 @@ func _lege_traeger(dt: float, s: Waffenmodell, wer: Steuerung, z: Bewegungszusta
 	if _laden > 0.001:
 		basis_neu *= Basis.IDENTITY.slerp(_letzte_haltung.basis.orthonormalized(), _laden)
 		ort += _letzte_haltung.origin * _laden
-	if not s.art.nach.is_empty() and _plan == null:
-		var danach: Transform3D = s.art.nachhaltung(_seit_schuss)
-		basis_neu *= Basis.IDENTITY.slerp(danach.basis, frei)
-		ort += danach.origin * frei
 	# Im Visier liegt der Visierpunkt genau auf der Blickachse, auch während der Rückstoß dreht
 	var im_visier: Vector3 = Vector3(0.0, 0.0, -s.art.auge) - basis_neu * s.marke(&"visier")
 	ort = ort.lerp(im_visier, ziel)
-	ort += basis_neu.z * zurueck * lerpf(1.0, 0.55, ziel)
+	ort.z += zurueck * lerpf(1.0, 0.65, ziel)
 	_traeger.transform = Transform3D(basis_neu, ort)
-	if s.aermel != null:
-		var ellbogen: Vector3 = Transform3D(Basis.from_euler(Messerbahn.HANDRUHE), s.art.huefte) * s.marke(&"ellbogen")
-		s.richte_aermel(_traeger.transform.affine_inverse() * ellbogen, Messerbahn.KNICK_HOECHSTENS)
+
+
+## Die Ellbogen bleiben am Körper und geben beim Rückstoß nur etwas nach, die Unterarme folgen den Händen.
+func _richte_aermel(s: Waffenmodell, zielen: float) -> void:
+	var zur_waffe: Transform3D = _traeger.transform.affine_inverse()
+	if s.waffe.ist_nahkampf():
+		var ellbogen: Vector3 = Transform3D(Basis.from_euler(Messerbahn.HANDRUHE), s.art.huefte) * s.marke(&"ellbogen_rechts")
+		s.richte_aermel(&"rechts", zur_waffe * ellbogen, Messerbahn.KNICK_HOECHSTENS)
+		return
+	var ziel: float = smoothstep(0.0, 1.0, zielen)
+	var stoss: float = clampf(_zurueck.wert + _hueftschuss.ort.z, 0.0, 0.12) * (1.0 - ziel)
+	s.richte_aermel(&"rechts", zur_waffe * (ELLBOGEN_RECHTS.lerp(ELLBOGEN_RECHTS_ZIELEN, ziel) + Vector3(0.4, 0.0, 0.8) * stoss), KNICK)
+	s.richte_aermel(&"links", zur_waffe * ELLBOGEN_LINKS.lerp(ELLBOGEN_LINKS_ZIELEN, ziel), KNICK)
 
 
 ## Der rote Punkt scheint weit vor der Waffe zu liegen: Er wandert auf dem Glas mit dem Auge.
