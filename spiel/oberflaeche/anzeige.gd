@@ -6,9 +6,8 @@ const INFO_DAUER: float = 3.0
 ## In dieser Zeit zählen Treffer auf denselben Gegner in eine Schadenszahl.
 const ZAHL_DAUER: float = 0.75
 const FOLGE_DAUER: float = 4.5
-const VERLAUF_DAUER: float = 6.0
-const VERLAUF_ZEILEN: int = 5
-const WARNUNG: Color = Color(1.0, 0.42, 0.3)
+## So viel bleibt am Rundenende rechts neben der Tabelle frei, dort steht die eigene Auswertung.
+const PLATZ_AUSWERTUNG: float = 460.0
 const EIGEN: Color = Color(1.0, 0.86, 0.5)
 
 var _info_rest: float = 0.0
@@ -24,25 +23,21 @@ var _ausgeschieden: bool = false
 @onready var fadenkreuz: Fadenkreuz = %Fadenkreuz
 @onready var schaden: Schadensanzeige = %Schaden
 @onready var _spielfeld: Control = %Spielfeld
-@onready var _waffe: Label = %Waffe
-@onready var _magazin: Label = %Magazin
-@onready var _vorrat: Label = %Vorrat
-@onready var _leben: Label = %Leben
-@onready var _balken: ProgressBar = %Balken
+@onready var _waffen: Waffenanzeige = %Waffen
+@onready var _laden: Ladeanzeige = %Laden
+@onready var _leben: Lebensanzeige = %Leben
 @onready var _info: Label = %Info
 @onready var _zahl: Label = %Zahl
-@onready var _verlauf: VBoxContainer = %Verlauf
+@onready var _verlauf: Abschussliste = %Verlauf
 @onready var _hinweis: Label = %Hinweis
 @onready var _aus: Control = %Aus
 @onready var _aus_titel: Label = %AusTitel
 @onready var _aus_zeit: Label = %AusZeit
 @onready var _tabelle: Control = %Tabelle
-@onready var _liste: GridContainer = %Liste
+@onready var _liste: Punktetabelle = %Liste
 @onready var _ergebnis: Label = %Ergebnis
 @onready var _ergebnis_zeit: Label = %ErgebnisZeit
-@onready var _uhr: Label = %Uhr
-@onready var _rang: Label = %Rang
-@onready var _teamstand: Control = %Teamstand
+@onready var _stand: Rundenstand = %Stand
 @onready var _mitte: Control = %Mitte
 @onready var _handgriff: Label = %Handgriff
 
@@ -53,9 +48,7 @@ func _ready() -> void:
 	_aus.hide()
 	_tabelle.hide()
 	_spielfeld.hide()
-	_teamstand.hide()
-	(%Wir as Label).modulate = Mitspieler.FREUND
-	(%Gegner as Label).modulate = Mitspieler.GEGNER
+	_stand.hide()
 	fadenkreuz.hide()
 	Sitzung.leute_geaendert.connect(_merke_leute)
 	Sitzung.raum_geaendert.connect(_zeige_punkte)
@@ -106,25 +99,8 @@ func zeige_schaden(hoehe: int, von: Vector3) -> void:
 	schaden.zeige(hoehe, von)
 
 
-func melde_ausgeschaltet(taeter: int, opfer: int, kopf: bool, platz: int) -> void:
-	var waffe: Waffendaten = Waffenregel.WAFFEN[clampi(platz, 0, Waffenregel.WAFFEN.size() - 1)]
-	var zeile: HBoxContainer = HBoxContainer.new()
-	zeile.alignment = BoxContainer.ALIGNMENT_END
-	zeile.add_theme_constant_override(&"separation", 14)
-	for teil: Array in [
-		[Sitzung.name_von(taeter), farbe_von(taeter)], [waffe.anzeigename + (", Kopf" if kopf else ""), Color.WHITE], [Sitzung.name_von(opfer), farbe_von(opfer)]
-	]:
-		var wort: Label = Label.new()
-		wort.label_settings = _info.label_settings
-		wort.text = teil[0]
-		wort.modulate = teil[1]
-		zeile.add_child(wort)
-	_verlauf.add_child(zeile)
-	if _verlauf.get_child_count() > VERLAUF_ZEILEN:
-		_verlauf.get_child(0).free()
-	var weg: Tween = zeile.create_tween()
-	weg.tween_property(zeile, "modulate:a", 0.0, 0.5).set_delay(VERLAUF_DAUER)
-	weg.tween_callback(zeile.queue_free)
+func melde_ausgeschaltet(taeter: int, opfer: int, kopf: bool, waffe: int) -> void:
+	_verlauf.melde(taeter, opfer, Waffenregel.WAFFEN[clampi(waffe, 0, Waffenregel.WAFFEN.size() - 1)], kopf)
 
 
 ## Man selbst golden, Freunde blau, Gegner rot. Ohne Teams sind alle anderen weiß.
@@ -159,11 +135,10 @@ func bild(dt: float, runde: Runde) -> void:
 	var wer: Steuerung = runde.steuerung
 	_spielfeld.show()
 	fadenkreuz.visible = not _ausgeschieden
-	_zeige_waffe(wer.spieler.waffen)
-	_leben.text = str(runde.leben)
-	_leben.modulate = WARNUNG if runde.leben <= 35 else Color.WHITE
-	_balken.value = runde.leben
-	_balken.modulate = _leben.modulate
+	_waffen.zeige(wer.spieler.waffen)
+	_laden.visible = not _ausgeschieden
+	_laden.zeige(wer.spieler.waffen)
+	_leben.zeige(runde.leben)
 	schaden.bild(dt, wer.kamera.global_transform, 1.0 - runde.leben / Teilnehmer.LEBEN)
 	_info_rest = maxf(0.0, _info_rest - dt)
 	_info.modulate.a = clampf(_info_rest * 2.0, 0.0, 1.0)
@@ -185,12 +160,8 @@ func bild(dt: float, runde: Runde) -> void:
 func _zeige_rundenstand(bedienbar: bool) -> void:
 	var vorbei: bool = Sitzung.phase() == Spielserver.Phase.ENDE
 	var rest: float = Sitzung.restzeit()
-	_uhr.visible = rest >= 0.0 and not vorbei
-	_uhr.text = zeit(minf(rest, Sitzung.spielart().dauer) if Sitzung.startsignal() != 0.0 else rest)
-	_uhr.modulate = WARNUNG if rest < 30.0 else Color.WHITE
-	var teams: bool = Sitzung.mit_teams()
-	_rang.visible = _uhr.visible and not teams
-	_teamstand.visible = _uhr.visible and teams
+	_stand.visible = rest >= 0.0 and not vorbei
+	_stand.zeige_uhr(minf(rest, Sitzung.spielart().dauer) if Sitzung.startsignal() != 0.0 else rest)
 	# Erst steht groß da, wer gewonnen hat, danach kommt die Tabelle
 	var ehrung: bool = vorbei and rest > Sitzung.spielart().tabelle
 	_zeige_mitte(ehrung)
@@ -198,6 +169,8 @@ func _zeige_rundenstand(bedienbar: bool) -> void:
 	_ergebnis_zeit.visible = vorbei
 	_ergebnis_zeit.text = "Zurück ins Lager in %d" % ceili(rest)
 	_tabelle.visible = (vorbei and not ehrung) or (Input.is_action_pressed(&"tabelle") and bedienbar)
+	_tabelle.offset_left = -PLATZ_AUSWERTUNG * 0.5 if vorbei else 0.0
+	_tabelle.offset_right = _tabelle.offset_left
 	if vorbei:
 		_ergebnis.text = endstand()
 		_aus.hide()
@@ -225,11 +198,9 @@ func _zeige_handgriff(runde: Runde) -> void:
 
 
 func _zeige_punkte() -> void:
-	if not Sitzung.mit_teams():
-		return
-	(%Wir as Label).text = "Wir  %d" % punkte()[0]
-	(%Gegner as Label).text = "%d  Gegner" % punkte()[1]
-	(%Bis as Label).text = "bis %d" % Sitzung.spielart().abschuesse
+	if Sitzung.spielart() != null:
+		_stand.zeige_stand(Sitzung.spielart(), Sitzung.leute, Sitzung.nr, punkte())
+		_liste.fuelle()
 
 
 ## Punkte des eigenen und des anderen Teams
@@ -268,29 +239,6 @@ static func ergebnis(sieger: int, ich: int, name_sieger: String) -> String:
 	return "Du hast gewonnen" if sieger == ich else "%s hat gewonnen" % name_sieger
 
 
-## Eigene Abschüsse und die des Besten unter den anderen
-static func rang(leute: Array, ich: int, ziel: int) -> String:
-	var teile: PackedStringArray = []
-	var andere: Array = leute.filter(func(t: Array) -> bool: return t[Teilnehmer.Spalte.NR] != ich and t[Teilnehmer.Spalte.DRIN])
-	for t: Array in leute:
-		if t[Teilnehmer.Spalte.NR] == ich:
-			teile.append("Du %d" % t[Teilnehmer.Spalte.ABSCHUESSE])
-	if not andere.is_empty():
-		andere.sort_custom(Spielart.vor)
-		teile.append("%s %d" % [andere[0][Teilnehmer.Spalte.NAME], andere[0][Teilnehmer.Spalte.ABSCHUESSE]])
-	if ziel > 0:
-		teile.append("Ziel %d" % ziel)
-	return "     ".join(teile)
-
-
-func _zeige_waffe(waffen: Waffenregel) -> void:
-	_waffe.text = waffen.waffe().anzeigename
-	_magazin.text = str(waffen.magazine[waffen.platz])
-	_magazin.modulate = WARNUNG if waffen.magazine[waffen.platz] * 4 <= waffen.waffe().magazin else Color.WHITE
-	var vorrat: String = "∞" if waffen.vorrat_endlos else str(waffen.vorraete[waffen.platz])
-	_vorrat.text = "lädt nach" if waffen.laedt() else "/ " + vorrat
-
-
 ## Die Zahl steht rechts neben dem Kopf des Getroffenen und steigt leicht auf.
 func _zeige_zahl(dt: float, kamera: Camera3D) -> void:
 	_zahl_rest = maxf(0.0, _zahl_rest - dt)
@@ -311,32 +259,4 @@ func _merke_leute() -> void:
 	var einladung: PackedStringArray = Sitzung.einladung() if Sitzung.leute.size() < 2 else PackedStringArray()
 	_hinweis.visible = not einladung.is_empty()
 	_hinweis.text = "Noch ist niemand da. Freunde treten bei mit\n" + "\n".join(einladung)
-	for kind: Node in _liste.get_children():
-		kind.queue_free()
-	for titel: String in ["Name", "Abschüsse", "Tode", "Ping"]:
-		_schreibe_zelle(titel, Color(1, 1, 1, 0.55))
-	var art: Spielart = Sitzung.spielart()
-	_rang.text = rang(Sitzung.leute, Sitzung.nr, art.abschuesse if art != null else 0)
-	var leute: Array = Sitzung.leute.filter(func(t: Array) -> bool: return t[Teilnehmer.Spalte.DRIN])
-	# Das eigene Team steht oben
-	leute.sort_custom(func(a: Array, b: Array) -> bool:
-		if a[Teilnehmer.Spalte.TEAM] != b[Teilnehmer.Spalte.TEAM]:
-			return a[Teilnehmer.Spalte.TEAM] == Sitzung.team()
-		return Spielart.vor(a, b))
 	_zeige_punkte()
-	for t: Array in leute:
-		var farbe: Color = farbe_von(t[Teilnehmer.Spalte.NR])
-		for wert: Variant in [t[1], t[2], t[3], "Bot" if t[Teilnehmer.Spalte.BOT] else "%d ms" % t[4]]:
-			_schreibe_zelle(str(wert), farbe)
-
-
-func _schreibe_zelle(text: String, farbe: Color) -> void:
-	var zelle: Label = Label.new()
-	zelle.text = text
-	zelle.modulate = farbe
-	zelle.custom_minimum_size.x = 110
-	if _liste.get_child_count() % 4 == 0:
-		zelle.custom_minimum_size.x = 260
-	else:
-		zelle.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_liste.add_child(zelle)
