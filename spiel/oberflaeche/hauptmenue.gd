@@ -58,7 +58,7 @@ func _ready() -> void:
 	_lager.am_portal.connect(func() -> void:
 		_am_portal = true
 		_springe())
-	_lager.zeige_waffe(Einstellungen.startwaffe)
+	_lager.zeige_waffe(Waffenregel.STANDARD[Einstellungen.startwaffe])
 	(%Einstellungen as Control).hide()
 	_melde("")
 	_zeige_raum()
@@ -302,7 +302,7 @@ func _faerbe(farbe: Color) -> void:
 
 
 func _waehle_waffe(platz: int) -> void:
-	_lager.zeige_waffe(platz)
+	_lager.zeige_waffe(Waffenregel.STANDARD[platz])
 	if _in_gruppe():
 		Netz.waehle_waffe(platz)
 	else:
@@ -313,7 +313,7 @@ func _waehle_waffe(platz: int) -> void:
 func _zeige_leute() -> void:
 	if geht:
 		return
-	var da: Array = [[Sitzung.nr, Einstellungen.startwaffe]]
+	var da: Array = [[Sitzung.nr, Waffenregel.STANDARD[Einstellungen.startwaffe]]]
 	if _in_gruppe():
 		for t: Array in Sitzung.leute:
 			if t[Teilnehmer.Spalte.NR] != Sitzung.nr and not t[Teilnehmer.Spalte.DRIN]:

@@ -58,7 +58,8 @@ var _neue_welt: bool = false
 var _offen: float = 0.0
 var _gang: float = -1.0
 var _gangfahrt: Tween
-var _waffen: Array[Waffenmodell] = []
+## Schon einmal gezeigte Waffen, nach ihrer Nummer
+var _waffen: Dictionary[int, Waffenmodell] = {}
 var _drehung: float = 0.0
 
 @onready var kamera: Camera3D = $Kamera
@@ -79,16 +80,7 @@ func _ready() -> void:
 	($Modell/berg as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	($Modell/gras as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_jetzt = ORTE[ort].duplicate()
-	for platz: int in Waffenregel.WAFFEN.size():
-		var w: Waffenmodell = Waffenmodell.baue(platz, "waffen/haende_")
-		w.rechts.hide()
-		w.links.hide()
-		w.hide()
-		if not w.art.gewehr:
-			w.scale = Vector3.ONE * GROSS_PISTOLE
-		_werkbank.add_child(w)
-		_waffen.append(w)
-	zeige_waffe(0)
+	zeige_waffe(Waffenregel.STANDARD[0])
 
 
 func _process(dt: float) -> void:
@@ -153,7 +145,7 @@ static func punkt(winkel: float, a: float, s: float = 0.0, h: float = 0.0) -> Ve
 
 
 # ---------- Leute ----------
-## leute: [nr, waffe] in der Reihenfolge der Plätze, der eigene Eintrag zuerst.
+## leute: [nr, Nummer der Waffe] in der Reihenfolge der Plätze, der eigene Eintrag zuerst.
 func zeige_leute(leute: Array) -> void:
 	var gewollt: Array = leute.slice(0, PLAETZE.size() + 1)
 	var nummern: Array = gewollt.map(func(t: Array) -> int: return t[0])
@@ -180,7 +172,7 @@ func zeige_leute(leute: Array) -> void:
 			_da[nr] = b
 		b.platz = platz
 		b.lage.nr = nr
-		b.lage.platz = clampi(gewollt[i][1], 0, Waffenregel.WAFFEN.size() - 1)
+		b.lage.waffe = gewollt[i][1]
 
 
 ## Wo das Namensschild einer Figur steht, in Bildpunkten. Vector2.INF, wenn sie nicht zu sehen ist.
@@ -271,7 +263,15 @@ func _bewege_portal(dt: float) -> void:
 
 
 # ---------- Werkbank ----------
-func zeige_waffe(platz: int) -> void:
-	for i: int in _waffen.size():
-		_waffen[i].visible = i == platz
+func zeige_waffe(nr: int) -> void:
+	if not _waffen.has(nr):
+		var w: Waffenmodell = Waffenmodell.baue(nr, Waffenmodell.HAENDE_ICH)
+		w.rechts.hide()
+		w.links.hide()
+		if not w.art.gewehr:
+			w.scale = Vector3.ONE * GROSS_PISTOLE
+		_werkbank.add_child(w)
+		_waffen[nr] = w
+	for i: int in _waffen:
+		_waffen[i].visible = i == nr
 	_drehung = 0.0

@@ -39,10 +39,13 @@ func _ready() -> void:
 
 
 func zeige(waffen: Waffenregel) -> void:
-	while _uebrige.size() < waffen.magazine.size():
+	while _uebrige.size() < waffen.traegt.size():
 		_uebrige.append(_baue_zeile(_uebrige.size()))
 	for i: int in _uebrige.size():
-		_uebrige[i].visible = i != waffen.platz
+		_uebrige[i].visible = i != waffen.platz and i < waffen.traegt.size()
+		if not _uebrige[i].visible:
+			continue
+		(_uebrige[i].get_child(1) as TextureRect).texture = Waffensymbole.bild(Waffenregel.WAFFEN[waffen.traegt[i]].kennung)
 		var anzahl: Label = _uebrige[i].get_child(2)
 		anzahl.text = str(waffen.magazine[i])
 		anzahl.modulate = Anzeigestil.LEER if waffen.magazine[i] == 0 else Color.WHITE
@@ -68,7 +71,7 @@ func _baue_zeile(platz: int) -> Control:
 	zeile.modulate.a = 0.78
 	zeile.add_child(Anzeigestil.wort(str(platz + 1)))
 	(zeile.get_child(0) as Label).modulate = Color(Anzeigestil.LEISE, 0.75)
-	zeile.add_child(Anzeigestil.bild(Waffensymbole.bild(Waffenregel.WAFFEN[platz].kennung), Vector2(72, 30)))
+	zeile.add_child(Anzeigestil.bild(null, Vector2(72, 30)))
 	var anzahl: Label = Anzeigestil.wort("", Anzeigestil.NORMAL)
 	anzahl.custom_minimum_size.x = 34
 	anzahl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

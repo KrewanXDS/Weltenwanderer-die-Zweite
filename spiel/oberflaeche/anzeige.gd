@@ -99,8 +99,8 @@ func zeige_schaden(hoehe: int, von: Vector3) -> void:
 	schaden.zeige(hoehe, von)
 
 
-func melde_ausgeschaltet(taeter: int, opfer: int, kopf: bool, platz: int) -> void:
-	_verlauf.melde(taeter, opfer, Waffenregel.WAFFEN[clampi(platz, 0, Waffenregel.WAFFEN.size() - 1)], kopf)
+func melde_ausgeschaltet(taeter: int, opfer: int, kopf: bool, waffe: int) -> void:
+	_verlauf.melde(taeter, opfer, Waffenregel.WAFFEN[clampi(waffe, 0, Waffenregel.WAFFEN.size() - 1)], kopf)
 
 
 ## Man selbst golden, Freunde blau, Gegner rot. Ohne Teams sind alle anderen weiß.

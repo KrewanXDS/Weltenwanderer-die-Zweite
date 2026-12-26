@@ -78,3 +78,15 @@ func test_team_und_punkte_im_bild() -> void:
 func test_jede_waffe_hat_einen_umriss() -> void:
 	for waffe: Waffendaten in Waffenregel.WAFFEN:
 		pruefe(Waffensymbole.bild(waffe.kennung) != null, "%s hat einen Umriss" % waffe.anzeigename)
+
+
+func test_zeigt_die_getragenen_waffen() -> void:
+	var anzeige: Waffenanzeige = Waffenanzeige.new()
+	add_child(anzeige)
+	var w: Waffenregel = Waffenregel.new([2, 5] as Array[int])
+	w.platz = 1
+	anzeige.zeige(w)
+	pruefe((anzeige.get_child(0).get_child(1) as TextureRect).texture == Waffensymbole.bild(Waffenregel.WAFFEN[2].kennung), "die andere Waffe steht klein darüber")
+	pruefe(anzeige.get_child(0).visible and not anzeige.get_child(1).visible, "die Waffe in der Hand steht nur groß da")
+	pruefe(anzeige.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Waffenregel.WAFFEN[5].anzeigename), "mit ihrem Namen")
+	anzeige.free()
