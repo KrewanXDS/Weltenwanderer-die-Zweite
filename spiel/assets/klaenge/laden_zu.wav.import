@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://p3nh1jduwy4x"
-path="res://.godot/imported/kammer_auf.wav-f8f566c378708483a912ca8c56dafa7a.sample"
+uid="uid://bfpiriumkngxo"
+path="res://.godot/imported/laden_zu.wav-18ac243e79e0c510398e134de18e2f8c.sample"
 
 [deps]
 
-source_file="res://assets/klaenge/kammer_auf.wav"
-dest_files=["res://.godot/imported/kammer_auf.wav-f8f566c378708483a912ca8c56dafa7a.sample"]
+source_file="res://assets/klaenge/laden_zu.wav"
+dest_files=["res://.godot/imported/laden_zu.wav-18ac243e79e0c510398e134de18e2f8c.sample"]
 
 [params]
 

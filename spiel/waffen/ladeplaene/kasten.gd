@@ -5,9 +5,9 @@ const DECKELWINKEL: float = -1.25
 
 
 func klaenge() -> Dictionary[float, StringName]:
-	var liste: Dictionary[float, StringName] = {0.1: &"deckel_auf", 0.23: &"kasten_raus", 0.49: &"kasten_rein", 0.69: &"deckel_zu"}
+	var liste: Dictionary[float, StringName] = {0.1: &"laden_auf", 0.23: &"laden_raus", 0.49: &"laden_rein", 0.69: &"laden_zu"}
 	if not taktisch:
-		liste[0.8] = &"durchladen_kasten"
+		liste[0.8] = &"laden_durchladen"
 	return liste
 
 

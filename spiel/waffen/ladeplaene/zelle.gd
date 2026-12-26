@@ -3,7 +3,7 @@ extends Ladeplan
 
 
 func klaenge() -> Dictionary[float, StringName]:
-	return {0.13: &"zelle_raus", 0.51: &"zelle_rein", 0.62: &"zelle_laedt"}
+	return {0.13: &"laden_raus", 0.51: &"laden_rein", 0.62: &"laden_energie"}
 
 
 func haltung(k: float) -> Transform3D:

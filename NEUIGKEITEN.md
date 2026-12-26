@@ -10,7 +10,7 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **XM-E1:** Energiegewehr mit Zelle statt Magazin.
 - **Ausrüstung wählen:** Im Hauptmenü und in der Pause suchst du dir aus, womit du spielst. Zur Wahl stehen die fünf Ausrüstungen aus dem alten Weltenwanderer und drei neue: Scharfschütze, Jäger und Prototyp. In einer laufenden Runde gilt die Wahl ab dem nächsten Einstieg.
 - **Bots:** tragen jetzt auch verschiedene Ausrüstungen.
-- **Klang:** Alle Schüsse und Handgriffe stammen aus echten Aufnahmen.
+- **Klang:** Die vier Waffen klingen beim Schießen und Nachladen genau wie im alten Weltenwanderer.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
 ## 26.12.2026: Vier Waffen für die Nähe

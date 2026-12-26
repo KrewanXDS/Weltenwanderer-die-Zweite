@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://ug2vvs74mthr"
-path="res://.godot/imported/deckel_zu.wav-de6a06e5a8716bb5ab2f337af127c826.sample"
+uid="uid://c6o6ape4ooccp"
+path="res://.godot/imported/laden_auf.wav-46738855196825324a95514c9f7d3231.sample"
 
 [deps]
 
-source_file="res://assets/klaenge/deckel_zu.wav"
-dest_files=["res://.godot/imported/deckel_zu.wav-de6a06e5a8716bb5ab2f337af127c826.sample"]
+source_file="res://assets/klaenge/laden_auf.wav"
+dest_files=["res://.godot/imported/laden_auf.wav-46738855196825324a95514c9f7d3231.sample"]
 
 [params]
 
