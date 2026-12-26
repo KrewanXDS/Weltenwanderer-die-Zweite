@@ -13,11 +13,6 @@ import numpy as np
 RATE = 44100
 ZIEL = Path(__file__).resolve().parent.parent / "spiel/assets/klaenge"
 FASSUNGEN = 3
-# Regler im alten Spiel ab Werk (Gesamt 0,78 · 0,8², Waffen 1, eigene Geräusche 0,8²), geteilt durch unseren Gesamtregler
-WAFFEN = 0.62
-EIGENE = 0.40
-# Unser Spiel gibt Klänge der eigenen Waffe 6 dB leiser aus
-ZIEHEN = 2.0
 
 
 def filtere(x, art, f, guete):
@@ -77,11 +72,11 @@ def mische(*teile):
 
 
 KLAENGE = {
-    "messer_hieb": lambda z: WAFFEN * luftzug(z, 0.2, 2600),
-    "messer_stich": lambda z: WAFFEN * luftzug(z, 0.3, 1700),
-    "messer_treffer": lambda z: EIGENE * mische(klick(z, 420, 0.12, 0.9, "lowpass"), klick(z, 2400, 0.06, 0.3, guete=1, spaeter=0.01)),
-    "messer_wand": lambda z: EIGENE * mische(klick(z, 3400, 0.05, 0.5, guete=4), ton(2100, 0.16, "triangle", 0.05, 0.92)),
-    "messer_ziehen": lambda z: ZIEHEN * EIGENE * mische(
+    "messer_hieb": lambda z: luftzug(z, 0.2, 2600),
+    "messer_stich": lambda z: luftzug(z, 0.3, 1700),
+    "messer_treffer": lambda z: mische(klick(z, 420, 0.12, 0.9, "lowpass"), klick(z, 2400, 0.06, 0.3, guete=1, spaeter=0.01)),
+    "messer_wand": lambda z: mische(klick(z, 3400, 0.05, 0.5, guete=4), ton(2100, 0.16, "triangle", 0.05, 0.92)),
+    "messer_ziehen": lambda z: mische(
         klick(z, 5200, 0.09, 0.16, guete=3), ton(3300, 0.14, "sine", 0.018, 1.15), klick(z, 1800, 0.04, 0.2, guete=1.5, spaeter=0.16)),
 }
 

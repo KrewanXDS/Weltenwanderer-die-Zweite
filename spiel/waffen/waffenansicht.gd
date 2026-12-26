@@ -162,7 +162,8 @@ func _fuehre_wechsel(dt: float, platz: int) -> void:
 	if platz != _gezeigt and _wechsel >= SENKEN:
 		_wechsel = 0.0 if _wechsel >= SENKEN + HEBEN else SENKEN - clampf(_wechsel - SENKEN, 0.0, SENKEN)
 		_seit_hieb = 9.0
-		klang.emit(&"messer_ziehen" if _stuecke[platz].waffe.ist_nahkampf() else &"waffe_ziehen")
+		if _stuecke[platz].waffe.ist_nahkampf():
+			klang.emit(&"messer_ziehen")
 	_wechsel += dt
 	if platz != _gezeigt and _wechsel >= SENKEN:
 		setze(platz)
