@@ -240,7 +240,7 @@ Version 3.0 ist seit dem 26.12.2026 im alten Spiel veröffentlicht. `SPIELREGELN
 | Zwölf Waffenaufsätze, nie mehr Schaden | Stufe 12. Das Waffenmodell bekommt dafür feste Ansatzpunkte |
 | Inventarfenster, Aufträge, Händler, Rückkehrportal, Lieferungen, mehr Truhen | mehr Truhen in Stufe 11, der Rest in Stufe 12 |
 | Basislager-Menü | erledigt in Stufe 4 |
-| Rundenauswertung | Stufe 6 |
+| Rundenauswertung | erledigt in Stufe 6. Der Server zählt mit (`server/rundenwerte.gd`), Rekorde liegen beim Spieler (`kern/rekorde.gd`) |
 | Kartenabstimmung, Reisepass | Stufe 10 |
 | Musik | im Lager, am Portal und zum Rundenende seit Stufe 4. Eine Karte bekommt ihr eigenes Stück, sobald `assets/musik/welt_<id>.ogg` da ist |
 | Waffen-Skins, Erzähler | nicht geplant |
