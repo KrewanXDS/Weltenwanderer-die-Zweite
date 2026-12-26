@@ -4,11 +4,15 @@ extends Node3D
 ## und spielt seine Schüsse und Geräusche.
 
 signal hat_geschossen(wer: Mitspieler, schuss: Dictionary)
+## laut = 0 bis 1 am Ohr, für die Geräusch-Anzeige
+signal zu_hoeren(wer: Mitspieler, art: Geraeuschanzeige.Art, laut: float)
 
 const FIGUR: PackedScene = preload("res://figur/figur.tscn")
 ## Fehlen neue Bilder, geht es höchstens so viele Takte geradeaus weiter.
 const WEITER: float = 6.0
 const HOERWEITE: float = 45.0
+## So viel kräftiger zeigt die Geräusch-Anzeige Schritte, wie im alten Spiel.
+const SCHRITT_LAUT: float = 1.6
 const FREUND: Color = Color("6fb6ff")
 const GEGNER: Color = Color("ff8470")
 
@@ -91,6 +95,7 @@ func zeige(takt: float, dt: float) -> void:
 		_durchladen_in -= dt
 		if _durchladen_in <= 0.0 and lage.hat(Lage.Merkmal.LEBT):
 			Klang.spiele_am_ort(figur.bauart().verschluss_klang, lage.ort + Vector3.UP * 1.2, self, linear_to_db(0.9), Klang.WEITE_LADEN)
+			_melde_laden(get_viewport().get_camera_3d().global_position.distance_to(lage.ort) if get_viewport().get_camera_3d() != null else INF)
 	while not _schuesse.is_empty() and _schuesse[0].takt <= takt:
 		var schuss: Dictionary = _schuesse.pop_front()
 		if not schuss.has("hieb"):
@@ -103,7 +108,8 @@ func zeige(takt: float, dt: float) -> void:
 
 func _spiele_geraeusche(alt: Lage, phase: float) -> void:
 	var kamera: Camera3D = get_viewport().get_camera_3d()
-	if not lage.hat(Lage.Merkmal.LEBT) or kamera == null or kamera.global_position.distance_to(lage.ort) > HOERWEITE:
+	var weit: float = kamera.global_position.distance_to(lage.ort) if kamera != null else INF
+	if not lage.hat(Lage.Merkmal.LEBT) or weit > HOERWEITE:
 		_lade_k = lage.laden
 		return
 	var tempo: float = Vector2(lage.tempo.x, lage.tempo.z).length()
@@ -111,10 +117,16 @@ func _spiele_geraeusche(alt: Lage, phase: float) -> void:
 	if tempo > 0.8 and lage.hat(Lage.Merkmal.AM_BODEN) and floori(phase / PI) != floori(figur.schrittphase / PI):
 		var staerke: float = clampf(tempo / 7.7, 0.15, 1.0) * (1.0 if lage.hoehe > 1.5 else 0.45)
 		Klang.spiele_am_ort(&"schritt_fremd", lage.ort, self, linear_to_db(staerke), Klang.WEITE_SCHRITT * staerke)
+		zu_hoeren.emit(self, Geraeuschanzeige.Art.SCHRITT, SCHRITT_LAUT * staerke * Klang.abfall(weit, Klang.WEITE_SCHRITT * staerke))
 	if lage.laden >= 0.0:
 		var plan: Ladeplan = Ladeplan.fuer(Waffenregel.WAFFEN[lage.waffe], lage.hat(Lage.Merkmal.PATRONEN))
 		var liste: Dictionary[float, StringName] = plan.klaenge()
 		for punkt: float in liste:
 			if punkt > _lade_k and punkt <= lage.laden:
 				Klang.spiele_am_ort(liste[punkt], lage.ort + Vector3.UP * 1.2, self, linear_to_db(0.9), Klang.WEITE_LADEN)
+				_melde_laden(weit)
 	_lade_k = lage.laden
+
+
+func _melde_laden(weit: float) -> void:
+	zu_hoeren.emit(self, Geraeuschanzeige.Art.NACHLADEN, 0.9 * Klang.abfall(weit, Klang.WEITE_LADEN))

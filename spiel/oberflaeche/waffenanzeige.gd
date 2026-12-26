@@ -2,6 +2,8 @@ class_name Waffenanzeige
 extends VBoxContainer
 ## Unten rechts: die Waffe in der Hand groß mit Umriss, Magazin und Vorrat, darüber klein die übrigen.
 
+const PLAETZE: Array[StringName] = [&"platz_1", &"platz_2", &"platz_3"]
+
 var _uebrige: Array[Control] = []
 var _hand_bild: TextureRect = Anzeigestil.bild(null, Vector2(146, 62))
 var _hand_name: Label = Anzeigestil.wort("")
@@ -45,6 +47,7 @@ func zeige(waffen: Waffenregel) -> void:
 		_uebrige[i].visible = i != waffen.platz and i < waffen.traegt.size()
 		if not _uebrige[i].visible:
 			continue
+		(_uebrige[i].get_child(0) as Label).text = Tastenbelegung.name_von(PLAETZE[i]) if i < PLAETZE.size() else ""
 		(_uebrige[i].get_child(1) as TextureRect).texture = Waffensymbole.bild(Waffenregel.WAFFEN[waffen.traegt[i]].kennung)
 		var anzahl: Label = _uebrige[i].get_child(2)
 		anzahl.text = "" if Waffenregel.WAFFEN[waffen.traegt[i]].ist_nahkampf() else str(waffen.magazine[i])
@@ -72,7 +75,7 @@ func _baue_zeile(platz: int) -> Control:
 	var zeile: BoxContainer = Anzeigestil.reihe(10)
 	zeile.alignment = BoxContainer.ALIGNMENT_END
 	zeile.modulate.a = 0.78
-	zeile.add_child(Anzeigestil.wort(str(platz + 1)))
+	zeile.add_child(Anzeigestil.wort(""))
 	(zeile.get_child(0) as Label).modulate = Color(Anzeigestil.LEISE, 0.75)
 	zeile.add_child(Anzeigestil.bild(null, Vector2(72, 30)))
 	var anzahl: Label = Anzeigestil.wort("", Anzeigestil.NORMAL)

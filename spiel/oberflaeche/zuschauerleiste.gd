@@ -63,7 +63,6 @@ func _ready() -> void:
 		zeile.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		kampf.add_child(zeile)
 
-	_tasten.text = "A und D oder Klick: wechseln"
 	_tasten.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_weiter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_weiter.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -75,6 +74,7 @@ func _ready() -> void:
 func zeige(lage: Lage, leben: int, stelle: int, anzahl: int, rest: float) -> void:
 	var zeile: Array = Sitzung.zeile_von(lage.nr)
 	_name.text = Sitzung.name_von(lage.nr)
+	_tasten.text = Tastenbelegung.beschrifte("{links} und {rechts} oder {feuer}: wechseln")
 	_name.modulate = Anzeige.farbe_von(lage.nr)
 	_wahl.text = "Du siehst zu" if stelle < 0 or anzahl < 2 else "%s %d von %d" % ["Mitspieler" if Sitzung.ist_freund(lage.nr) else "Spieler", stelle + 1, anzahl]
 	_balken.value = leben

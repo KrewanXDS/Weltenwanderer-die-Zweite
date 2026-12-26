@@ -33,6 +33,7 @@ func _ready() -> void:
 		Aktualisierer.raeume_im_hintergrund_auf(get_tree())
 	Einstellungen.lade()
 	Einstellungen.wende_an()
+	Tastenbelegung.lade()
 	Bilanz.lade()
 	Knopfklang.schalte_ein(get_tree())
 	Titelkarte.faellig = Startargumente.wert(Hauptmenue.ARG_VERBINDE).is_empty()

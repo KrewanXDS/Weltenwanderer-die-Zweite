@@ -160,12 +160,17 @@ func _unhandled_input(ereignis: InputEvent) -> void:
 
 
 func _drehe(maus: Vector2) -> void:
-	var je_punkt: float = MAUS * Einstellungen.empfindlichkeit
-	if spieler.waffen.zielt:
-		var faktor: float = Einstellungen.empfindlichkeit_fernrohr if spieler.waffen.waffe().fernrohr else Einstellungen.empfindlichkeit_zielen
-		je_punkt *= faktor / spieler.waffen.waffe().zoom
+	var waffe: Waffendaten = spieler.waffen.waffe()
+	var je_punkt: float = blickfaktor(waffe.zoom, sicht.zielen, waffe.fernrohr)
 	gier = wrapf(gier - maus.x * je_punkt, -PI, PI)
-	nick = clampf(nick - maus.y * je_punkt, Eingabe.NICK_MIN, Eingabe.NICK_MAX)
+	var hoch: float = je_punkt * Einstellungen.senkrecht * (-1.0 if Einstellungen.maus_umkehren else 1.0)
+	nick = clampf(nick - maus.y * hoch, Eingabe.NICK_MIN, Eingabe.NICK_MAX)
+
+
+## Drehung in rad je Mausschritt. Gleitet beim Anlegen (zielen 0 bis 1) hinüber, statt zu springen.
+static func blickfaktor(zoom: float, zielen: float, fernrohr: bool) -> float:
+	var faktor: float = Einstellungen.empfindlichkeit_fernrohr if fernrohr else Einstellungen.empfindlichkeit_zielen
+	return MAUS * Einstellungen.empfindlichkeit / lerpf(1.0, zoom, zielen) * lerpf(1.0, faktor, zielen)
 
 
 func _physics_process(dt: float) -> void:

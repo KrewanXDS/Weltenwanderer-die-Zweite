@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=26 format=3]
+[gd_resource type="Theme" load_steps=30 format=3]
 
 [ext_resource type="FontFile" path="res://assets/schriften/BarlowCondensed-500.woff2" id="normal"]
 [ext_resource type="FontFile" path="res://assets/schriften/BarlowCondensed-600.woff2" id="fett"]
@@ -86,6 +86,17 @@ content_margin_top = 24.0
 content_margin_right = 28.0
 content_margin_bottom = 24.0
 bg_color = Color(0.031, 0.078, 0.102, 0.86)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="fenster"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.031, 0.078, 0.102, 0.97)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -237,6 +248,39 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
+[sub_resource type="StyleBoxFlat" id="taste"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.075, 0.13, 0.15, 0.86)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="taste_drauf"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.14, 0.215, 0.235, 0.94)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="taste_wartet"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.435, 0.878, 0.812, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [resource]
 default_font = ExtResource("normal")
 default_font_size = 21
@@ -250,6 +294,8 @@ Button/styles/focus = SubResource("rahmen")
 Button/styles/hover = SubResource("knopf_drauf")
 Button/styles/normal = SubResource("knopf")
 Button/styles/pressed = SubResource("knopf_gedrueckt")
+Fenster/base_type = &"PanelContainer"
+Fenster/styles/panel = SubResource("fenster")
 Kachel/base_type = &"Button"
 Kachel/colors/font_color = Color(0.64, 0.72, 0.72, 1)
 Kachel/colors/font_disabled_color = Color(0.933, 0.957, 0.937, 1)
@@ -314,6 +360,13 @@ Schlicht/styles/focus = SubResource("rahmen")
 Schlicht/styles/hover = SubResource("schlicht")
 Schlicht/styles/normal = SubResource("schlicht")
 Schlicht/styles/pressed = SubResource("schlicht")
+Taste/base_type = &"Button"
+Taste/colors/font_hover_pressed_color = Color(0.024, 0.086, 0.106, 1)
+Taste/colors/font_pressed_color = Color(0.024, 0.086, 0.106, 1)
+Taste/styles/hover = SubResource("taste_drauf")
+Taste/styles/hover_pressed = SubResource("taste_wartet")
+Taste/styles/normal = SubResource("taste")
+Taste/styles/pressed = SubResource("taste_wartet")
 Titel/base_type = &"Label"
 Titel/font_sizes/font_size = 62
 Titel/fonts/font = ExtResource("titel")

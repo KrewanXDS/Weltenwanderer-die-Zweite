@@ -87,4 +87,27 @@ func test_entfernung_wie_im_alten_spiel() -> void:
 
 
 func test_kein_nachhall() -> void:
-	pruefe(AudioServer.get_bus_effect_count(AudioServer.get_bus_index(Klang.BUS)) == 0, "Klänge laufen ohne Hall")
+	for bus: StringName in [Klang.SCHUESSE, Klang.UMGEBUNG, Klang.EIGENES]:
+		pruefe(AudioServer.get_bus_effect_count(AudioServer.get_bus_index(bus)) == 0, "%s läuft ohne Hall" % bus)
+
+
+func test_jede_gruppe_hat_ihren_regler() -> void:
+	for fall: Array in [[&"laut_schuesse", Klang.SCHUESSE], [&"laut_umgebung", Klang.UMGEBUNG], [&"laut_eigenes", Klang.EIGENES]]:
+		var vorher: float = Einstellungen.lies(fall[0])
+		Einstellungen.setze(fall[0], 0.5)
+		pruefe(is_equal_approx(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(fall[1])), 0.25), "%s wirkt im Quadrat" % fall[0])
+		Einstellungen.setze(fall[0], vorher)
+	Einstellungen.wende_an()
+	pruefe(is_equal_approx(AudioServer.get_bus_volume_linear(0), 0.8), "die Vorgabe klingt so laut wie vorher")
+
+
+func test_wer_wohin_gehoert() -> void:
+	add_child(Camera3D.new())
+	var ort: Node3D = Node3D.new()
+	add_child(ort)
+	Klang.spiele(&"schritt", ort)
+	Klang.spiele(&"grenzer", ort, 0.0, 0.0, Klang.SCHUESSE)
+	Klang.spiele_am_ort(&"schritt_fremd", Vector3(0, 0, -5), ort)
+	Klang.spiele_am_ort(&"grenzer", Vector3(0, 0, -5), ort, 0.0, Klang.WEITE_SCHUSS, Klang.SCHUESSE)
+	var busse: Array = ort.get_children().map(func(k: Node) -> StringName: return k.get(&"bus"))
+	pruefe(busse == [Klang.EIGENES, Klang.SCHUESSE, Klang.UMGEBUNG, Klang.SCHUESSE], str(busse))

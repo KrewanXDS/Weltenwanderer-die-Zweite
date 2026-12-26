@@ -13,6 +13,7 @@ const BERNSTEIN: Color = Color("e6a765")
 const TINTE: Color = Color("06161b")
 
 var _waren: Dictionary[StringName, Button] = {}
+var _fertig: Button = Button.new()
 var _hinweis: Label = Label.new()
 
 
@@ -43,6 +44,7 @@ func _ready() -> void:
 
 func oeffne(hinweis: String) -> void:
 	_hinweis.text = hinweis
+	_fertig.text = Tastenbelegung.beschrifte("Fertig  ({shop})")
 	_zeige()
 	show()
 
@@ -61,6 +63,13 @@ func waehle(kennung: StringName) -> void:
 	Einstellungen.speichere()
 	_zeige()
 	gewaehlt.emit()
+
+
+## Liegt der Shop auf einer Maustaste, bekämen sonst die Knöpfe den Klick.
+func _input(ereignis: InputEvent) -> void:
+	if is_visible_in_tree() and ereignis is InputEventMouseButton and ereignis.is_action_pressed(&"shop"):
+		get_viewport().set_input_as_handled()
+		schliesse()
 
 
 func _unhandled_key_input(ereignis: InputEvent) -> void:
@@ -168,10 +177,8 @@ func _baue_fuss() -> Control:
 	hinweis.text = "Eine Hauptwaffe und eine Pistole. Hier ist alles frei."
 	hinweis.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fuss.add_child(hinweis)
-	var fertig: Button = Button.new()
-	fertig.name = "Fertig"
-	fertig.text = "Fertig  (B)"
-	fertig.focus_mode = Control.FOCUS_NONE
-	fertig.pressed.connect(schliesse)
-	fuss.add_child(fertig)
+	_fertig.name = "Fertig"
+	_fertig.focus_mode = Control.FOCUS_NONE
+	_fertig.pressed.connect(schliesse)
+	fuss.add_child(_fertig)
 	return fuss

@@ -1,8 +1,9 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://oberflaeche/hauptmenue.gd" id="1"]
 [ext_resource type="PackedScene" path="res://lager/lager.tscn" id="2"]
-[ext_resource type="Script" path="res://oberflaeche/einstellungsliste.gd" id="3"]
+[ext_resource type="Script" path="res://oberflaeche/einstellungen/einstellungsseite.gd" id="3"]
+[ext_resource type="Script" path="res://oberflaeche/einstellungen/einstellungswahl.gd" id="wahl"]
 [ext_resource type="Script" path="res://oberflaeche/ausruestung.gd" id="4"]
 [ext_resource type="Script" path="res://oberflaeche/karriere.gd" id="5"]
 [ext_resource type="Script" path="res://oberflaeche/lagerliste.gd" id="6"]
@@ -538,29 +539,42 @@ anchor_bottom = 1.0
 
 [node name="Feld" type="PanelContainer" parent="Einstellungen/Mitte"]
 layout_mode = 2
+theme_type_variation = &"Fenster"
 
-[node name="Spalte" type="VBoxContainer" parent="Einstellungen/Mitte/Feld"]
+[node name="Reihe" type="HBoxContainer" parent="Einstellungen/Mitte/Feld"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 34
 
-[node name="Titel" type="Label" parent="Einstellungen/Mitte/Feld/Spalte"]
+[node name="Links" type="VBoxContainer" parent="Einstellungen/Mitte/Feld/Reihe"]
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Titel" type="Label" parent="Einstellungen/Mitte/Feld/Reihe/Links"]
 layout_mode = 2
 theme_type_variation = &"Ueberschrift"
 text = "Einstellungen"
 
-[node name="Liste" type="GridContainer" parent="Einstellungen/Mitte/Feld/Spalte"]
-layout_mode = 2
-theme_override_constants/h_separation = 28
-theme_override_constants/v_separation = 8
-columns = 2
-script = ExtResource("3")
-
-[node name="EinstellungenFertig" type="Button" parent="Einstellungen/Mitte/Feld/Spalte"]
+[node name="EinstellungenFertig" type="Button" parent="Einstellungen/Mitte/Feld/Reihe/Links"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
-custom_minimum_size = Vector2(200, 0)
-text = "Fertig"
+text = "Zurück"
+alignment = 0
+
+[node name="Strich" type="HSeparator" parent="Einstellungen/Mitte/Feld/Reihe/Links"]
+layout_mode = 2
+
+[node name="Wahl" type="VBoxContainer" parent="Einstellungen/Mitte/Feld/Reihe/Links" node_paths=PackedStringArray("seite")]
+layout_mode = 2
+theme_override_constants/separation = 6
+script = ExtResource("wahl")
+seite = NodePath("../../Seite")
+
+[node name="Seite" type="ScrollContainer" parent="Einstellungen/Mitte/Feld/Reihe"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(840, 720)
+layout_mode = 2
+script = ExtResource("3")
 
 [node name="VersionText" type="Label" parent="."]
 unique_name_in_owner = true
