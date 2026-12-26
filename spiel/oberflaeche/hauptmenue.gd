@@ -1,74 +1,340 @@
 class_name Hauptmenue
 extends Control
-## Einfaches Menü: allein oder mit Freunden spielen. Die Verbindung selbst hält die Sitzung.
+## Das Lager: Hauptmenü, Lobby und Treffpunkt nach der Runde. Drei Reiter, zu jedem fährt die Kamera an einen Ort.
+## Die Verbindung hält die Sitzung, hier wird nur gezeigt und gewählt. Was gilt, entscheidet der Server.
 
-const RUNDE: String = "res://runde/runde.tscn"
+enum Seite { SPIELEN, AUSRUESTUNG, KARRIERE }
+
 ## Tritt gleich nach dem Start bei: --verbinde=Adresse[:Port]
 const ARG_VERBINDE: String = "--verbinde"
-const FEHLERFARBE: Color = Color(1.0, 0.55, 0.42)
+const FEHLERFARBE: Color = Color(1.0, 0.62, 0.5)
+const BILDER_JE_SEKUNDE: int = 60
+const ORTE: Dictionary[Seite, StringName] = {Seite.SPIELEN: &"portal", Seite.AUSRUESTUNG: &"werkbank", Seite.KARRIERE: &"tisch"}
 
+## Steht nach dem Öffnen im Menü, zum Beispiel warum die Verbindung abgebrochen ist.
+static var nachricht: String = ""
 static var _argument_benutzt: bool = false
 
-@onready var _start: Control = %Startseite
-@onready var _freunde: Control = %Freunde
+var _seite: Seite = Seite.SPIELEN
+var _freunde_offen: bool = false
+var _karte: int = 0
+## Alle gehen gerade durch das Portal.
+var _geht: bool = false
+var _am_portal: bool = false
+var _letzte_phase: Spielserver.Phase
+var _schilder: Dictionary[int, Label] = {}
+var _arten: Dictionary[StringName, Button] = {}
+var _artgruppe: ButtonGroup = ButtonGroup.new()
+
+@onready var _lager: Lager = %Lager
+@onready var _reiter: Dictionary[Seite, Button] = {Seite.SPIELEN: %ReiterSpielen, Seite.AUSRUESTUNG: %ReiterAusruestung, Seite.KARRIERE: %ReiterKarriere}
 @onready var _name: LineEdit = %Name
 @onready var _adresse: LineEdit = %Adresse
 @onready var _port: SpinBox = %Port
+@onready var _spielen: Button = %Spielen
 @onready var _meldung: Label = %Meldung
-@onready var _abbrechen: Button = %Abbrechen
+@onready var _liste: Lagerliste = %Lagerliste
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Engine.max_fps = BILDER_JE_SEKUNDE
 	(%VersionText as Label).text = "Version " + Version.aktuell()
 	_name.text = Einstellungen.spielername
 	_name.max_length = Teilnehmer.NAME_LAENGE
 	_adresse.text = Einstellungen.letzte_adresse
 	_port.value = Einstellungen.port
-	_baue_adressen()
-	(%Allein as Button).pressed.connect(func() -> void: _beginne("Die Runde startet …", Sitzung.spiele_allein))
-	(%MitFreunden as Button).pressed.connect(_zeige.bind(true))
-	(%Zurueck as Button).pressed.connect(_zeige.bind(false))
-	(%Beenden as Button).pressed.connect(func() -> void: get_tree().quit())
-	(%Eroeffnen as Button).pressed.connect(_eroeffne)
-	(%Beitreten as Button).pressed.connect(_tritt_bei)
-	_adresse.text_submitted.connect(func(_text: String) -> void: _tritt_bei())
-	_port.value_changed.connect(func(_wert: float) -> void: _baue_adressen())
-	_abbrechen.pressed.connect(_brich_ab)
-	Sitzung.bereit.connect(_oeffne_runde)
+	_verbinde_knoepfe()
+	_baue_spielarten()
+	_letzte_phase = Sitzung.phase()
+	Sitzung.bereit.connect(_nimm_an)
 	Sitzung.gescheitert.connect(_melde_fehler)
-	_zeige(false)
-	_sperre(false)
+	Sitzung.leute_geaendert.connect(_zeige_leute)
+	Sitzung.raum_geaendert.connect(_merke_raum)
+	_lager.am_portal.connect(func() -> void:
+		_am_portal = true
+		_springe())
+	_lager.zeige_waffe(Einstellungen.startwaffe)
+	(%Einstellungen as Control).hide()
+	_melde("")
+	_zeige_raum()
+	_zeige_leute()
+	_zeige_seite(Seite.SPIELEN)
+	Weltensprung.raus()
+	if not nachricht.is_empty():
+		_melde_fehler(nachricht)
+		nachricht = ""
 	var ziel: String = Startargumente.wert(ARG_VERBINDE)
 	if not ziel.is_empty() and not _argument_benutzt:
 		_argument_benutzt = true
-		_zeige(true)
 		_adresse.text = ziel
 		_tritt_bei.call_deferred()
 
 
+func _exit_tree() -> void:
+	Engine.max_fps = 0
+
+
+func _verbinde_knoepfe() -> void:
+	for knopf: Node in find_children("*", "Button", true, false):
+		(knopf as Button).pressed.connect(func() -> void: Klang.spiele(&"klick", self, 0.0, 0.0, Klang.BUS_TROCKEN))
+	for seite: Seite in _reiter:
+		_reiter[seite].pressed.connect(_zeige_seite.bind(seite))
+	_spielen.pressed.connect(_druecke_spielen)
+	(%MitFreunden as Button).pressed.connect(_oeffne_freunde.bind(true))
+	(%Zurueck as Button).pressed.connect(_oeffne_freunde.bind(false))
+	(%LagerVerlassen as Button).pressed.connect(_verlasse_lager)
+	(%Eroeffnen as Button).pressed.connect(func() -> void: _suche("Dein Lager öffnet …", Sitzung.eroeffne.bind(int(_port.value), _eintrag().id)))
+	(%Beitreten as Button).pressed.connect(_tritt_bei)
+	_adresse.text_submitted.connect(func(_text: String) -> void: _tritt_bei())
+	(%Abbrechen as Button).pressed.connect(_brich_ab)
+	(%KarteZurueck as Button).pressed.connect(_blaettere.bind(-1))
+	(%KarteWeiter as Button).pressed.connect(_blaettere.bind(1))
+	(%Einstellen as Button).pressed.connect(_oeffne_einstellungen.bind(true))
+	(%EinstellungenFertig as Button).pressed.connect(_oeffne_einstellungen.bind(false))
+	(%Beenden as Button).pressed.connect(func() -> void: get_tree().quit())
+	(%Ausruestung as Ausruestung).gewaehlt.connect(_waehle_waffe)
+
+
+func _process(_dt: float) -> void:
+	_setze_schilder()
+	if Sitzung.phase() != Spielserver.Phase.LAGER and _in_gruppe():
+		_beschrifte_knopf()
+
+
 func _unhandled_input(ereignis: InputEvent) -> void:
+	if _geht:
+		return
 	if ereignis.is_action_pressed(&"ui_cancel"):
-		if Sitzung.zustand == Sitzung.Zustand.SUCHT:
+		if (%Einstellungen as Control).visible:
+			_oeffne_einstellungen(false)
+		elif Sitzung.zustand == Sitzung.Zustand.SUCHT:
 			_brich_ab()
+		elif _freunde_offen:
+			_oeffne_freunde(false)
 		else:
-			_zeige(false)
+			_zeige_seite(Seite.SPIELEN)
+	elif ereignis is InputEventKey and ereignis.is_pressed() and not ereignis.is_echo() and not (%Einstellungen as Control).visible:
+		# Wie im alten Weltenwanderer blättern Q und E durch die Reiter
+		match (ereignis as InputEventKey).physical_keycode:
+			KEY_Q: _zeige_seite(maxi(0, _seite - 1) as Seite)
+			KEY_E: _zeige_seite(mini(Seite.size() - 1, _seite + 1) as Seite)
 
 
-func _zeige(freunde: bool) -> void:
-	_start.visible = not freunde
-	_freunde.visible = freunde
-	_meldung.text = ""
-	if not freunde:
-		(%Allein as Button).grab_focus()
+# ---------- Seiten ----------
+func _zeige_seite(seite: Seite) -> void:
+	if seite != _seite:
+		_freunde_offen = false
+	_seite = seite
+	for s: Seite in _reiter:
+		_reiter[s].set_pressed_no_signal(s == seite)
+	_lager.fahre_zu(ORTE[seite])
+	_ordne()
+
+
+func _oeffne_freunde(an: bool) -> void:
+	_freunde_offen = an
+	_melde("")
+	_ordne()
+	if not an:
+		_spielen.grab_focus()
 	elif _name.text.is_empty():
 		_name.grab_focus()
 	else:
 		(%Eroeffnen as Button).grab_focus()
 
 
-func _eroeffne() -> void:
-	_beginne("Die Runde startet …", Sitzung.eroeffne.bind(int(_port.value)))
+func _oeffne_einstellungen(an: bool) -> void:
+	(%Einstellungen as Control).visible = an
+	if an:
+		(%EinstellungenFertig as Button).grab_focus()
+	else:
+		Einstellungen.speichere()
+
+
+## Was gerade zu sehen ist, hängt von Seite und Verbindung ab.
+func _ordne() -> void:
+	var gruppe: bool = _in_gruppe()
+	var frei: bool = Sitzung.zustand == Sitzung.Zustand.AUS and not _geht
+	(%Spielseite as Control).visible = _seite == Seite.SPIELEN and not _freunde_offen and not _geht
+	(%Freunde as Control).visible = _seite == Seite.SPIELEN and _freunde_offen and not _geht
+	(%Verlauf as Control).visible = _seite == Seite.SPIELEN and not _geht
+	(%Ausruestung as Control).visible = _seite == Seite.AUSRUESTUNG and not _geht
+	(%Karriere as Control).visible = _seite == Seite.KARRIERE and not _geht
+	(%Kopf as Control).visible = not _geht
+	_liste.visible = _seite == Seite.SPIELEN and gruppe and not _geht
+	(%MitFreunden as Control).visible = not gruppe
+	(%LagerVerlassen as Control).visible = gruppe
+	for knopf: Button in [%MitFreunden, %Eroeffnen, %Beitreten]:
+		knopf.disabled = not frei
+	(%Abbrechen as Control).visible = Sitzung.zustand == Sitzung.Zustand.SUCHT and not _geht
+	_beschrifte_knopf()
+
+
+## Ein großer Knopf, der immer das Nächste anbietet.
+func _beschrifte_knopf() -> void:
+	var titel: String = "Spielen"
+	var zeile: String = "%s, allein" % Spielart.finde(Spielart.FREI).anzeigename
+	var an: bool = Sitzung.zustand == Sitzung.Zustand.AUS
+	if _in_gruppe():
+		an = true
+		var andere: Array = Sitzung.leute.filter(func(t: Array) -> bool: return t[Teilnehmer.Spalte.NR] != Sitzung.raum.anfuehrer)
+		var bereit: int = andere.filter(func(t: Array) -> bool: return t[Teilnehmer.Spalte.BEREIT]).size()
+		var ich: Array = Sitzung.zeile_von(Sitzung.nr)
+		match Sitzung.phase():
+			Spielserver.Phase.RUNDE:
+				titel = "Mitspielen"
+				zeile = "Die Runde läuft schon" + (", noch %s" % Anzeige.zeit(Sitzung.restzeit()) if Sitzung.restzeit() >= 0.0 else "")
+			Spielserver.Phase.ENDE:
+				titel = "Gleich"
+				zeile = "Die Runde ist vorbei, alle kommen zurück"
+				an = false
+			Spielserver.Phase.LAGER when Sitzung.fuehrt_an():
+				titel = "Starten"
+				zeile = "Noch ist niemand da" if andere.is_empty() else "Alle sind bereit" if bereit == andere.size() else "%d von %d bereit" % [bereit, andere.size()]
+			_:
+				var fertig: bool = not ich.is_empty() and ich[Teilnehmer.Spalte.BEREIT]
+				titel = "Du bist bereit" if fertig else "Bereit"
+				zeile = "%s startet die Runde" % Sitzung.name_von(Sitzung.raum.anfuehrer)
+	(%SpielenTitel as Label).text = titel
+	(%SpielenZeile as Label).text = zeile
+	_spielen.disabled = not an
+
+
+func _in_gruppe() -> bool:
+	return Sitzung.zustand == Sitzung.Zustand.VERBUNDEN and not Sitzung.ist_allein
+
+
+# ---------- Karte und Spielart ----------
+func _eintrag() -> Kartenliste.Eintrag:
+	return Kartenliste.alle[_karte]
+
+
+func _baue_spielarten() -> void:
+	for kennung: StringName in Spielart.ALLE:
+		var art: Spielart = Spielart.finde(kennung)
+		var kachel: Button = Button.new()
+		kachel.theme_type_variation = &"Kachel"
+		kachel.toggle_mode = true
+		kachel.button_group = _artgruppe
+		kachel.text = art.anzeigename
+		kachel.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		kachel.custom_minimum_size.x = 200
+		kachel.pressed.connect(func() -> void: Netz.waehle_raum(_eintrag().id, art.kennung))
+		%Spielarten.add_child(kachel)
+		_arten[kennung] = kachel
+
+
+func _blaettere(um: int) -> void:
+	_karte = posmod(_karte + um, Kartenliste.alle.size())
+	if _in_gruppe():
+		var arten: Array[StringName] = _eintrag().spielarten
+		var jetzt: StringName = StringName(Sitzung.raum.get("spielart", ""))
+		Netz.waehle_raum(_eintrag().id, jetzt if arten.has(jetzt) else arten[0])
+	_zeige_raum()
+
+
+func _zeige_raum() -> void:
+	var gruppe: bool = _in_gruppe()
+	for i: int in Kartenliste.alle.size():
+		if gruppe and Kartenliste.alle[i].id == Sitzung.raum.get("karte", ""):
+			_karte = i
+	var e: Kartenliste.Eintrag = _eintrag()
+	var waehlt: bool = not gruppe or (Sitzung.fuehrt_an() and Sitzung.phase() == Spielserver.Phase.LAGER)
+	(%Karte as Label).text = e.anzeigename
+	(%Beschreibung as Label).text = e.beschreibung
+	(%Wechsler as Control).visible = Kartenliste.alle.size() > 1 and waehlt
+	(%KartenNr as Label).text = "%d / %d" % [_karte + 1, Kartenliste.alle.size()]
+	(%Spielarten as Control).visible = gruppe
+	(%Regel as Control).visible = gruppe
+	var art: Spielart = Sitzung.spielart()
+	for kennung: StringName in _arten:
+		_arten[kennung].visible = e.spielarten.has(kennung) and (waehlt or (art != null and art.kennung == kennung))
+		_arten[kennung].disabled = not waehlt
+		_arten[kennung].set_pressed_no_signal(art != null and art.kennung == kennung)
+	(%Regel as Label).text = art.beschreibung if art != null else ""
+	_lager.zeige_welt(e.bild(), e.farbe)
+	_faerbe(e.farbe)
+	_ordne()
+
+
+## Knöpfe, Reiter und Zeichen leuchten im Licht der Karte.
+func _faerbe(farbe: Color) -> void:
+	for fund: Array in [[&"normal", &"KnopfGross"], [&"pressed", &"KnopfGross"]]:
+		(get_theme_stylebox(fund[0], fund[1]) as StyleBoxFlat).bg_color = farbe
+	(get_theme_stylebox(&"hover", &"KnopfGross") as StyleBoxFlat).bg_color = farbe.lerp(Color.WHITE, 0.3)
+	for fund: Array in [[&"pressed", &"Reiter"], [&"pressed", &"Kachel"], [&"focus", &"Button"]]:
+		(get_theme_stylebox(fund[0], fund[1]) as StyleBoxFlat).border_color = farbe
+	(%Zeichen as TextureRect).texture = Symbole.zeichen(farbe, 50)
+	(%Einstellen as Button).icon = Symbole.symbol(&"einstellungen", farbe)
+	(%Beenden as Button).icon = Symbole.symbol(&"beenden", farbe)
+	for kennung: StringName in _arten:
+		_arten[kennung].icon = Symbole.symbol(kennung, farbe)
+
+
+func _waehle_waffe(platz: int) -> void:
+	_lager.zeige_waffe(platz)
+	if _in_gruppe():
+		Netz.waehle_waffe(platz)
+	else:
+		_zeige_leute()
+
+
+# ---------- Leute ----------
+func _zeige_leute() -> void:
+	if _geht:
+		return
+	var da: Array = [[Sitzung.nr, Einstellungen.startwaffe]]
+	if _in_gruppe():
+		for t: Array in Sitzung.leute:
+			if t[Teilnehmer.Spalte.NR] != Sitzung.nr and not t[Teilnehmer.Spalte.DRIN]:
+				da.append([t[Teilnehmer.Spalte.NR], t[Teilnehmer.Spalte.WAFFE]])
+		_liste.zeige()
+	_lager.zeige_leute(da)
+	_beschrifte_knopf()
+
+
+## Namen unter den Figuren. Wer allein ist, braucht keinen.
+func _setze_schilder() -> void:
+	var gewollt: Array = Sitzung.leute if _in_gruppe() and _seite == Seite.SPIELEN and not _geht else []
+	for schild: Label in _schilder.values():
+		schild.hide()
+	for t: Array in gewollt:
+		var nr: int = t[Teilnehmer.Spalte.NR]
+		var ort: Vector2 = _lager.schildort(nr)
+		if ort == Vector2.INF:
+			continue
+		if not _schilder.has(nr):
+			var neu: Label = Label.new()
+			neu.theme_type_variation = &"Leise"
+			neu.add_theme_constant_override(&"outline_size", 6)
+			neu.add_theme_color_override(&"font_outline_color", Color(0.01, 0.03, 0.04, 0.7))
+			neu.add_theme_color_override(&"font_color", Color.WHITE)
+			%Schilder.add_child(neu)
+			_schilder[nr] = neu
+		var schild: Label = _schilder[nr]
+		schild.text = t[Teilnehmer.Spalte.NAME]
+		schild.modulate = Lagerliste.GRUEN if t[Teilnehmer.Spalte.BEREIT] else Color.WHITE
+		schild.reset_size()
+		schild.position = (ort - Vector2(schild.size.x * 0.5, 0.0)).round()
+		schild.show()
+
+
+# ---------- Verbinden ----------
+func _druecke_spielen() -> void:
+	if not _in_gruppe():
+		_merke_eingaben()
+		_melde("")
+		Sitzung.spiele_allein(_eintrag().id)
+		_gehe()
+		return
+	match Sitzung.phase():
+		Spielserver.Phase.RUNDE:
+			_gehe()
+		Spielserver.Phase.LAGER when Sitzung.fuehrt_an():
+			Netz.starte_runde()
+		Spielserver.Phase.LAGER:
+			Netz.melde_bereit(not Sitzung.zeile_von(Sitzung.nr)[Teilnehmer.Spalte.BEREIT])
 
 
 func _tritt_bei() -> void:
@@ -77,67 +343,90 @@ func _tritt_bei() -> void:
 		_melde_fehler("Bitte zuerst die Adresse eintragen, die dir dein Freund geschickt hat.")
 		_adresse.grab_focus()
 		return
-	_beginne("Suche die Runde …", Sitzung.tritt_bei.bind(ziel))
+	_suche("Suche das Lager …", Sitzung.tritt_bei.bind(ziel))
 
 
-func _beginne(text: String, was: Callable) -> void:
+func _suche(text: String, was: Callable) -> void:
+	if Sitzung.zustand != Sitzung.Zustand.AUS:
+		return
+	_merke_eingaben()
+	_melde(text)
+	was.call()
+	_ordne()
+
+
+func _merke_eingaben() -> void:
 	Einstellungen.spielername = _name.text.strip_edges()
 	Einstellungen.letzte_adresse = _adresse.text.strip_edges()
 	Einstellungen.port = int(_port.value)
 	Einstellungen.speichere()
-	_sperre(true)
-	_meldung.modulate = Color.WHITE
-	_meldung.text = text
-	was.call()
+
+
+func _nimm_an() -> void:
+	_letzte_phase = Sitzung.phase()
+	if _geht:
+		_springe()
+		return
+	_freunde_offen = false
+	_melde("")
+	_zeige_raum()
+	_zeige_leute()
+	_spielen.grab_focus()
 
 
 func _brich_ab() -> void:
 	Sitzung.beende()
-	_sperre(false)
-	_meldung.text = ""
+	_melde("")
+	_zeige_raum()
+	_zeige_leute()
+
+
+func _verlasse_lager() -> void:
+	_brich_ab()
+	_spielen.grab_focus()
 
 
 func _melde_fehler(grund: String) -> void:
-	_sperre(false)
-	_meldung.modulate = FEHLERFARBE
-	_meldung.text = grund
+	_geht = false
+	_am_portal = false
+	_lager.bleibe_da()
+	_melde(grund, FEHLERFARBE)
+	_zeige_raum()
+	_zeige_leute()
 
 
-func _sperre(an: bool) -> void:
-	_abbrechen.visible = an
-	for knopf: Button in [%Allein, %MitFreunden, %Eroeffnen, %Beitreten, %Zurueck]:
-		knopf.disabled = an
+func _melde(text: String, farbe: Color = Color.WHITE) -> void:
+	_meldung.text = text
+	_meldung.modulate = farbe
+	(%Meldungsfeld as Control).visible = not text.is_empty()
 
 
-func _oeffne_runde() -> void:
-	_meldung.text = "Lade Karte …"
-	_abbrechen.hide()
-	# Ein Bild abwarten, sonst ist die Meldung während des Ladens nicht zu sehen
-	await get_tree().process_frame
-	await get_tree().process_frame
-	get_tree().change_scene_to_file(RUNDE)
+# ---------- Durch das Portal ----------
+func _merke_raum() -> void:
+	var phase: Spielserver.Phase = Sitzung.phase()
+	var beginnt: bool = phase == Spielserver.Phase.RUNDE and _letzte_phase == Spielserver.Phase.LAGER
+	_letzte_phase = phase
+	if _in_gruppe():
+		_zeige_raum()
+		_zeige_leute()
+		if beginnt and not _geht:
+			_gehe()
 
 
-## Die eigenen Adressen, jede mit einem Knopf zum Kopieren.
-func _baue_adressen() -> void:
-	var liste: GridContainer = %Adressen
-	for kind: Node in liste.get_children():
-		kind.queue_free()
-	var adressen: Array = Sitzung.eigene_adressen()
-	(%KeineAdresse as Label).visible = adressen.is_empty()
-	for eintrag: Array in adressen:
-		var text: String = Sitzung.mit_port(eintrag[1], int(_port.value))
-		var art: Label = Label.new()
-		art.text = eintrag[0]
-		art.modulate.a = 0.7
-		var adresse: Label = Label.new()
-		adresse.text = text
-		adresse.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var knopf: Button = Button.new()
-		knopf.text = "Kopieren"
-		knopf.pressed.connect(func() -> void:
-			DisplayServer.clipboard_set(text)
-			knopf.text = "Kopiert")
-		liste.add_child(art)
-		liste.add_child(adresse)
-		liste.add_child(knopf)
+## Alle gehen los. Geladen wird schon unterwegs.
+func _gehe() -> void:
+	(%Einstellungen as Control).hide()
+	_merke_eingaben()
+	_melde("")
+	_geht = true
+	_am_portal = false
+	_ordne()
+	Weltensprung.bereite_runde_vor(_eintrag().id)
+	_lager.gehe_hindurch()
+
+
+## Weiter erst, wenn die Figuren am Portal sind und der Server geantwortet hat.
+func _springe() -> void:
+	if not _geht or not _am_portal or Sitzung.zustand != Sitzung.Zustand.VERBUNDEN or Weltensprung.aktiv:
+		return
+	Weltensprung.in_die_runde(_eintrag(), Sitzung.spielart().anzeigename, _lager.portalmitte() / get_viewport_rect().size)

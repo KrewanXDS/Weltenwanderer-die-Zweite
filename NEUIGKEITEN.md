@@ -2,6 +2,16 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Das Lager
+
+- **Neues Hauptmenü:** Du stehst nachts in einem Lager im Wald. Hinter dir leuchtet ein großes Portal mit dem Bild der Karte. Zu jedem Reiter fährt die Kamera: Spielen am Portal, Ausrüstung an der Werkbank, Karriere am Tisch neben dem Feuer. Mit Q und E blätterst du.
+- **Freunde im Lager:** Wer beitritt, steht neben dir. Einer wählt und startet, die anderen melden sich bereit. Deine Adresse steht rechts und lässt sich kopieren.
+- **Durch das Portal:** Zum Start gehen alle hindurch, dahinter lädt die Karte. Nach der Runde steht ihr wieder zusammen im Lager. Wer später kommt, steigt über „Mitspielen“ ein.
+- **Duell:** Runden mit Freunden haben jetzt ein Ende. Wer zuerst 25 Abschüsse hat oder nach 10 Minuten vorn liegt, gewinnt. „Freies Training“ läuft weiter ohne Ende.
+- **Ausrüstung:** Wähle, ob du mit AR-556 oder P9 in der Hand einsteigst. Die Werte beider Waffen stehen daneben.
+- **Karriere:** Runden, Siege, Abschüsse, Tode, Trefferquote und Spielzeit aus deinen Runden mit Freunden.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
 ## 26.12.2026: Zusammen spielen
 
 - **Mit Freunden:** Im neuen Menü eröffnest du eine Runde oder trittst einer bei. Das Spiel zeigt dir die Adresse, die du deinen Freunden schickst. Es klappt im selben Heimnetz und über Tailscale, mit bis zu 16 Leuten.

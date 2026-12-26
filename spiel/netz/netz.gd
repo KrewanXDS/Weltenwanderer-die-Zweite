@@ -3,7 +3,7 @@ extends Node
 ## Der Spieler schickt nur Eingaben. Ort, Treffer und Schaden kommen immer vom Server.
 ##
 ## Ablauf: Versionen vergleichen, anmelden (mit Namen), Raum annehmen, Karte laden, Runde betreten.
-## Zwischen "angenommen" und "betrete_runde" ist Platz für eine Lobby.
+## Zwischen "angenommen" und "betrete_runde" stehen alle im Lager. Nach der Runde kehren sie dorthin zurück.
 
 ## Beim Spieler
 signal angenommen(nr: int, raum: Dictionary)
@@ -24,9 +24,16 @@ signal spieler_angemeldet(kennung: int, angaben: Dictionary)
 signal spieler_bereit(kennung: int)
 signal spieler_gegangen(kennung: int)
 signal eingaben_erhalten(kennung: int, eingaben: Array[Eingabe])
+signal bereit_gemeldet(kennung: int, an: bool)
+signal waffe_gewaehlt(kennung: int, platz: int)
+signal runde_verlassen(kennung: int)
+## Nur vom Anführer, das prüft der Server
+signal raum_gewaehlt(kennung: int, karte: String, spielart: String)
+signal runde_gestartet(kennung: int)
+signal runde_beendet(kennung: int)
 
 ## Bei jeder Änderung an den Nachrichten erhöhen.
-const PROTOKOLL: int = 2
+const PROTOKOLL: int = 3
 const NUR_HIER: String = "127.0.0.1"
 const PORT: int = 27420
 const KANAL_EINGABE: int = 1
@@ -74,7 +81,7 @@ func starte_server(port: int, nur_hier: bool, hoechstens: int) -> Error:
 	return fehler
 
 
-## angaben gehen bei der Anmeldung an den Server: name, dazu schluessel beim Gastgeber.
+## angaben gehen bei der Anmeldung an den Server: name und waffe, dazu schluessel beim Gastgeber.
 func verbinde(adresse: String, port: int, angaben: Dictionary) -> Error:
 	_angaben = angaben
 	var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
@@ -120,6 +127,32 @@ func betrete_runde() -> void:
 	_betreten.rpc_id(1)
 
 
+func melde_bereit(an: bool) -> void:
+	_bereit.rpc_id(1, an)
+
+
+func waehle_waffe(platz: int) -> void:
+	_waffe.rpc_id(1, platz)
+
+
+func waehle_raum(karte: String, spielart: String) -> void:
+	_waehle_raum.rpc_id(1, karte, spielart)
+
+
+func starte_runde() -> void:
+	_starte_runde.rpc_id(1)
+
+
+## Für alle. Danach stehen alle wieder im Lager.
+func beende_runde() -> void:
+	_beende_runde.rpc_id(1)
+
+
+## Nur man selbst geht ins Lager zurück, die Verbindung bleibt.
+func verlasse_runde() -> void:
+	_verlasse_runde.rpc_id(1)
+
+
 ## Schickt die neueste Eingabe und die davor noch einmal, falls ein Paket verloren ging.
 func sende_eingaben(eingaben: Array[Eingabe]) -> void:
 	if not ist_verbunden():
@@ -145,6 +178,48 @@ func _betreten() -> void:
 		spieler_bereit.emit(kennung)
 
 
+## Absender einer Nachricht an den Server, 0 wenn er nicht angemeldet ist
+func _absender() -> int:
+	var kennung: int = multiplayer.get_remote_sender_id()
+	return kennung if multiplayer.is_server() and _angemeldet.has(kennung) else 0
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _bereit(an: bool) -> void:
+	if _absender() != 0:
+		bereit_gemeldet.emit(_absender(), an)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _waffe(platz: int) -> void:
+	if _absender() != 0:
+		waffe_gewaehlt.emit(_absender(), platz)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _waehle_raum(karte: String, spielart: String) -> void:
+	if _absender() != 0:
+		raum_gewaehlt.emit(_absender(), karte, spielart)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _starte_runde() -> void:
+	if _absender() != 0:
+		runde_gestartet.emit(_absender())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _beende_runde() -> void:
+	if _absender() != 0:
+		runde_beendet.emit(_absender())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _verlasse_runde() -> void:
+	if _absender() != 0:
+		runde_verlassen.emit(_absender())
+
+
 @rpc("any_peer", "call_remote", "unreliable_ordered", KANAL_EINGABE)
 func _eingaben(daten: PackedByteArray) -> void:
 	var kennung: int = multiplayer.get_remote_sender_id()
@@ -164,7 +239,7 @@ func _eingaben(daten: PackedByteArray) -> void:
 
 
 # ---------- Server -> Spieler ----------
-## raum enthält karte, spielart und phase.
+## raum enthält karte, spielart, phase, anfuehrer, sieger und rest (Sekunden bis zum Ende, -1 = ohne).
 func sende_angenommen(kennung: int, nr: int, raum: Dictionary) -> void:
 	_angenommen.rpc_id(kennung, nr, raum)
 
@@ -173,7 +248,7 @@ func sende_raum(kennung: int, raum: Dictionary) -> void:
 	_raum.rpc_id(kennung, raum)
 
 
-## Je Teilnehmer [nr, name, abschüsse, tode, laufzeit]
+## Je Teilnehmer eine Zeile nach Teilnehmer.Spalte
 func sende_leute(kennung: int, leute: Array) -> void:
 	_leute.rpc_id(kennung, leute)
 

@@ -82,7 +82,7 @@ func test_ausscheiden_und_wieder_einsteigen() -> void:
 	var dauer: float = (Time.get_ticks_msec() - ab) / 1000.0
 	pruefe(dauer > 3.7 and dauer < 4.4, "nach 4 Sekunden, waren %.2f" % dauer)
 	pruefe(runde.leben == 100 and runde.spieler.waffen.magazine[0] == 30, "voll ausgerüstet")
-	var tode: int = Sitzung.leute.filter(func(t: Array) -> bool: return t[0] == Sitzung.nr)[0][3]
+	var tode: int = Sitzung.leute.filter(func(t: Array) -> bool: return t[Teilnehmer.Spalte.NR] == Sitzung.nr)[0][Teilnehmer.Spalte.TODE]
 	pruefe(tode == 1, "die Tabelle zählt es: %d" % tode)
 	OS.kill(_gegner)
 	_gegner = -1
@@ -92,7 +92,7 @@ func test_ausscheiden_und_wieder_einsteigen() -> void:
 
 func _beginne(weitere: Array) -> bool:
 	var port: int = Sitzung.freier_port()
-	_server = Sitzung.starte_server(port, "testkarte", [Spielserver.ARG_DAUERHAFT])
+	_server = Sitzung.starte_server(port, "testkarte", [Spielserver.ARG_DAUERHAFT, Spielserver.ARG_SOFORT])
 	_leitung = Leitung.new(port, JE_RICHTUNG, SCHWANKUNG, VERLUST)
 	var adresse: String = "%s:%d" % [Netz.NUR_HIER, _leitung.port]
 	await get_tree().create_timer(1.5).timeout

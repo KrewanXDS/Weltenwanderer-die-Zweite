@@ -13,11 +13,14 @@ var ziele: Array[Ziel] = []
 ## Lädt karten/<id>/<id>.tscn. Unbekannte Namen ergeben null.
 static func lade(id: String) -> Karte:
 	var name_sicher: String = STANDARD if id.is_empty() else id
-	var pfad: String = "res://karten/%s/%s.tscn" % [name_sicher, name_sicher]
-	if not name_sicher.is_valid_identifier() or not ResourceLoader.exists(pfad):
+	if not name_sicher.is_valid_identifier() or not ResourceLoader.exists(pfad(name_sicher)):
 		printerr("Die Karte '%s' gibt es nicht." % id)
 		return null
-	return (load(pfad) as PackedScene).instantiate() as Karte
+	return (load(pfad(name_sicher)) as PackedScene).instantiate() as Karte
+
+
+static func pfad(id: String) -> String:
+	return "res://karten/%s/%s.tscn" % [id, id]
 
 
 func _enter_tree() -> void:

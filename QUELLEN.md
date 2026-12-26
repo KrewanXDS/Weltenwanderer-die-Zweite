@@ -11,8 +11,12 @@ Neues Material kommt erst ins Spiel, wenn es hier eingetragen ist.
 | Schüsse `spiel/assets/klaenge/grenzer_*.wav` (AR-15) und `stechling_*.wav` (Walther PPQ) | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) von Ben Jaszczak, Brian Nelson, Kevin Heras und Matthew Nanney, geschnitten mit `werkzeuge/klaenge_schneiden.py` | CC0 1.0 |
 | Eigene Treffer `spiel/assets/klaenge/treffer_*.mp3` | Sammlungen von [rubberduck](https://opengameart.org/users/rubberduck): [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx), [75 CC0 breaking / falling / hit SFX](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx), [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx), [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2), gemischt für das alte Weltenwanderer | CC0 1.0 |
 | Übrige Klänge in `spiel/assets/klaenge` | Aufnahmen von Freesound, Liste unter „Klänge von Freesound“, geschnitten und gemischt mit `werkzeuge/klaenge_schneiden.py` | CC0 1.0 |
+| Schriften `spiel/assets/schriften` | [Barlow Condensed](https://github.com/jpt/barlow) von Jeremy Tribby und [Archivo](https://github.com/Omnibus-Type/Archivo) von Omnibus-Type, übernommen aus dem alten Weltenwanderer | SIL OFL 1.1, Texte liegen daneben |
+| Zeichen und Symbole in `spiel/oberflaeche/symbole.gd` | altes Weltenwanderer, `src/ui/logo.js` und `symbole.js` | MIT |
+| Lager `spiel/lager` | selbst gebaut mit `modelle/skripte/lager.py`, Aufbau und Kamerafahrt nach dem Basislager im alten Weltenwanderer | gehört zum Projekt, Aufbau MIT |
+| Boden und Laub im Lager `spiel/assets/texturen` (`erde_*`, `gras_*`, `laub.png`) | altes Weltenwanderer, Ordner `texturen/` | MIT |
 | Mündungsfeuer, Rauch, Einschüsse in `spiel/assets/texturen` | selbst erzeugt mit `werkzeuge/wirkungsbilder_erzeugen.py` | gehört zum Projekt |
-| Oberflächen `modelle/texturen/` (Beton, Holz, Metall, Putz, Polymer), stecken auch in den Modellen | altes Weltenwanderer, https://github.com/DerSigi/weltenwanderer-spiel, Ordner `texturen/`, umgewandelt mit `werkzeuge/texturen_umwandeln.py` | MIT, Copyright (c) 2026 Kai, Text unten |
+| Oberflächen `modelle/texturen/` (Beton, Holz, Metall, Putz, Polymer, Fels, Stein, Rinde, Stoff, Leder), stecken auch in den Modellen | altes Weltenwanderer, https://github.com/DerSigi/weltenwanderer-spiel, Ordner `texturen/`, umgewandelt mit `werkzeuge/texturen_umwandeln.py` | MIT, Copyright (c) 2026 Kai, Text unten |
 | Spielfigur und ihre Hände `spiel/assets/modelle/figur` | selbst gebaut mit `modelle/skripte/figur.py` und `haende.py`, Kopfform nach dem alten Weltenwanderer | gehört zum Projekt, Kopfform MIT |
 | Waffen, Hände, Testhalle, Zielscheiben (`.glb`) | selbst gebaut mit den Blender-Skripten in `modelle/skripte`, Maße der Waffen aus dem alten Weltenwanderer | gehört zum Projekt, Maße MIT |
 
@@ -41,6 +45,11 @@ Alle Aufnahmen stehen unter CC0 1.0 (gemeinfrei). Die Nennung ist freiwillig.
 | `schritt_*`, `landung_*` | [Concrete Footsteps](https://freesound.org/s/465299/) | SoftDistortionFX |
 | `schritt_*` | [footsteps on surfaced road in boots](https://freesound.org/s/456428/) | Frigus_XIII |
 | `landung_*` | [Footsteps_Mountain_Boots_Rock_Jump_Sequence_Mono](https://freesound.org/s/558477/) | Nox_Sound |
+| `lagerfeuer` | [Crackling Flames (loop)](https://freesound.org/s/813328/) | NickTayloe |
+| `waldnacht` | [Night Woods](https://freesound.org/s/532301/) | widgetstudios |
+| `portal` | [Whoosh Swirl Spinning](https://freesound.org/s/877983/) | Qvantor |
+| `portal` | [Magic Vortex Swirl](https://freesound.org/s/880777/) | Qvantor |
+| `klick` | [Soft UI Button Click](https://freesound.org/s/528561/) | Jummit |
 
 ## Altes Weltenwanderer
 

@@ -1,7 +1,7 @@
 extends Node
 ## Zweiter Spieler für Tests, als eigenes Programm: tritt bei, läuft auf seinen Platz und dort hin und her.
 ## godot --headless --path spiel res://tests/gegner.tscn -- --ziel=127.0.0.1:27420 [--schiesst]
-## Mit --eroeffne=Port ist er der Gastgeber und geht nach einer Weile.
+## Im Lager meldet er sich bereit. Mit --eroeffne=Port ist er der Gastgeber, startet und geht nach einer Weile.
 
 const ABSTAND: float = 14.0
 const BREITE: float = 4.0
@@ -24,19 +24,29 @@ func _ready() -> void:
 		Sitzung.tritt_bei(Startargumente.wert("--ziel"))
 	else:
 		Sitzung.eroeffne(Startargumente.wert("--eroeffne").to_int(), "testkarte")
+	get_tree().create_timer(HOECHSTENS).timeout.connect(get_tree().quit)
 	await Sitzung.bereit
-	_runde = (load("res://runde/runde.tscn") as PackedScene).instantiate()
-	add_child(_runde)
 	get_tree().physics_frame.connect(_handle)
 	if Sitzung.ist_gastgeber:
-		await get_tree().create_timer(GASTGEBER_BLEIBT).timeout
-		get_tree().quit()
-	await get_tree().create_timer(HOECHSTENS).timeout
-	get_tree().quit()
+		while Sitzung.leute.size() < 2:
+			await Sitzung.leute_geaendert
+		await get_tree().create_timer(1.0).timeout
+		Netz.starte_runde()
+		get_tree().create_timer(GASTGEBER_BLEIBT).timeout.connect(get_tree().quit)
+	while true:
+		if Sitzung.phase() == Spielserver.Phase.LAGER:
+			Netz.melde_bereit(true)
+		while Sitzung.phase() != Spielserver.Phase.RUNDE:
+			await Sitzung.raum_geaendert
+		_runde = (load("res://runde/runde.tscn") as PackedScene).instantiate()
+		add_child(_runde)
+		await _runde.zu_ende
+		_runde.queue_free()
+		_runde = null
 
 
 func _handle() -> void:
-	if not _runde.laeuft or not _runde.steuerung.lebt:
+	if _runde == null or not _runde.laeuft or not _runde.steuerung.lebt:
 		return
 	var ort: Vector3 = _runde.spieler.bewegung.zustand.ort
 	var s: Steuerung = _runde.steuerung

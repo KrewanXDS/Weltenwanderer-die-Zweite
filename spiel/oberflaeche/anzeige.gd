@@ -38,8 +38,10 @@ var _ausgeschieden: bool = false
 @onready var _aus_zeit: Label = %AusZeit
 @onready var _tabelle: Control = %Tabelle
 @onready var _liste: GridContainer = %Liste
-@onready var _meldung: Label = %Meldung
-@onready var _meldungsfeld: Control = %Meldungsfeld
+@onready var _ergebnis: Label = %Ergebnis
+@onready var _ergebnis_zeit: Label = %ErgebnisZeit
+@onready var _uhr: Label = %Uhr
+@onready var _rang: Label = %Rang
 
 
 func _ready() -> void:
@@ -51,11 +53,6 @@ func _ready() -> void:
 	fadenkreuz.hide()
 	Sitzung.leute_geaendert.connect(_merke_leute)
 	_merke_leute()
-
-
-func melde(text: String) -> void:
-	_meldung.text = text
-	_meldungsfeld.visible = not text.is_empty()
 
 
 func steige_ein() -> void:
@@ -153,13 +150,55 @@ func bild(dt: float, runde: Runde) -> void:
 	if _ausgeschieden:
 		_wieder_in = maxf(0.0, _wieder_in - dt)
 		_aus_zeit.text = "Weiter geht es in %d" % maxi(1, ceili(_wieder_in))
-	_tabelle.visible = Input.is_action_pressed(&"tabelle") and wer.bedienbar
+	_zeige_rundenstand(wer.bedienbar)
 
 	var halb: float = fadenkreuz.size.y * 0.5
 	var winkel: float = wer.spieler.waffen.streuwinkel(wer.spieler.bewegung.zustand)
 	var weit: float = halb * tan(deg_to_rad(winkel)) / tan(deg_to_rad(wer.kamera.fov) * 0.5)
 	fadenkreuz.abstand = lerpf(fadenkreuz.abstand, weit, 1.0 - exp(-20.0 * dt))
 	fadenkreuz.deckkraft = 1.0 - smoothstep(0.0, 0.6, wer.sicht.zielen)
+
+
+func _zeige_rundenstand(bedienbar: bool) -> void:
+	var vorbei: bool = Sitzung.phase() == Spielserver.Phase.ENDE
+	var rest: float = Sitzung.restzeit()
+	_uhr.visible = rest >= 0.0 and not vorbei
+	_uhr.text = zeit(rest)
+	_uhr.modulate = WARNUNG if rest < 30.0 else Color.WHITE
+	_rang.visible = _uhr.visible
+	_ergebnis.visible = vorbei
+	_ergebnis_zeit.visible = vorbei
+	_ergebnis_zeit.text = "Zurück ins Lager in %d" % ceili(rest)
+	_tabelle.visible = vorbei or (Input.is_action_pressed(&"tabelle") and bedienbar)
+	if vorbei:
+		_ergebnis.text = ergebnis(Sitzung.raum.sieger, Sitzung.nr, Sitzung.name_von(Sitzung.raum.sieger))
+		_aus.hide()
+
+
+static func zeit(sekunden: float) -> String:
+	var s: int = ceili(maxf(0.0, sekunden))
+	return "%d:%02d" % [floori(s / 60.0), s % 60]
+
+
+static func ergebnis(sieger: int, ich: int, name_sieger: String) -> String:
+	if sieger == 0:
+		return "Unentschieden"
+	return "Du hast gewonnen" if sieger == ich else "%s hat gewonnen" % name_sieger
+
+
+## Eigene Abschüsse und die des Besten unter den anderen
+static func rang(leute: Array, ich: int, ziel: int) -> String:
+	var teile: PackedStringArray = []
+	var andere: Array = leute.filter(func(t: Array) -> bool: return t[Teilnehmer.Spalte.NR] != ich and t[Teilnehmer.Spalte.DRIN])
+	for t: Array in leute:
+		if t[Teilnehmer.Spalte.NR] == ich:
+			teile.append("Du %d" % t[Teilnehmer.Spalte.ABSCHUESSE])
+	if not andere.is_empty():
+		andere.sort_custom(Spielart.vor)
+		teile.append("%s %d" % [andere[0][Teilnehmer.Spalte.NAME], andere[0][Teilnehmer.Spalte.ABSCHUESSE]])
+	if ziel > 0:
+		teile.append("Ziel %d" % ziel)
+	return "     ".join(teile)
 
 
 func _zeige_waffe(waffen: Waffenregel) -> void:
@@ -194,8 +233,10 @@ func _merke_leute() -> void:
 		kind.queue_free()
 	for titel: String in ["Name", "Abschüsse", "Tode", "Ping"]:
 		_schreibe_zelle(titel, Color(1, 1, 1, 0.55))
-	var leute: Array = Sitzung.leute.duplicate()
-	leute.sort_custom(func(a: Array, b: Array) -> bool: return a[2] > b[2] or (a[2] == b[2] and a[3] < b[3]))
+	var art: Spielart = Sitzung.spielart()
+	_rang.text = rang(Sitzung.leute, Sitzung.nr, art.abschuesse if art != null else 0)
+	var leute: Array = Sitzung.leute.filter(func(t: Array) -> bool: return t[Teilnehmer.Spalte.DRIN])
+	leute.sort_custom(Spielart.vor)
 	for t: Array in leute:
 		var farbe: Color = EIGEN if t[0] == Sitzung.nr else Color.WHITE
 		for wert: Variant in [t[1], t[2], t[3], "%d ms" % t[4]]:

@@ -6,7 +6,7 @@ const PFAD: String = "user://einstellungen.cfg"
 const ABSCHNITT: String = "spiel"
 const NAMEN: Array[StringName] = [
 	&"empfindlichkeit", &"empfindlichkeit_zielen", &"bildwinkel", &"lautstaerke", &"kopfwippen", &"tempoeffekt", &"vollbild",
-	&"spielername", &"letzte_adresse", &"port"
+	&"spielername", &"startwaffe", &"letzte_adresse", &"port"
 ]
 
 static var empfindlichkeit: float = 1.0
@@ -20,6 +20,8 @@ static var tempoeffekt: bool = true
 static var vollbild: bool = false
 ## So heißt man bei den anderen.
 static var spielername: String = ""
+## Platz der Waffe, die man beim Einstieg in der Hand hält
+static var startwaffe: int = 0
 ## Adresse des Servers, dem man zuletzt beigetreten ist, auch mit Port
 static var letzte_adresse: String = ""
 ## Port für eine selbst eröffnete Runde
@@ -37,6 +39,7 @@ static func lade(pfad: String = PFAD) -> void:
 	empfindlichkeit_zielen = clampf(empfindlichkeit_zielen, 0.05, 10.0)
 	bildwinkel = clampf(bildwinkel, 55.0, 90.0)
 	lautstaerke = clampf(lautstaerke, 0.0, 1.0)
+	startwaffe = clampi(startwaffe, 0, 1)
 	port = clampi(port, 1024, 65535)
 
 

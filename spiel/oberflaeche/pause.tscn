@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://oberflaeche/pause.gd" id="1"]
+[ext_resource type="Script" path="res://oberflaeche/einstellungsliste.gd" id="2"]
 
 [node name="Pause" type="CanvasLayer"]
 layer = 5
@@ -26,7 +27,7 @@ theme_override_constants/separation = 18
 
 [node name="Titel" type="Label" parent="Mitte/Feld/Spalte"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_type_variation = &"Ueberschrift"
 text = "Pause"
 
 [node name="Liste" type="GridContainer" parent="Mitte/Feld/Spalte"]
@@ -35,6 +36,7 @@ layout_mode = 2
 theme_override_constants/h_separation = 28
 theme_override_constants/v_separation = 8
 columns = 2
+script = ExtResource("2")
 
 [node name="Tasten" type="Label" parent="Mitte/Feld/Spalte"]
 layout_mode = 2
@@ -63,7 +65,13 @@ text = "Weiterspielen"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 42)
 layout_mode = 2
-text = "Runde verlassen"
+text = "Zurück ins Lager"
+
+[node name="FuerAlle" type="Button" parent="Mitte/Feld/Spalte/Knoepfe"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 42)
+layout_mode = 2
+text = "Runde für alle beenden"
 
 [node name="Beenden" type="Button" parent="Mitte/Feld/Spalte/Knoepfe"]
 unique_name_in_owner = true

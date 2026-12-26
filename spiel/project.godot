@@ -24,6 +24,7 @@ config/icon="res://icon.svg"
 
 Netz="*res://netz/netz.gd"
 Sitzung="*res://netz/sitzung.gd"
+Weltensprung="*res://oberflaeche/weltensprung.tscn"
 
 [display]
 

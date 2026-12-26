@@ -1,0 +1,393 @@
+[gd_scene load_steps=32 format=3]
+
+[ext_resource type="AudioStream" path="res://assets/klaenge/lagerfeuer.ogg" id="feuerklang"]
+[ext_resource type="AudioStream" path="res://assets/klaenge/waldnacht.ogg" id="nachtklang"]
+[ext_resource type="Script" path="res://lager/lager.gd" id="1"]
+[ext_resource type="PackedScene" path="res://lager/lager.glb" id="2"]
+[ext_resource type="Shader" path="res://lager/portal.gdshader" id="3"]
+[ext_resource type="Shader" path="res://lager/boden.gdshader" id="4"]
+[ext_resource type="Shader" path="res://lager/himmel.gdshader" id="5"]
+[ext_resource type="Shader" path="res://lager/flamme.gdshader" id="6"]
+[ext_resource type="Texture2D" path="res://assets/texturen/erde_farbe.jpg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/texturen/erde_normal.jpg" id="8"]
+[ext_resource type="Texture2D" path="res://assets/texturen/gras_farbe.jpg" id="9"]
+[ext_resource type="Texture2D" path="res://assets/texturen/gras_normal.jpg" id="10"]
+[ext_resource type="Texture2D" path="res://assets/texturen/rauch.png" id="11"]
+
+[sub_resource type="FastNoiseLite" id="laerm"]
+noise_type = 3
+frequency = 0.012
+fractal_octaves = 5
+
+[sub_resource type="NoiseTexture2D" id="rauschen"]
+seamless = true
+generate_mipmaps = true
+noise = SubResource("laerm")
+
+[sub_resource type="ShaderMaterial" id="himmelstoff"]
+shader = ExtResource("5")
+shader_parameter/rauschen = SubResource("rauschen")
+
+[sub_resource type="Sky" id="himmel"]
+sky_material = SubResource("himmelstoff")
+radiance_size = 1
+
+[sub_resource type="Environment" id="umgebung"]
+background_mode = 2
+sky = SubResource("himmel")
+ambient_light_source = 2
+ambient_light_color = Color(0.36, 0.52, 0.6, 1)
+ambient_light_energy = 0.16
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.15
+tonemap_white = 6.0
+ssr_enabled = true
+ssr_max_steps = 48
+ssr_fade_in = 0.1
+ssr_fade_out = 1.5
+ssao_enabled = true
+ssao_radius = 0.8
+ssao_intensity = 2.0
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.03
+glow_hdr_threshold = 1.1
+fog_enabled = true
+fog_light_color = Color(0.05, 0.11, 0.135, 1)
+fog_light_energy = 0.55
+fog_density = 0.018
+fog_sky_affect = 0.0
+
+[sub_resource type="CameraAttributesPractical" id="linse"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 17.0
+dof_blur_far_transition = 14.0
+dof_blur_amount = 0.05
+
+[sub_resource type="ShaderMaterial" id="bodenstoff"]
+shader = ExtResource("4")
+shader_parameter/erde_farbe = ExtResource("7")
+shader_parameter/erde_normal = ExtResource("8")
+shader_parameter/gras_farbe = ExtResource("9")
+shader_parameter/gras_normal = ExtResource("10")
+shader_parameter/rauschen = SubResource("rauschen")
+
+[sub_resource type="PlaneMesh" id="bodenflaeche"]
+material = SubResource("bodenstoff")
+size = Vector2(300, 300)
+
+[sub_resource type="ShaderMaterial" id="portalstoff"]
+shader = ExtResource("3")
+shader_parameter/farbe = Color(0.435, 0.878, 0.812, 1)
+shader_parameter/offen = 0.0
+shader_parameter/hell = 1.0
+shader_parameter/groesse = Vector2(4.2, 4.6)
+
+[sub_resource type="Shader" id="tiefe"]
+code = "shader_type spatial;
+// Schwarze Scheibe hinter dem Spiegel: Sie hält die Unschärfe der Ferne aus dem Portal.
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
+uniform float offen = 0.0;
+
+void fragment() {
+	if (length((UV - 0.5) * 2.0 * 1.42) > offen * 0.97) {
+		discard;
+	}
+	ALBEDO = vec3(0.0);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="tiefenstoff"]
+shader = SubResource("tiefe")
+shader_parameter/offen = 0.0
+
+[sub_resource type="QuadMesh" id="portalflaeche"]
+size = Vector2(5.964, 6.532)
+
+[sub_resource type="Curve" id="verlauf"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="verlaufbild"]
+curve = SubResource("verlauf")
+
+[sub_resource type="ParticleProcessMaterial" id="funkenlauf"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.15
+emission_ring_radius = 2.2
+emission_ring_inner_radius = 2.0
+direction = Vector3(0, 0.3, 1)
+spread = 60.0
+initial_velocity_min = 0.05
+initial_velocity_max = 0.45
+orbit_velocity_min = 0.02
+orbit_velocity_max = 0.06
+gravity = Vector3(0, 0.12, 0)
+scale_min = 0.4
+scale_max = 1.3
+scale_curve = SubResource("verlaufbild")
+
+[sub_resource type="StandardMaterial3D" id="funkenstoff"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 2, 1.8, 1)
+billboard_mode = 3
+billboard_keep_scale = true
+disable_receive_shadows = true
+disable_fog = true
+
+[sub_resource type="QuadMesh" id="funkenbild"]
+material = SubResource("funkenstoff")
+size = Vector2(0.02, 0.02)
+
+[sub_resource type="ParticleProcessMaterial" id="glutlauf"]
+emission_shape = 1
+emission_sphere_radius = 0.22
+direction = Vector3(0, 1, 0)
+spread = 16.0
+initial_velocity_min = 0.7
+initial_velocity_max = 1.7
+gravity = Vector3(0.1, 0.35, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 2.4
+scale_min = 0.4
+scale_max = 1.1
+scale_curve = SubResource("verlaufbild")
+
+[sub_resource type="StandardMaterial3D" id="glutstoff"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(5, 1.7, 0.4, 1)
+billboard_mode = 3
+billboard_keep_scale = true
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="glutbild"]
+material = SubResource("glutstoff")
+size = Vector2(0.018, 0.018)
+
+[sub_resource type="ParticleProcessMaterial" id="rauchlauf"]
+emission_shape = 1
+emission_sphere_radius = 0.15
+direction = Vector3(0, 1, 0)
+spread = 8.0
+initial_velocity_min = 0.5
+initial_velocity_max = 0.8
+angular_velocity_min = -12.0
+angular_velocity_max = 12.0
+gravity = Vector3(0.12, 0.1, 0.05)
+scale_min = 0.8
+scale_max = 1.6
+color = Color(0.5, 0.45, 0.42, 0.07)
+
+[sub_resource type="StandardMaterial3D" id="rauchstoff"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.35, 0.3, 0.27, 1)
+albedo_texture = ExtResource("11")
+billboard_mode = 3
+billboard_keep_scale = true
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="rauchbild"]
+material = SubResource("rauchstoff")
+
+[sub_resource type="QuadMesh" id="flammenflaeche"]
+size = Vector2(1, 1)
+center_offset = Vector3(0, 0.5, 0)
+
+[sub_resource type="ShaderMaterial" id="flamme0"]
+shader = ExtResource("6")
+shader_parameter/rauschen = SubResource("rauschen")
+shader_parameter/versatz = 0.0
+
+[sub_resource type="ShaderMaterial" id="flamme1"]
+shader = ExtResource("6")
+shader_parameter/rauschen = SubResource("rauschen")
+shader_parameter/versatz = 0.31
+
+[sub_resource type="ShaderMaterial" id="flamme2"]
+shader = ExtResource("6")
+shader_parameter/rauschen = SubResource("rauschen")
+shader_parameter/versatz = 0.63
+
+[sub_resource type="ShaderMaterial" id="flamme3"]
+shader = ExtResource("6")
+shader_parameter/rauschen = SubResource("rauschen")
+shader_parameter/versatz = 0.87
+
+[node name="Lager" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+
+[node name="Umgebung" type="WorldEnvironment" parent="."]
+environment = SubResource("umgebung")
+camera_attributes = SubResource("linse")
+
+[node name="Kamera" type="Camera3D" parent="."]
+projection = 2
+size = 0.0536
+near = 0.1
+far = 420.0
+current = true
+
+[node name="Modell" parent="." instance=ExtResource("2")]
+
+[node name="Boden" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("bodenflaeche")
+
+[node name="Portal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -8.95)
+material_override = SubResource("portalstoff")
+cast_shadow = 0
+mesh = SubResource("portalflaeche")
+
+[node name="Tiefe" type="MeshInstance3D" parent="Portal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.02)
+material_override = SubResource("tiefenstoff")
+cast_shadow = 0
+mesh = SubResource("portalflaeche")
+
+[node name="Funken" type="GPUParticles3D" parent="Portal"]
+emitting = false
+amount = 90
+lifetime = 4.0
+preprocess = 2.0
+process_material = SubResource("funkenlauf")
+draw_pass_1 = SubResource("funkenbild")
+cast_shadow = 0
+
+[node name="Portallicht" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, -7.4)
+light_color = Color(0.435, 0.878, 0.812, 1)
+light_energy = 3.2
+light_size = 1.2
+light_specular = 0.06
+omni_range = 13.0
+omni_attenuation = 1.2
+
+[node name="Mond" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.43556, 0.65891, -0.61329, -0.00000, 0.68131, 0.73199, 0.90016, -0.31883, 0.29675, -6.20000, 7.40000, 3.00000)
+light_color = Color(0.61, 0.753, 0.886, 1)
+light_energy = 0.42
+light_angular_distance = 0.6
+shadow_enabled = true
+shadow_normal_bias = 1.2
+directional_shadow_mode = 1
+directional_shadow_max_distance = 42.0
+
+[node name="Drehlicht" type="Node3D" parent="."]
+
+[node name="Fuehrung" type="SpotLight3D" parent="Drehlicht"]
+transform = Transform3D(0.74900, -0.28444, 0.59841, 0.00000, 0.90316, 0.42930, -0.66257, -0.32154, 0.67647, 4.60000, 4.20000, 4.60000)
+light_color = Color(1, 0.94, 0.86, 1)
+light_energy = 11.0
+light_size = 0.25
+shadow_enabled = true
+shadow_normal_bias = 1.0
+spot_range = 14.0
+spot_attenuation = 1.0
+spot_angle = 26.0
+spot_angle_attenuation = 0.7
+
+[node name="Kante" type="SpotLight3D" parent="Drehlicht"]
+transform = Transform3D(-0.82091, 0.24788, -0.51446, 0.00000, 0.90088, 0.43407, 0.57106, 0.35633, -0.73953, -3.20000, 3.90000, -4.60000)
+light_color = Color(0.435, 0.878, 0.812, 1)
+light_energy = 5.0
+spot_range = 11.0
+spot_attenuation = 1.0
+spot_angle = 34.0
+
+[node name="Werkbanklicht" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.706, 2.05, -1.854)
+light_color = Color(1, 0.76, 0.48, 1)
+light_energy = 2.6
+light_size = 0.03
+shadow_enabled = true
+shadow_normal_bias = 1.0
+omni_range = 6.0
+omni_attenuation = 1.5
+
+[node name="Laternenlicht" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.128, 1.05, 2.959)
+light_color = Color(1, 0.69, 0.38, 1)
+light_energy = 1.3
+light_size = 0.03
+shadow_enabled = false
+shadow_normal_bias = 1.0
+omni_range = 4.5
+omni_attenuation = 1.5
+
+[node name="Waffenplatz" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.220, 1.3, -2.021)
+
+[node name="Feuer" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.618, 0.05, 6.766)
+
+[node name="Licht" type="OmniLight3D" parent="Feuer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+light_color = Color(1, 0.6, 0.28, 1)
+light_energy = 5.0
+light_size = 0.25
+light_specular = 0.04
+shadow_enabled = true
+shadow_normal_bias = 1.5
+omni_range = 11.0
+omni_attenuation = 1.3
+
+[node name="Flamme1" type="MeshInstance3D" parent="Feuer"]
+transform = Transform3D(1.15, 0, 0, 0, 1.5, 0, 0, 0, 1.15, 0, 0, 0)
+material_override = SubResource("flamme0")
+cast_shadow = 0
+mesh = SubResource("flammenflaeche")
+
+[node name="Flamme2" type="MeshInstance3D" parent="Feuer"]
+transform = Transform3D(0.8, 0, 0, 0, 1.05, 0, 0, 0, 0.8, 0.16, 0, 0.08)
+material_override = SubResource("flamme1")
+cast_shadow = 0
+mesh = SubResource("flammenflaeche")
+
+[node name="Flamme3" type="MeshInstance3D" parent="Feuer"]
+transform = Transform3D(0.85, 0, 0, 0, 1.15, 0, 0, 0, 0.85, -0.17, 0, -0.05)
+material_override = SubResource("flamme2")
+cast_shadow = 0
+mesh = SubResource("flammenflaeche")
+
+[node name="Flamme4" type="MeshInstance3D" parent="Feuer"]
+transform = Transform3D(0.65, 0, 0, 0, 0.8, 0, 0, 0, 0.65, 0.02, 0, 0.16)
+material_override = SubResource("flamme3")
+cast_shadow = 0
+mesh = SubResource("flammenflaeche")
+
+[node name="Glut" type="GPUParticles3D" parent="Feuer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+amount = 26
+lifetime = 2.4
+preprocess = 2.0
+process_material = SubResource("glutlauf")
+draw_pass_1 = SubResource("glutbild")
+cast_shadow = 0
+
+[node name="Rauch" type="GPUParticles3D" parent="Feuer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+amount = 14
+lifetime = 4.5
+preprocess = 4.0
+process_material = SubResource("rauchlauf")
+draw_pass_1 = SubResource("rauchbild")
+cast_shadow = 0
+
+[node name="Klang" type="AudioStreamPlayer3D" parent="Feuer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+stream = ExtResource("feuerklang")
+unit_size = 5.0
+
+[node name="Nacht" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("nachtklang")

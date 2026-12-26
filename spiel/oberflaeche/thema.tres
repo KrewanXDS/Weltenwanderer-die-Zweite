@@ -1,98 +1,325 @@
-[gd_resource type="Theme" load_steps=10 format=3]
+[gd_resource type="Theme" load_steps=26 format=3]
+
+[ext_resource type="FontFile" path="res://assets/schriften/BarlowCondensed-500.woff2" id="normal"]
+[ext_resource type="FontFile" path="res://assets/schriften/BarlowCondensed-600.woff2" id="fett"]
+[ext_resource type="FontFile" path="res://assets/schriften/ArchivoBreit-800.woff2" id="titel"]
 
 [sub_resource type="StyleBoxFlat" id="knopf"]
 content_margin_left = 20.0
 content_margin_top = 10.0
 content_margin_right = 20.0
 content_margin_bottom = 10.0
-bg_color = Color(0.17, 0.2, 0.22, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+bg_color = Color(0.075, 0.13, 0.15, 0.86)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="knopf_drauf"]
 content_margin_left = 20.0
 content_margin_top = 10.0
 content_margin_right = 20.0
 content_margin_bottom = 10.0
-bg_color = Color(0.25, 0.29, 0.31, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+bg_color = Color(0.14, 0.215, 0.235, 0.94)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="knopf_gedrueckt"]
 content_margin_left = 20.0
 content_margin_top = 10.0
 content_margin_right = 20.0
 content_margin_bottom = 10.0
-bg_color = Color(0.13, 0.15, 0.165, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+bg_color = Color(0.05, 0.095, 0.11, 0.94)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="knopf_aus"]
 content_margin_left = 20.0
 content_margin_top = 10.0
 content_margin_right = 20.0
 content_margin_bottom = 10.0
-bg_color = Color(0.13, 0.15, 0.165, 0.6)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="rahmen"]
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.86, 0.8, 0.64, 0.85)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="eingabe"]
-content_margin_left = 12.0
-content_margin_top = 9.0
-content_margin_right = 12.0
-content_margin_bottom = 9.0
-bg_color = Color(0.045, 0.055, 0.065, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.3, 0.34, 0.36, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="feld"]
-content_margin_left = 36.0
-content_margin_top = 28.0
-content_margin_right = 36.0
-content_margin_bottom = 28.0
-bg_color = Color(0.09, 0.11, 0.125, 0.96)
+bg_color = Color(0.075, 0.13, 0.15, 0.5)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="rahmen"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.435, 0.878, 0.812, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="eingabe"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.02, 0.05, 0.063, 0.8)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.64, 0.72, 0.72, 0.35)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="feld"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.031, 0.078, 0.102, 0.86)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="gross"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+bg_color = Color(0.435, 0.878, 0.812, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="gross_drauf"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+bg_color = Color(0.6, 0.94, 0.89, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="gross_aus"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+bg_color = Color(0.3, 0.42, 0.42, 0.75)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="gross_rahmen"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.933, 0.957, 0.937, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="kachel"]
+content_margin_left = 16.0
+content_margin_top = 14.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+bg_color = Color(0.075, 0.13, 0.15, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="kachel_drauf"]
+content_margin_left = 16.0
+content_margin_top = 14.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+bg_color = Color(0.14, 0.215, 0.235, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="kachel_an"]
+content_margin_left = 16.0
+content_margin_top = 14.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+bg_color = Color(0.16, 0.33, 0.33, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.435, 0.878, 0.812, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="reiter"]
+content_margin_left = 2.0
+content_margin_top = 6.0
+content_margin_right = 2.0
+content_margin_bottom = 8.0
+draw_center = false
+
+[sub_resource type="StyleBoxFlat" id="reiter_an"]
+content_margin_left = 2.0
+content_margin_top = 6.0
+content_margin_right = 2.0
+content_margin_bottom = 8.0
+draw_center = false
+border_width_bottom = 4
+border_color = Color(0.435, 0.878, 0.812, 1)
+
+[sub_resource type="StyleBoxFlat" id="schlicht"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+draw_center = false
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="strich"]
+content_margin_left = 0.0
+content_margin_top = 3.0
+content_margin_right = 0.0
+content_margin_bottom = 3.0
+bg_color = Color(0.64, 0.72, 0.72, 0.25)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="strich_an"]
+content_margin_left = 0.0
+content_margin_top = 3.0
+content_margin_right = 0.0
+content_margin_bottom = 3.0
+bg_color = Color(0.435, 0.878, 0.812, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [resource]
-default_font_size = 18
-Button/colors/font_color = Color(0.92, 0.94, 0.95, 1)
-Button/colors/font_disabled_color = Color(0.92, 0.94, 0.95, 0.35)
+default_font = ExtResource("normal")
+default_font_size = 21
+Button/colors/font_color = Color(0.933, 0.957, 0.937, 1)
+Button/colors/font_disabled_color = Color(0.933, 0.957, 0.937, 0.35)
+Button/colors/font_focus_color = Color(0.933, 0.957, 0.937, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/fonts/font = ExtResource("fett")
 Button/styles/disabled = SubResource("knopf_aus")
 Button/styles/focus = SubResource("rahmen")
 Button/styles/hover = SubResource("knopf_drauf")
 Button/styles/normal = SubResource("knopf")
 Button/styles/pressed = SubResource("knopf_gedrueckt")
+Kachel/base_type = &"Button"
+Kachel/colors/font_color = Color(0.64, 0.72, 0.72, 1)
+Kachel/colors/font_disabled_color = Color(0.933, 0.957, 0.937, 1)
+Kachel/colors/font_hover_color = Color(0.933, 0.957, 0.937, 1)
+Kachel/colors/font_hover_pressed_color = Color(0.933, 0.957, 0.937, 1)
+Kachel/colors/font_pressed_color = Color(0.933, 0.957, 0.937, 1)
+Kachel/colors/icon_disabled_color = Color(1, 1, 1, 1)
+Kachel/styles/disabled = SubResource("kachel_an")
+Kachel/styles/focus = SubResource("rahmen")
+Kachel/styles/hover = SubResource("kachel_drauf")
+Kachel/styles/hover_pressed = SubResource("kachel_an")
+Kachel/styles/normal = SubResource("kachel")
+Kachel/styles/pressed = SubResource("kachel_an")
+KnopfGross/base_type = &"Button"
+KnopfGross/styles/disabled = SubResource("gross_aus")
+KnopfGross/styles/focus = SubResource("gross_rahmen")
+KnopfGross/styles/hover = SubResource("gross_drauf")
+KnopfGross/styles/normal = SubResource("gross")
+KnopfGross/styles/pressed = SubResource("gross")
+Knopftitel/base_type = &"Label"
+Knopftitel/colors/font_color = Color(0.024, 0.086, 0.106, 1)
+Knopftitel/font_sizes/font_size = 38
+Knopftitel/fonts/font = ExtResource("titel")
+Knopfzeile/base_type = &"Label"
+Knopfzeile/colors/font_color = Color(0.024, 0.086, 0.106, 1)
+Knopfzeile/font_sizes/font_size = 20
+Knopfzeile/fonts/font = ExtResource("fett")
+Label/colors/font_color = Color(0.933, 0.957, 0.937, 1)
+Leise/base_type = &"Label"
+Leise/colors/font_color = Color(0.64, 0.72, 0.72, 1)
+Leise/font_sizes/font_size = 19
+LineEdit/colors/font_color = Color(0.933, 0.957, 0.937, 1)
+LineEdit/colors/font_placeholder_color = Color(0.64, 0.72, 0.72, 0.7)
 LineEdit/styles/focus = SubResource("rahmen")
 LineEdit/styles/normal = SubResource("eingabe")
+Marke/base_type = &"Label"
+Marke/font_sizes/font_size = 27
+Marke/fonts/font = ExtResource("titel")
 PanelContainer/styles/panel = SubResource("feld")
+ProgressBar/styles/background = SubResource("strich")
+ProgressBar/styles/fill = SubResource("strich_an")
+Reiter/base_type = &"Button"
+Reiter/colors/font_color = Color(0.64, 0.72, 0.72, 1)
+Reiter/colors/font_hover_color = Color(0.933, 0.957, 0.937, 1)
+Reiter/colors/font_hover_pressed_color = Color(0.933, 0.957, 0.937, 1)
+Reiter/colors/font_pressed_color = Color(0.933, 0.957, 0.937, 1)
+Reiter/font_sizes/font_size = 30
+Reiter/fonts/font = ExtResource("fett")
+Reiter/styles/disabled = SubResource("reiter")
+Reiter/styles/focus = SubResource("reiter")
+Reiter/styles/hover = SubResource("reiter")
+Reiter/styles/hover_pressed = SubResource("reiter_an")
+Reiter/styles/normal = SubResource("reiter")
+Reiter/styles/pressed = SubResource("reiter_an")
+Schlicht/base_type = &"Button"
+Schlicht/colors/font_color = Color(0.933, 0.957, 0.937, 1)
+Schlicht/colors/font_hover_color = Color(0.435, 0.878, 0.812, 1)
+Schlicht/font_sizes/font_size = 24
+Schlicht/fonts/font = ExtResource("fett")
+Schlicht/styles/disabled = SubResource("schlicht")
+Schlicht/styles/focus = SubResource("rahmen")
+Schlicht/styles/hover = SubResource("schlicht")
+Schlicht/styles/normal = SubResource("schlicht")
+Schlicht/styles/pressed = SubResource("schlicht")
+Titel/base_type = &"Label"
+Titel/font_sizes/font_size = 62
+Titel/fonts/font = ExtResource("titel")
+Ueberschrift/base_type = &"Label"
+Ueberschrift/font_sizes/font_size = 28
+Ueberschrift/fonts/font = ExtResource("fett")
+Zahl/base_type = &"Label"
+Zahl/font_sizes/font_size = 34
+Zahl/fonts/font = ExtResource("titel")

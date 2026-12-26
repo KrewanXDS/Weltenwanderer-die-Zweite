@@ -77,9 +77,10 @@ spiel/                  Godot-Projekt
   figur/                sichtbarer Körper der anderen, Haltungen aus der Lage berechnet
   waffen/               Schusslogik, Ansicht in der Hand, Nahkampf
   bots/                 Wahrnehmen, Entscheiden, Zielen
-  modi/                 je Spielart ein Skript
+  modi/                 Regeln der Spielarten, wer gewinnt
   karten/<id>/          je Karte eine Szene <id>.tscn mit ihren Dateien
-  oberflaeche/          Menü, Anzeigen, Einstellungen
+  lager/                das nächtliche Lager hinter dem Menü
+  oberflaeche/          Menü, Portal als Ladebildschirm, Anzeigen, Einstellungen
   assets/               modelle/, texturen/, klaenge/
   tests/                nicht in der Exe enthalten
 ```
@@ -93,7 +94,7 @@ spiel/                  Godot-Projekt
 
 ```
 start.tscn
-├─ Menü      → oberflaeche/hauptmenue.tscn
+├─ Menü      → oberflaeche/hauptmenue.tscn mit lager/lager.tscn
 └─ Runde
    ├─ Karte      karten/<id>/<id>.tscn
    ├─ Spieler    je Teilnehmer eine spieler.tscn
@@ -130,8 +131,9 @@ Die Bewegung ist ein eigener Baustein: aus Zustand, Eingabe und Zeitschritt wird
 - **Treffer:** Der Server stellt die anderen dorthin zurück, wo der Schütze sie gesehen hat, höchstens 350 ms. Dann rechnet er Streuung, Strahl, Entfernung und Schaden.
 - **Streuung:** kommt aus einem gemeinsamen Startwert und der Schussnummer. Die Leuchtspur beim Schützen stimmt dadurch mit dem echten Schuss überein.
 - **Prüfungen:** Schusspause, Munition, Nachladen und Haltung führt der Server. Ungültige Eingaben verwirft er.
-- **Beitreten:** Client und Server vergleichen zuerst die Protokollnummer. Passt sie nicht, erscheint eine verständliche Meldung. Danach: anmelden mit Namen, Raum annehmen (Karte, Spielart, Phase), Karte laden, Runde betreten. Zwischen Annehmen und Betreten setzt später die Lobby an.
-- **Sitzung:** Der Autoload `Sitzung` hält Verbindung und Hintergrund-Server, unabhängig von der offenen Szene. Wer eine Runde eröffnet, ist Gastgeber, mit ihm endet sie. Mit `--dauerhaft` läuft ein Server ohne Gastgeber weiter.
+- **Beitreten:** Client und Server vergleichen zuerst die Protokollnummer. Passt sie nicht, erscheint eine verständliche Meldung. Danach: anmelden mit Namen, Raum annehmen (Karte, Spielart, Phase), im Lager stehen, Karte laden, Runde betreten.
+- **Lager und Runde:** Der Server kennt drei Phasen: `LAGER`, `RUNDE` und `ENDE` (10 s Tabelle). Der Anführer wählt Karte und Spielart, startet und kann für alle beenden. Anführer ist der Gastgeber, auf einem festen Server, wer am längsten da ist. Die anderen melden sich bereit. Bereit ist nur ein Zeichen, gestartet werden darf immer. Wer später kommt, spielt über „Mitspielen“ mit. Sind alle aus der Runde gegangen, ist sie vorbei. Allein und mit `--sofort` läuft die Runde ab dem Start, ohne Lager.
+- **Sitzung:** Der Autoload `Sitzung` hält Verbindung und Hintergrund-Server, unabhängig von der offenen Szene. Wer ein Lager eröffnet, ist Gastgeber, mit ihm endet es. Mit `--dauerhaft` läuft ein Server ohne Gastgeber weiter.
 - **Freunde:** Ziel ist ein Server bei Kai, als zweites Programm mit eigenem UDP-Port neben dem alten Spiel. Kai muss zustimmen. Bis dahin und als Ersatz: im gleichen Netz oder über Tailscale per Adresse.
 
 ## 6. Karten
@@ -190,7 +192,7 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 | 1 | Grundprojekt, Testkarte, Exe, Selbst-Update | erledigt |
 | 2 | Bewegung, Kamera, AR-556, P9, Testhalle | erledigt |
 | 3 | Netzwerk mit Vorhersage und Zurückspulen, Figuren, Leben, Beitreten | erledigt, `tests/test_zu_zweit.gd` prüft es bei 100 ms Verzögerung |
-| 4 | Hauptmenü und Lobby als Lager, angelehnt an das alte Spiel | jemand Neues ohne Erklärung in eine Runde mit Freunden findet |
+| 4 | Hauptmenü und Lobby als Lager, angelehnt an das alte Spiel | erledigt, `tests/test_menue.gd` und `test_lobby.gd` gehen den Weg ab |
 | 5 | erste echte Karte, Team-Deathmatch 5 gegen 5, einfache Bots | eine ganze Runde läuft und kein Bot hängen bleibt |
 | 6 | kluge Bots, Rundenanzeige, Auswertung, Zuschauen | eine Runde allein gegen Bots Spaß macht |
 | 7 | MPK-9, Model 87, .44 Magnum, Messer, Deathmatch | jede Waffe Modell, Klang, Animation und Test hat |
@@ -202,6 +204,8 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 | danach | Gadgets, Fahrzeuge, Zombies, weitere Modi | wird einzeln geplant |
 
 **Hauptmenü und Lobby:** Vorlage ist das Lager aus Version 3.0 (`src/ui/basislager.js`, `lagerKamera.js`, `spielarten.js`, `lobby.js`). Die Figur steht in der Mitte, dahinter das Portal mit dem Bild der gewählten Karte. Zu jedem Reiter fährt die Kamera an einen Ort: Spielen (Portal), Ausrüstung (Werkbank), Karriere (Tisch am Feuer). Einen Shop gibt es nicht. Freunde stehen mit im Lager. Der Rundenstart führt durch das Portal, das zugleich Ladebildschirm ist.
+
+**Neue Karte im Menü:** in `karten/kartenliste.gd` eintragen und ein Bild `bild.jpg` (1280 × 720) in ihren Ordner legen. Ab zwei Karten erscheinen die Pfeile zum Blättern von selbst.
 
 Das Battle Royale kommt spät, weil es die größte Karte, die meisten Bots und die meiste Beute braucht.
 
@@ -217,7 +221,7 @@ Version 3.0 ist seit dem 26.12.2026 im alten Spiel veröffentlicht. `SPIELREGELN
 | Westen und Helme in drei Stufen, Reparatursatz | Stufe 12 |
 | Zwölf Waffenaufsätze, nie mehr Schaden | Stufe 12. Das Waffenmodell bekommt dafür feste Ansatzpunkte |
 | Inventarfenster, Aufträge, Händler, Rückkehrportal, Lieferungen, mehr Truhen | mehr Truhen in Stufe 11, der Rest in Stufe 12 |
-| Basislager-Menü | Stufe 4 |
+| Basislager-Menü | erledigt in Stufe 4 |
 | Rundenauswertung | Stufe 6 |
 | Kartenabstimmung, Musik, Reisepass | Stufe 10 |
 | Waffen-Skins, Erzähler | nicht geplant |
