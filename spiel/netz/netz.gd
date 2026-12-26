@@ -24,6 +24,7 @@ var _angemeldet: Dictionary[int, bool] = {}
 
 func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_peer_getrennt)
+	multiplayer.peer_connected.connect(_verwirf_nichts)
 	multiplayer.connected_to_server.connect(func() -> void: _anmelden.rpc_id(1, PROTOKOLL))
 	multiplayer.server_disconnected.connect(func() -> void: _beende("Der Server ist nicht mehr da."))
 
@@ -37,7 +38,9 @@ func starte_server(port: int, nur_hier: bool, hoechstens: int) -> Error:
 	var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
 	if nur_hier:
 		peer.set_bind_ip(NUR_HIER)
-	var fehler: Error = peer.create_server(port, hoechstens, 3)
+	# Keine Kanalzahl angeben: Godot 4.7.2 hält sie für die Bandbreite und wirft dann fast alle
+	# Eingaben weg (enet_multiplayer_peer.cpp, create_server).
+	var fehler: Error = peer.create_server(port, hoechstens)
 	if fehler == OK:
 		multiplayer.multiplayer_peer = peer
 	return fehler
@@ -45,7 +48,7 @@ func starte_server(port: int, nur_hier: bool, hoechstens: int) -> Error:
 
 func verbinde(adresse: String, port: int) -> Error:
 	var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
-	var fehler: Error = peer.create_client(adresse, port, 3)
+	var fehler: Error = peer.create_client(adresse, port)
 	if fehler == OK:
 		multiplayer.multiplayer_peer = peer
 	return fehler
@@ -140,6 +143,13 @@ func _schuss(schuss: Dictionary) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _ziel(kennung: int, steht: bool) -> void:
 	ziel_erhalten.emit(kennung, steht)
+
+
+## ENet lässt sonst bei schwankender Laufzeit von sich aus unzuverlässige Pakete weg, auch ohne Stau.
+func _verwirf_nichts(kennung: int) -> void:
+	var peer: ENetMultiplayerPeer = multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if peer != null and peer.get_peer(kennung) != null:
+		peer.get_peer(kennung).throttle_configure(5000, 32, 0)
 
 
 func _peer_getrennt(kennung: int) -> void:

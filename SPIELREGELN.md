@@ -156,6 +156,13 @@ Rückstoß: Jeder Schuss hebt den Blick dauerhaft, er sinkt nicht von selbst zur
 
 In den Runden-Modi beginnt man mit vollem Magazin und sechs Magazinen Vorrat, bei weniger als zehn Schuss je Magazin mit acht.
 
+### Testhalle
+**Neu**, gilt nur in der Testhalle (`spiel/karten/testhalle`):
+- Der Munitionsvorrat ist endlos, das Magazin muss man trotzdem nachladen.
+- Papierscheiben auf 10, 25 und 50 m haben zehn Ringe mit je 2,5 cm Breite, die Zehn hat 2,5 cm Radius.
+- Klappscheiben auf 10, 25 und 50 m haben 100 Leben wie ein Spieler, der Kopf zählt doppelt. Sie fallen um und stehen nach 3 s wieder auf.
+- Stahlscheiben auf 15 und 35 m halten jeden Treffer aus.
+
 ### Durchschuss
 Kugeln gehen mit vollem Schaden durch Holztüren und Scheunentore, außer aus der P9. Stahltüren, Gitter, Palisaden und Wände halten alles auf.
 

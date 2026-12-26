@@ -30,6 +30,8 @@ var laden_dauer: float = 0.0
 ## Zählt jeden Schuss. Zusammen mit dem Startwert ergibt sie die Streuung.
 var schussnummer: int = 0
 var zielt: bool = false
+## In der Testhalle geht der Vorrat nie aus. Steht in der Karte, nicht im verschickten Zustand.
+var vorrat_endlos: bool = false
 
 
 func _init() -> void:
@@ -62,7 +64,7 @@ func bereite_vor(e: Eingabe, zustand: Bewegungszustand) -> void:
 func schritt(e: Eingabe, zustand: Bewegungszustand, dt: float) -> bool:
 	for i: int in pausen.size():
 		# Der Rest unter null bleibt einen Takt stehen, damit Dauerfeuer im Mittel genau stimmt
-		pausen[i] = maxf(pausen[i] - dt, -dt)
+		pausen[i] = pausen[i] - dt if pausen[i] > 0.0 else 0.0
 	if laedt():
 		laden_rest = maxf(0.0, laden_rest - dt)
 		if laden_rest == 0.0:
@@ -90,7 +92,8 @@ func beginne_nachladen() -> void:
 func _fuelle_magazin() -> void:
 	var anzahl: int = mini(waffe().magazin - magazine[platz], vorraete[platz])
 	magazine[platz] += anzahl
-	vorraete[platz] -= anzahl
+	if not vorrat_endlos:
+		vorraete[platz] -= anzahl
 
 
 ## Halber Kegelwinkel in Grad für den nächsten Schuss.

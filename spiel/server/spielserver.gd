@@ -94,6 +94,7 @@ func _nimm_auf(kennung: int) -> void:
 	t.startwert = randi()
 	t.spieler = SPIELER.instantiate()
 	add_child(t.spieler)
+	t.spieler.waffen.vorrat_endlos = _karte.vorrat_endlos
 	t.spieler.setze_an(_karte.startplatz(_teilnehmer.size()))
 	_teilnehmer[kennung] = t
 	var ziele: PackedByteArray = []

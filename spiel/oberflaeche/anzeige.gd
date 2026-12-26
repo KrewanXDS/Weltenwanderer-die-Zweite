@@ -57,7 +57,8 @@ func bild(dt: float, wer: Steuerung) -> void:
 	_waffe.text = waffen.waffe().anzeigename
 	_magazin.text = str(waffen.magazine[waffen.platz])
 	_magazin.modulate = Color(1.0, 0.42, 0.3) if waffen.magazine[waffen.platz] * 4 <= waffen.waffe().magazin else Color.WHITE
-	_vorrat.text = "/ %d" % waffen.vorraete[waffen.platz] if not waffen.laedt() else "lädt nach"
+	var vorrat: String = "∞" if waffen.vorrat_endlos else str(waffen.vorraete[waffen.platz])
+	_vorrat.text = "lädt nach" if waffen.laedt() else "/ " + vorrat
 	_info_rest = maxf(0.0, _info_rest - dt)
 	_info.modulate.a = clampf(_info_rest * 2.0, 0.0, 1.0)
 

@@ -4,6 +4,9 @@ extends Node3D
 
 const STANDARD: String = "testhalle"
 
+## Zum Üben: Der Munitionsvorrat wird beim Nachladen nicht kleiner.
+@export var vorrat_endlos: bool = false
+
 var ziele: Array[Ziel] = []
 
 

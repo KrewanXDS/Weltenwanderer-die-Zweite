@@ -13,7 +13,7 @@ var laeuft: bool = false
 var karte: Karte
 var spieler: Spieler
 
-var _server_pid: int = -1
+var server_pid: int = -1
 var _wartet: float = 0.0
 var _versuch: float = 0.0
 var _adresse: String = Netz.NUR_HIER
@@ -51,8 +51,8 @@ func _suche_server() -> void:
 	var ziel: String = Startargumente.wert(ARG_VERBINDE)
 	if ziel.is_empty():
 		_port = freier_port()
-		_server_pid = starte_server(_port, Startargumente.wert(Spielserver.ARG_KARTE))
-		if _server_pid < 0:
+		server_pid = starte_server(_port, Startargumente.wert(Spielserver.ARG_KARTE))
+		if server_pid < 0:
 			_zeige_ende("Der Server im Hintergrund lässt sich nicht starten.")
 			return
 	else:
@@ -105,6 +105,7 @@ func _beginne(startwert: int, stand: Array, ziele: PackedByteArray) -> void:
 		return
 	spieler = SPIELER.instantiate()
 	add_child(spieler)
+	spieler.waffen.vorrat_endlos = karte.vorrat_endlos
 	for i: int in mini(ziele.size(), karte.ziele.size()):
 		karte.ziele[i].setze_stand(ziele[i] == 1)
 	steuerung.beginne(spieler, stand, startwert, karte.startplatz(0).basis)
@@ -167,3 +168,6 @@ func _zeige_ende(grund: String) -> void:
 
 func _exit_tree() -> void:
 	Netz.trenne()
+	# Der Server gehört nur zu dieser Runde. Liefe er weiter, wäre die Exe für ein Update gesperrt.
+	if server_pid > 0 and OS.is_process_running(server_pid):
+		OS.kill(server_pid)

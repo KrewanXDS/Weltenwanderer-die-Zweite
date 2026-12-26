@@ -41,7 +41,7 @@ func runde() -> void:
 	var genau: PackedFloat32Array = [gier, nick]
 	gier = genau[0]
 	nick = genau[1]
-	weg = Vector2(roundf(weg.x * 127.0), roundf(weg.y * 127.0)) / 127.0
+	weg = (Vector2(roundf(weg.x * 127.0), roundf(weg.y * 127.0)) / 127.0).limit_length(1.0)
 
 
 func schreibe(puffer: StreamPeerBuffer) -> void:
