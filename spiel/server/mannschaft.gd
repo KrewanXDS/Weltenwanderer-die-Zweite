@@ -8,6 +8,11 @@ static func je_team(menschen: int, plaetze: int) -> int:
 	return maxi(ceili(plaetze / 2.0), ceili(menschen / 2.0))
 
 
+## Ohne Teams füllen Bots auf, bis alle Plätze besetzt sind.
+static func fehlende_bots_ohne_teams(menschen: Array, plaetze: int) -> int:
+	return maxi(0, plaetze - menschen.filter(func(t: Teilnehmer) -> bool: return t.eingeteilt).size())
+
+
 ## Seite für einen Menschen: die gewünschte, solange dort Platz ist, sonst die mit den meisten Menschen.
 static func seite(wer: Teilnehmer, menschen: Array, plaetze: int) -> int:
 	var fest: Array[int] = [0, 0, 0]
