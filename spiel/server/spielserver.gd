@@ -28,6 +28,8 @@ const ARG_DAUERHAFT: String = "--dauerhaft"
 const WARTEZEIT: float = 30.0
 const STAND_ALLE_TAKTE: int = 2
 const LEUTE_ALLE_TAKTE: int = 60
+## So oft erfährt ein Ausgeschiedener, wie viel Leben die haben, denen er zusehen darf.
+const BEOBACHTUNG_ALLE_TAKTE: int = 12
 const SPIELER: PackedScene = preload("res://spieler/spieler.tscn")
 const HOECHSTENS_SPIELER: int = 16
 ## Weiter als 350 ms wird nicht zurückgerechnet, sonst trifft man Leute hinter der Deckung. Darin stecken
@@ -131,10 +133,14 @@ func _physics_process(dt: float) -> void:
 				_steige_ein(t)
 	for t: Teilnehmer in alle:
 		if t.lebt() and _takt >= t.heilt_ab:
+			var vorher: float = t.leben
 			t.leben = minf(Teilnehmer.LEBEN, t.leben + HEILEN_JE_SEKUNDE * dt)
+			t.werte.geheilt += t.leben - vorher
 		t.verlauf.merke(_takt, Lage.von(t.spieler, t.nr, t.lebt(), _takt < t.schutz_bis))
 	if _takt % STAND_ALLE_TAKTE == 0:
 		_sende_staende(alle)
+	if _takt % BEOBACHTUNG_ALLE_TAKTE == 0:
+		_sende_beobachtungen()
 	if _takt % LEUTE_ALLE_TAKTE == 0:
 		_sende_leute()
 	_leer_seit = _leer_seit + dt if _teilnehmer.is_empty() else 0.0
@@ -187,6 +193,8 @@ func _rechne(t: Teilnehmer, dt: float) -> void:
 			_bediene_tuer(t)
 		if t.spieler.rechne(e, dt):
 			_schiesse(t, e.gesehen)
+	if _phase == Phase.RUNDE:
+		t.werte.gehe(t.spieler.bewegung.zustand.ort)
 
 
 static func _stillstand(t: Teilnehmer) -> Eingabe:
@@ -222,9 +230,13 @@ func _schiesse(t: Teilnehmer, gesehen: float) -> void:
 			gegner.append(lage)
 	var strahlen: Array[Dictionary] = Trefferrechnung.finde(t.spieler, t.startwert, gegner)
 	var schuss: Dictionary = Trefferrechnung.werte_aus(t.spieler, strahlen)
-	for treffer: Dictionary in [schuss] + schuss.get("weitere", []):
-		if treffer.has("opfer"):
-			_verletze(_mit_nr(treffer.opfer), t, treffer)
+	var treffer: Array = ([schuss] + schuss.get("weitere", [])).filter(func(s: Dictionary) -> bool: return s.has("opfer"))
+	# Vor dem Schaden zählen: Der letzte Abschuss beendet die Runde und verschickt die Zahlen
+	if _phase == Phase.RUNDE:
+		var zaehlen: Array = treffer.filter(func(s: Dictionary) -> bool: return _takt >= _mit_nr(s.opfer).schutz_bis)
+		t.werte.zaehle_schuss(schuss.waffe, not zaehlen.is_empty(), zaehlen.any(func(s: Dictionary) -> bool: return s.get("kopf", false)))
+	for einer: Dictionary in treffer:
+		_verletze(_mit_nr(einer.opfer), t, einer)
 	if t.bot == null:
 		Netz.sende_schuss(t.kennung, schuss)
 	var orte: PackedVector3Array = []
@@ -250,7 +262,10 @@ func _verletze(opfer: Teilnehmer, taeter: Teilnehmer, schuss: Dictionary) -> voi
 		schuss.schaden = 0
 		schuss.geschuetzt = true
 		return
-	opfer.leben = maxf(0.0, opfer.leben - schuss.schaden)
+	var verloren: float = minf(opfer.leben, schuss.schaden)
+	opfer.leben -= verloren
+	taeter.werte.zaehle_schaden(opfer.name, verloren)
+	opfer.werte.erleide(taeter.name, verloren)
 	opfer.heilt_ab = _takt + HEILEN_NACH
 	if opfer.bot == null:
 		Netz.sende_schaden(opfer.kennung, ceili(opfer.leben), schuss.schaden, taeter.spieler.auge())
@@ -261,6 +276,8 @@ func _verletze(opfer: Teilnehmer, taeter: Teilnehmer, schuss: Dictionary) -> voi
 	schuss.umgefallen = true
 	taeter.abschuesse += 1
 	opfer.tode += 1
+	taeter.werte.zaehle_abschuss(opfer.name, schuss.waffe, schuss.get("entfernung", 0.0))
+	opfer.werte.zaehle_tod(taeter.name)
 	opfer.wieder_ab = _takt + WIEDEREINSTIEG
 	if taeter.team > 0:
 		_punkte[taeter.team - 1] += 1
@@ -306,6 +323,18 @@ func _sende_staende(alle: Array[Teilnehmer]) -> void:
 				andere.append(a.verlauf.bei(_takt))
 		var stand: Array = t.spieler.packe() if t.lebt() else []
 		Netz.sende_stand(t.kennung, _takt, t.letzte_nummer, t.einstieg, ceili(t.leben), stand, Lage.packe_alle(andere))
+
+
+## Wie es den anderen geht, erfährt nur, wer gerade ausgeschieden ist, und auch dann nur von denen, denen er zusehen darf.
+func _sende_beobachtungen() -> void:
+	for t: Teilnehmer in _menschen_drinnen():
+		if t.lebt():
+			continue
+		var leben: PackedByteArray = []
+		for a: Teilnehmer in _drinnen():
+			if a != t and a.lebt() and (t.team == 0 or a.team == t.team):
+				leben.append_array([a.nr, ceili(a.leben)])
+		Netz.sende_beobachtung(t.kennung, leben)
 
 
 func _sende_leute() -> void:
@@ -376,6 +405,7 @@ func _entferne(kennung: int) -> void:
 	_sende_raum()
 	if war_drin or _teilnehmer.is_empty():
 		_pruefe_ob_leer()
+		_pruefe_ob_alle_zurueck_wollen()
 	_fuelle_auf()
 
 
@@ -386,6 +416,7 @@ func _lass_hinaus(kennung: int) -> void:
 		return
 	t.verlasse_runde()
 	_pruefe_ob_leer()
+	_pruefe_ob_alle_zurueck_wollen()
 	_fuelle_auf()
 	_sende_leute()
 
@@ -396,10 +427,18 @@ func _pruefe_ob_leer() -> void:
 
 
 # ---------- Lager und Runde ----------
+## Im Lager heißt bereit: Es kann losgehen. Nach der Runde: zurück ins Lager, sobald alle das wollen.
 func _merke_bereit(kennung: int, an: bool) -> void:
-	if _phase == Phase.LAGER:
-		_teilnehmer[kennung].bereit = an
-		_sende_leute()
+	if _phase == Phase.RUNDE:
+		return
+	_teilnehmer[kennung].bereit = an
+	_sende_leute()
+	_pruefe_ob_alle_zurueck_wollen()
+
+
+func _pruefe_ob_alle_zurueck_wollen() -> void:
+	if _phase == Phase.ENDE and _menschen_drinnen().all(func(t: Teilnehmer) -> bool: return t.bereit):
+		_kehre_ins_lager_zurueck()
 
 
 func _merke_waffen(kennung: int, haupt: int, pistole: int, platz: int) -> void:
@@ -468,6 +507,7 @@ func _beginne_runde() -> void:
 	for t: Teilnehmer in _teilnehmer.values():
 		t.abschuesse = 0
 		t.tode = 0
+		t.werte = Rundenwerte.new()
 		t.bereit = false
 		t.eingeteilt = true
 		t.team = 0
@@ -537,12 +577,17 @@ func _entlasse_bot(b: Teilnehmer) -> void:
 
 func _beende_runde() -> void:
 	_sieger = Spielart.siegerteam(_punkte) if _spielart.teams > 0 else Spielart.sieger(_drinnen().map(func(t: Teilnehmer) -> Array: return t.zeile()))
+	for t: Teilnehmer in _teilnehmer.values():
+		t.bereit = false
 	_sende_leute()
+	for t: Teilnehmer in _menschen_drinnen():
+		Netz.sende_auswertung(t.kennung, t.werte.bilanz())
 	_setze_phase(Phase.ENDE)
 
 
 func _kehre_ins_lager_zurueck() -> void:
 	for t: Teilnehmer in _teilnehmer.values():
+		t.bereit = false
 		t.verlasse_runde()
 	while not _bots.is_empty():
 		_entlasse_bot(_bots[0])

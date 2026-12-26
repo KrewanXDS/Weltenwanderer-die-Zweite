@@ -78,7 +78,16 @@ func test_ausscheiden_und_wieder_einsteigen() -> void:
 	pruefe(runde.leben == 0, "kein Leben mehr: %d" % runde.leben)
 	var ab: int = Time.get_ticks_msec()
 	pruefe((runde.anzeige.get_node("%Aus") as Control).visible, "die Anzeige sagt es")
+	pruefe(runde.zuschauer.ziel == 0, "erst sieht man den eigenen Sturz")
+	pruefe(await warte_bis(func() -> bool: return runde.zuschauer.ziel != 0, 150), "dann sieht man dem anderen zu")
+	await takte(5)
+	var wer: Mitspieler = runde.mitspieler[runde.zuschauer.ziel]
+	pruefe(not wer.figur.visible and s.ansicht.visible, "durch seine Augen, mit seiner Waffe in der Hand")
+	pruefe(s.kamera.global_position.distance_to(wer.lage.ort + Vector3.UP * Bewegung.WERTE.auge_bei(wer.lage.hoehe)) < 0.7, "die Kamera steht bei ihm")
+	pruefe(runde.zuschauer.leben.get(wer.nr) == 100, "sein Leben ist bekannt: %s" % runde.zuschauer.leben)
+	pruefe((runde.get_node("Zuschauer/Leiste") as CanvasLayer).visible and not (runde.anzeige.get_node("%Aus") as Control).visible, "die Leiste zeigt ihn")
 	pruefe(await warte_bis(func() -> bool: return s.lebt, 600), "steigt wieder ein")
+	pruefe(runde.zuschauer.ziel == 0 and wer.figur.visible and s.kamera.global_position.distance_to(wer.lage.ort) > 2.0, "und ist wieder man selbst")
 	var dauer: float = (Time.get_ticks_msec() - ab) / 1000.0
 	pruefe(dauer > 3.7 and dauer < 4.4, "nach 4 Sekunden, waren %.2f" % dauer)
 	pruefe(runde.leben == 100 and runde.spieler.waffen.magazine[0] == 30, "voll ausgerüstet")

@@ -52,6 +52,8 @@ var uhr: Taktuhr = Taktuhr.new()
 ## Liefert die Lagen der anderen, wie sie gerade zu sehen sind: func() -> Array[Lage]
 var sichtbare: Callable
 
+## Ihm sieht man nach dem Ausscheiden zu, sonst null
+var _beobachtet: Mitspieler
 var _nummer: int = 0
 var _gedrueckt: int = 0
 var _verlauf: Array[Takt] = []
@@ -85,6 +87,7 @@ func beginne(neuer_spieler: Spieler, neuer_startwert: int, wer_ist_zu_sehen: Cal
 
 ## Neues Leben. Stand und Blick kommen vom Server.
 func steige_ein(einstieg: int, stand: Array, blick: float) -> void:
+	_beobachtet = null
 	_einstieg = einstieg
 	_verlauf.clear()
 	_neuer_stand = []
@@ -110,6 +113,21 @@ func scheide_aus() -> void:
 	lebt = false
 	set_physics_process(false)
 	ansicht.hide()
+
+
+## Nach dem Ausscheiden durch die Augen eines anderen sehen. null = zurück zum eigenen Sturz.
+func schaue_durch(wer: Mitspieler) -> void:
+	if wer == null and _beobachtet != null:
+		_auge_neu = spieler.auge()
+		_auge_alt = _auge_neu
+	_beobachtet = wer
+	ansicht.visible = wer != null or lebt
+	if wer != null:
+		_ruhe = Blickruhe.new()
+		_ruck = 0.0
+		_auge_neu = wer.lage.ort
+		_uebernimm(wer.lage)
+		ansicht.setze(spieler.waffen.platz)
 
 
 ## Ein Treffer neigt den Blick kurz um die Blickachse. Das Ziel bleibt in der Bildmitte.
@@ -251,6 +269,9 @@ static func _waffenstand(gepackt: Array) -> Array:
 
 # ---------- Bild ----------
 func _process(dt: float) -> void:
+	if _beobachtet != null:
+		_zeige_beobachteten(dt)
+		return
 	var z: Bewegungszustand = spieler.bewegung.zustand
 	var waffen: Waffenregel = spieler.waffen
 	kamera.fov = sicht.bild(dt, z, waffen.zielt, waffen.waffe().zoom, Einstellungen.bildwinkel, Einstellungen.tempoeffekt)
@@ -271,6 +292,60 @@ func _process(dt: float) -> void:
 		blick = blick * Basis(Vector3.BACK, 0.9 * k)
 	kamera.global_transform = Transform3D(blick, ort)
 	ansicht.bild(dt, self, anteil)
+
+
+func _zeige_beobachteten(dt: float) -> void:
+	var lage: Lage = _beobachtet.lage
+	ansicht.visible = lage.hat(Lage.Merkmal.LEBT)
+	if not ansicht.visible:
+		# Auch er ist ausgeschieden: Das Bild bleibt stehen
+		return
+	_uebernimm(lage)
+	var hoehe: float = Bewegung.WERTE.auge_bei(lage.hoehe)
+	_ruhe.takt(dt, lage.ort.y - _auge_neu.y, lage.hat(Lage.Merkmal.AM_BODEN), hoehe)
+	_auge_neu = lage.ort
+	var waffen: Waffenregel = spieler.waffen
+	kamera.fov = sicht.bild(dt, spieler.bewegung.zustand, waffen.zielt, waffen.waffe().zoom, Einstellungen.bildwinkel, Einstellungen.tempoeffekt)
+	phase = _beobachtet.figur.schrittphase
+	var tempo: float = Vector2(lage.tempo.x, lage.tempo.z).length()
+	var geht: bool = lage.hat(Lage.Merkmal.AM_BODEN) and not lage.hat(Lage.Merkmal.RUTSCHT) and tempo > 0.4
+	_schwung += ((clampf(tempo / 6.0, 0.0, 1.25) if geht else 0.0) - _schwung) * (1.0 - exp(-9.0 * dt))
+	kamera.global_transform = Transform3D(Basis.from_euler(Vector3(nick, gier, 0.0)), lage.ort + Vector3.UP * (hoehe + _ruhe.abstand))
+	ansicht.bild(dt, self, 0.0)
+
+
+## Der eigene Körper ist ausgeschieden und leiht dem Beobachteten Haltung und Waffe. So zeigt die Waffenansicht
+## ihn wie einen selbst. Beim Einstieg überschreibt der Stand des Servers alles.
+func _uebernimm(lage: Lage) -> void:
+	var z: Bewegungszustand = spieler.bewegung.zustand
+	z.ort = lage.ort
+	z.tempo = lage.tempo
+	z.hoehe = lage.hoehe
+	z.am_boden = lage.hat(Lage.Merkmal.AM_BODEN)
+	z.rutscht = lage.hat(Lage.Merkmal.RUTSCHT)
+	z.klettert = lage.hat(Lage.Merkmal.KLETTERT)
+	z.sprintet = lage.hat(Lage.Merkmal.SPRINTET)
+	z.anlauf = Bewegung.WERTE.tempi[Bewegung.Haltung.STEHEN] * (Bewegung.WERTE.sprintfaktor if z.sprintet else 1.0)
+	gier = lage.gier
+	nick = lage.nick
+	var w: Waffenregel = spieler.waffen
+	_nimm_in_die_hand(lage.waffe)
+	w.zielt = lage.hat(Lage.Merkmal.ZIELT)
+	w.magazine[w.platz] = w.waffe().magazin if lage.hat(Lage.Merkmal.PATRONEN) else 0
+	w.laden_dauer = w.waffe().nachladen * (Waffenregel.TAKTISCH if lage.hat(Lage.Merkmal.PATRONEN) else 1.0)
+	w.laden_rest = (1.0 - lage.laden) * w.laden_dauer if lage.laden >= 0.0 else 0.0
+
+
+## Was der Beobachtete dabei hat, zeigt sich erst, wenn er es zieht.
+func _nimm_in_die_hand(nummer: int) -> void:
+	var w: Waffenregel = spieler.waffen
+	if not w.traegt.has(nummer):
+		w.traegt.append(nummer)
+		w.magazine.append(0)
+		w.vorraete.append(0)
+		w.pausen.append(0.0)
+		ansicht.ruest_aus(w.traegt, w.platz)
+	w.platz = w.traegt.find(nummer)
 
 
 func schwung() -> float:
