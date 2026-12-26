@@ -1,6 +1,7 @@
 """Behandschuhte Hände, passend um P9 (stechling) und AR-556 (grenzer) gelegt.
 
-Aufruf:  python3 modelle/skripte/haende.py [stechling] [grenzer] [--textur=2048]
+Aufruf:  python3 modelle/skripte/haende.py [stechling] [grenzer] [dreischlag …] [--textur=2048]
+Waffen mit eigener Datei waffe_<kennung>.py bringen ihre Maße dort als HAND mit.
 Die Form entsteht aus einer Abstandsfunktion (Maße nach src/game/haende.js des alten Spiels, MIT).
 Die Finger schließen sich so weit, bis sie die Waffe berühren. Ergebnis je Waffe: haende_<kennung>.glb
 mit den Objekten `rechts` und `links` im Raum der Waffe (Lauf nach -Z).
@@ -8,6 +9,7 @@ Mit --figur entstehen dieselben Hände gröber und ohne Ärmel für die Spielfig
 dazu die Marken `gelenk_rechts` und `gelenk_links` (Handgelenk, -Z zeigt zu den Fingern).
 Gerechnet wird in Metern mit y oben und z nach hinten, wie in Godot.
 """
+import importlib
 import math
 import os
 import sys
@@ -335,14 +337,31 @@ def netzbaum(K, ohne=()):
     return BVHTree.FromPolygons(P, F)
 
 
+def eigene(name):
+    """Datei waffe_<kennung>.py, wenn die Waffe eine hat."""
+    datei = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"waffe_{name}.py")
+    return importlib.import_module(f"waffe_{name}") if os.path.exists(datei) else None
+
+
+def handmasse(name):
+    """Lage der Hände: Neigung des Griffs, Fingergrundgelenk, Abzug, linke Hand am Vorderschaft."""
+    masse = {
+        "stechling": dict(neig=0.28, kn=0.004, hoch=-0.040, abzug=(0.002, -0.021, -0.053), ellbogen=((0.18, -0.45, 0.20), (-0.25, -0.45, 0.10)), bogen=0.18),
+        "grenzer": dict(neig=0.42),
+    }
+    lang = dict(kn=0.010, hoch=-0.043, abzug=(0.002, -0.014, -0.046), vorn=(-0.016, -0.004, -0.295),
+                ellbogen=((0.20, -0.26, 0.33), (-0.17, -0.34, 0.02)), bogen=0.35)
+    return lang | (masse[name] if name in masse else eigene(name).HAND)
+
+
 def haltungen(name, K):
+    m = handmasse(name)
     baum = netzbaum(K)
     ohne_abzug = netzbaum(K, ("abzug",))
     # Rechte Hand am Griff: Grundgelenk des Mittelfingers rechts vorn am Griff
-    neig = {"stechling": 0.28, "grenzer": 0.42}[name]
-    kn = {"stechling": 0.004, "grenzer": 0.010}[name]
+    neig, kn = m["neig"], m["kn"]
     R = richtung((0.36, -neig * 0.55 - 0.02, -0.93), (-0.93, 0.05, -0.36))
-    ort = Vector((0.038, {"stechling": -0.040, "grenzer": -0.043}[name], kn)) - R @ Vector((-0.0095, 0.003, -0.0955))
+    ort = Vector((0.038, m["hoch"], kn)) - R @ Vector((-0.0095, 0.003, -0.0955))
     r = Haltung(1, R, ort, [[0.06, 0.1, 0.1, 0.1], [0, 0.3, 0.3, 0.15], [-0.03, 0.3, 0.3, 0.15], [-0.07, 0.3, 0.3, 0.15], [-0.1, 0.0, 0.05, 0.05]])
     # So weit zur Waffe schieben, bis die Handfläche anliegt
     for _ in range(40):
@@ -351,8 +370,7 @@ def haltungen(name, K):
             break
         r.ort += R @ Vector((0, -0.001, 0))
     greife(r, ohne_abzug, (1, 2, 3, 4))
-    abzug = {"stechling": (0.002, -0.021, -0.053), "grenzer": (0.002, -0.014, -0.046)}[name]
-    zeige(r, 0, abzug)
+    zeige(r, 0, m["abzug"])
     # Linke Hand: Pistole um die rechte Hand, Gewehr unter den Handschutz
     if name == "stechling":
         R = richtung((0.52, -0.42, -0.74), (0.8, 0.1, 0.5))
@@ -368,7 +386,7 @@ def haltungen(name, K):
         schub = Vector((1, 0, -0.15)).normalized()
     else:
         R = richtung((0.46, 0.20, -0.86), (0.55, 0.83, 0.05))
-        l = Haltung(-1, R, Vector((-0.016, -0.004, -0.295)) - R @ Vector((0, 0, -0.055)), [[0.03, 0.25, 0.3, 0.15], [0, 0.25, 0.3, 0.15], [-0.03, 0.25, 0.3, 0.15], [-0.07, 0.25, 0.3, 0.15], [0.15, 0, 0.05, 0.05]])
+        l = Haltung(-1, R, Vector(m["vorn"]) - R @ Vector((0, 0, -0.055)), [[0.03, 0.25, 0.3, 0.15], [0, 0.25, 0.3, 0.15], [-0.03, 0.25, 0.3, 0.15], [-0.07, 0.25, 0.3, 0.15], [0.15, 0, 0.05, 0.05]])
         ziel, schub = baum, Vector((0.25, 1, 0)).normalized()
     for _ in range(60):
         nah = min(ziel.find_nearest(l.welt(Vector((-p[0], p[1], p[2]))))[3] for p in ((-0.02, 0, -0.07), (0.0, 0, -0.06), (0.02, 0, -0.05), (-0.025, -0.006, -0.04), (0, 0, -0.03)))
@@ -389,11 +407,10 @@ def marke(name, h):
 
 def baue(name, textur, proben, ziel, figur=False):
     leeren()
-    K = getattr(waffen, name)()
+    K = getattr(eigene(name) or waffen, name)()
     r, l = haltungen(name, K)
-    ellbogen = {"stechling": ((0.18, -0.45, 0.20), (-0.25, -0.45, 0.10)), "grenzer": ((0.20, -0.26, 0.33), (-0.17, -0.34, 0.02))}[name]
+    ellbogen, bogen = (handmasse(name)[k] for k in ("ellbogen", "bogen"))
     # Zu starker Bogen hebt den Ärmel beim Zielen ins Bild
-    bogen = {"stechling": 0.18, "grenzer": 0.35}[name]
     if figur:
         R, L = (objekt(n, [baue_hand(h)], 0.045) for n, h in (("rechts", r), ("links", l)))
     else:
