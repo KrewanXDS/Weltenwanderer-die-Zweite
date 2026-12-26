@@ -36,6 +36,7 @@ STOFFE = {
     "visier": (0x1A2024, 0.10, 0.0, 0, 0.0, 0.1),
     "gewebe": (0x55543F, 0.95, 0.0, 0, 0.15, 1.0),
     "farbe": (0xB8372A, 0.50, 0.0, 0, 0.8, 0.8),
+    "kupfer": (0xA85C34, 0.33, 1.0, 0, 0.1, 0.4),
 }
 NAMEN = list(STOFFE)
 
@@ -355,8 +356,8 @@ class Werkbank:
         fn()
         self._g = alt
 
-    def glas(self, x, y, v, b, h, farbe=0x8FB0C4, dicht=0.1):
-        self.glaeser.append((x, y, v, b, h, farbe, dicht))
+    def glas(self, x, y, v, b, h, farbe=0x8FB0C4, dicht=0.1, rund=False):
+        self.glaeser.append((x, y, v, b, h, farbe, dicht, rund))
 
     def punkt(self, name, x, y, v):
         """Leerer Marker (Mündung, Visier, Auswurf) für das Spiel."""
@@ -622,9 +623,10 @@ def _fertigstellen(k, name, ziel, textur, proben, kantenwinkel):
         teil.parent = wurzel
         for a in ("farbe", "werte", "mehr", "gruppe"):
             teil.data.attributes.remove(teil.data.attributes[a])
-    for i, (x, y, v, b, h, farbe, dicht) in enumerate(k.glaeser):
+    for i, (x, y, v, b, h, farbe, dicht, rund) in enumerate(k.glaeser):
         g = bpy.data.meshes.new("glas")
-        g.from_pydata([((x + sx * b / 2) / 1000, v / 1000, (y + sy * h / 2) / 1000) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [], [(0, 1, 2, 3)])
+        rand = kreis(0, 0, 1, 32) if rund else ((-1, -1), (1, -1), (1, 1), (-1, 1))
+        g.from_pydata([((x + sx * b / 2) / 1000, v / 1000, (y + sy * h / 2) / 1000) for sx, sy in rand], [], [tuple(range(len(rand)))])
         g.materials.append(glasmaterial(farbe, dicht))
         o = bpy.data.objects.new(f"glas_{i + 1}", g)
         o.parent = wurzel
