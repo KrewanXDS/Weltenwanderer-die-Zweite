@@ -25,14 +25,14 @@ void vertex() {
 void fragment() {
 	vec4 b = texture(bild, UV);
 	vec3 ton = COLOR.rgb * COLOR.rgb;
-	ALBEDO = bluete ? farbe * ton * clamp(0.42 + dot(b.rgb, vec3(0.33)) * 4.2, 0.42, 1.25) : b.rgb * ton;
+	ALBEDO = bluete ? farbe * ton * clamp(0.42 + dot(b.rgb, vec3(0.33)) * 4.2, 0.42, 1.25) : b.rgb * ton * 0.88;
 	ALPHA = b.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.36;
 	ROUGHNESS = 0.66;
 	SPECULAR = 0.15;
 	// Die Normalen zeigen aus der Krone heraus und gelten für beide Seiten der Karte.
 	NORMAL = normalize((VIEW_MATRIX * vec4(v_welt_n, 0.0)).xyz);
-	IRRADIANCE = vec4(licht_im_raum(v_welt, v_welt_n, false), 1.0);
+	IRRADIANCE = vec4(licht_im_raum(v_welt, v_welt_n, false) * 1.35, 1.0);
 	RADIANCE = vec4(0.0, 0.0, 0.0, 0.9);
 	BACKLIGHT = gegenlicht * ALBEDO * 0.35;
 }

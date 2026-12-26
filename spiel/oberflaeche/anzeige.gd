@@ -42,6 +42,9 @@ var _ausgeschieden: bool = false
 @onready var _ergebnis_zeit: Label = %ErgebnisZeit
 @onready var _uhr: Label = %Uhr
 @onready var _rang: Label = %Rang
+@onready var _teamstand: Control = %Teamstand
+@onready var _mitte: Control = %Mitte
+@onready var _handgriff: Label = %Handgriff
 
 
 func _ready() -> void:
@@ -50,8 +53,12 @@ func _ready() -> void:
 	_aus.hide()
 	_tabelle.hide()
 	_spielfeld.hide()
+	_teamstand.hide()
+	(%Wir as Label).modulate = Mitspieler.FREUND
+	(%Gegner as Label).modulate = Mitspieler.GEGNER
 	fadenkreuz.hide()
 	Sitzung.leute_geaendert.connect(_merke_leute)
+	Sitzung.raum_geaendert.connect(_zeige_punkte)
 	_merke_leute()
 
 
@@ -99,19 +106,34 @@ func zeige_schaden(hoehe: int, von: Vector3) -> void:
 	schaden.zeige(hoehe, von)
 
 
-func melde_ausgeschaltet(taeter: String, opfer: String, kopf: bool, platz: int, betrifft_mich: bool) -> void:
+func melde_ausgeschaltet(taeter: int, opfer: int, kopf: bool, platz: int) -> void:
 	var waffe: Waffendaten = Waffenregel.WAFFEN[clampi(platz, 0, Waffenregel.WAFFEN.size() - 1)]
-	var zeile: Label = Label.new()
-	zeile.label_settings = _info.label_settings
-	zeile.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	zeile.text = "%s   %s%s   %s" % [taeter, waffe.anzeigename, ", Kopf" if kopf else "", opfer]
-	zeile.modulate = EIGEN if betrifft_mich else Color.WHITE
+	var zeile: HBoxContainer = HBoxContainer.new()
+	zeile.alignment = BoxContainer.ALIGNMENT_END
+	zeile.add_theme_constant_override(&"separation", 14)
+	for teil: Array in [
+		[Sitzung.name_von(taeter), farbe_von(taeter)], [waffe.anzeigename + (", Kopf" if kopf else ""), Color.WHITE], [Sitzung.name_von(opfer), farbe_von(opfer)]
+	]:
+		var wort: Label = Label.new()
+		wort.label_settings = _info.label_settings
+		wort.text = teil[0]
+		wort.modulate = teil[1]
+		zeile.add_child(wort)
 	_verlauf.add_child(zeile)
 	if _verlauf.get_child_count() > VERLAUF_ZEILEN:
 		_verlauf.get_child(0).free()
 	var weg: Tween = zeile.create_tween()
 	weg.tween_property(zeile, "modulate:a", 0.0, 0.5).set_delay(VERLAUF_DAUER)
 	weg.tween_callback(zeile.queue_free)
+
+
+## Man selbst golden, Freunde blau, Gegner rot. Ohne Teams sind alle anderen weiß.
+static func farbe_von(nr: int) -> Color:
+	if nr == Sitzung.nr:
+		return EIGEN
+	if Sitzung.team() == 0:
+		return Color.WHITE
+	return Mitspieler.FREUND if Sitzung.ist_freund(nr) else Mitspieler.GEGNER
 
 
 static func trefferklang(schuss: Dictionary) -> StringName:
@@ -151,6 +173,7 @@ func bild(dt: float, runde: Runde) -> void:
 		_wieder_in = maxf(0.0, _wieder_in - dt)
 		_aus_zeit.text = "Weiter geht es in %d" % maxi(1, ceili(_wieder_in))
 	_zeige_rundenstand(wer.bedienbar)
+	_zeige_handgriff(runde)
 
 	var halb: float = fadenkreuz.size.y * 0.5
 	var winkel: float = wer.spieler.waffen.streuwinkel(wer.spieler.bewegung.zustand)
@@ -163,16 +186,75 @@ func _zeige_rundenstand(bedienbar: bool) -> void:
 	var vorbei: bool = Sitzung.phase() == Spielserver.Phase.ENDE
 	var rest: float = Sitzung.restzeit()
 	_uhr.visible = rest >= 0.0 and not vorbei
-	_uhr.text = zeit(rest)
+	_uhr.text = zeit(minf(rest, Sitzung.spielart().dauer) if Sitzung.startsignal() != 0.0 else rest)
 	_uhr.modulate = WARNUNG if rest < 30.0 else Color.WHITE
-	_rang.visible = _uhr.visible
+	var teams: bool = Sitzung.mit_teams()
+	_rang.visible = _uhr.visible and not teams
+	_teamstand.visible = _uhr.visible and teams
+	# Erst steht groß da, wer gewonnen hat, danach kommt die Tabelle
+	var ehrung: bool = vorbei and rest > Sitzung.spielart().tabelle
+	_zeige_mitte(ehrung)
 	_ergebnis.visible = vorbei
 	_ergebnis_zeit.visible = vorbei
 	_ergebnis_zeit.text = "Zurück ins Lager in %d" % ceili(rest)
-	_tabelle.visible = vorbei or (Input.is_action_pressed(&"tabelle") and bedienbar)
+	_tabelle.visible = (vorbei and not ehrung) or (Input.is_action_pressed(&"tabelle") and bedienbar)
 	if vorbei:
-		_ergebnis.text = ergebnis(Sitzung.raum.sieger, Sitzung.nr, Sitzung.name_von(Sitzung.raum.sieger))
+		_ergebnis.text = endstand()
 		_aus.hide()
+
+
+## Vor dem Start die Spielart und der Countdown, am Ende Sieg oder Niederlage
+func _zeige_mitte(ehrung: bool) -> void:
+	var signal_in: float = Sitzung.startsignal()
+	_mitte.visible = ehrung or signal_in != 0.0
+	if ehrung:
+		(%MitteTitel as Label).text = "Unentschieden" if Sitzung.raum.sieger == 0 else "Sieg" if Sitzung.hat_gewonnen() else "Niederlage"
+		(%MitteTitel as Label).modulate = Color.WHITE if Sitzung.raum.sieger == 0 else Mitspieler.FREUND if Sitzung.hat_gewonnen() else Mitspieler.GEGNER
+		(%MitteZeile as Label).text = "%d zu %d     Am meisten: %s" % (punkte() + [bester()])
+	elif signal_in != 0.0:
+		(%MitteTitel as Label).modulate = Color.WHITE
+		(%MitteTitel as Label).text = str(ceili(signal_in)) if signal_in > 0.0 else Sitzung.spielart().anzeigename
+		(%MitteZeile as Label).text = Sitzung.spielart().beschreibung if signal_in > 0.0 else "Gleich geht es los, die anderen laden noch"
+
+
+func _zeige_handgriff(runde: Runde) -> void:
+	var tuer: Tuer = runde.karte.tuer_bei(runde.spieler.bewegung.zustand.ort) if not _ausgeschieden and runde.steuerung.bedienbar else null
+	_handgriff.visible = tuer != null and Sitzung.phase() == Spielserver.Phase.RUNDE
+	if _handgriff.visible:
+		_handgriff.text = "E   Tür %s" % ("öffnen" if tuer.zustand == 0 else "schließen")
+
+
+func _zeige_punkte() -> void:
+	if not Sitzung.mit_teams():
+		return
+	(%Wir as Label).text = "Wir  %d" % punkte()[0]
+	(%Gegner as Label).text = "%d  Gegner" % punkte()[1]
+	(%Bis as Label).text = "bis %d" % Sitzung.spielart().abschuesse
+
+
+## Punkte des eigenen und des anderen Teams
+static func punkte() -> Array:
+	var p: Array = Sitzung.raum.get("punkte", [0, 0])
+	return p if Sitzung.team() < 2 else [p[1], p[0]]
+
+
+static func bester() -> String:
+	var leute: Array = Sitzung.leute.filter(func(t: Array) -> bool: return t[Teilnehmer.Spalte.DRIN])
+	if leute.is_empty():
+		return ""
+	leute.sort_custom(Spielart.vor)
+	var anzahl: int = leute[0][Teilnehmer.Spalte.ABSCHUESSE]
+	return "%s mit %d %s" % [leute[0][Teilnehmer.Spalte.NAME], anzahl, "Abschuss" if anzahl == 1 else "Abschüssen"]
+
+
+## Ergebnis der letzten Runde in einem Satz
+static func endstand() -> String:
+	var sieger: int = Sitzung.raum.get("sieger", 0)
+	if not Sitzung.mit_teams():
+		return ergebnis(sieger, Sitzung.nr, Sitzung.name_von(sieger))
+	if sieger == 0:
+		return "Unentschieden"
+	return "Dein Team hat gewonnen" if Sitzung.hat_gewonnen() else "Das andere Team hat gewonnen"
 
 
 static func zeit(sekunden: float) -> String:
@@ -236,10 +318,15 @@ func _merke_leute() -> void:
 	var art: Spielart = Sitzung.spielart()
 	_rang.text = rang(Sitzung.leute, Sitzung.nr, art.abschuesse if art != null else 0)
 	var leute: Array = Sitzung.leute.filter(func(t: Array) -> bool: return t[Teilnehmer.Spalte.DRIN])
-	leute.sort_custom(Spielart.vor)
+	# Das eigene Team steht oben
+	leute.sort_custom(func(a: Array, b: Array) -> bool:
+		if a[Teilnehmer.Spalte.TEAM] != b[Teilnehmer.Spalte.TEAM]:
+			return a[Teilnehmer.Spalte.TEAM] == Sitzung.team()
+		return Spielart.vor(a, b))
+	_zeige_punkte()
 	for t: Array in leute:
-		var farbe: Color = EIGEN if t[0] == Sitzung.nr else Color.WHITE
-		for wert: Variant in [t[1], t[2], t[3], "%d ms" % t[4]]:
+		var farbe: Color = farbe_von(t[Teilnehmer.Spalte.NR])
+		for wert: Variant in [t[1], t[2], t[3], "Bot" if t[Teilnehmer.Spalte.BOT] else "%d ms" % t[4]]:
 			_schreibe_zelle(str(wert), farbe)
 
 

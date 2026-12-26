@@ -18,6 +18,8 @@ static var _argument_benutzt: bool = false
 var _seite: Seite = Seite.SPIELEN
 var _freunde_offen: bool = false
 var _karte: int = 0
+## Gewählte Spielart, solange man allein ist. In der Gruppe gilt die des Servers.
+var _art: StringName = &""
 ## Alle gehen gerade durch das Portal.
 var geht: bool = false
 var _am_portal: bool = false
@@ -25,6 +27,7 @@ var _letzte_phase: Spielserver.Phase
 var _schilder: Dictionary[int, Label] = {}
 var _arten: Dictionary[StringName, Button] = {}
 var _artgruppe: ButtonGroup = ButtonGroup.new()
+var _teams: Array[Button] = []
 
 @onready var _lager: Lager = %Lager
 @onready var _reiter: Dictionary[Seite, Button] = {Seite.SPIELEN: %ReiterSpielen, Seite.AUSRUESTUNG: %ReiterAusruestung, Seite.KARRIERE: %ReiterKarriere}
@@ -46,6 +49,7 @@ func _ready() -> void:
 	_port.value = Einstellungen.port
 	_verbinde_knoepfe()
 	_baue_spielarten()
+	_baue_teamwahl()
 	_letzte_phase = Sitzung.phase()
 	Sitzung.bereit.connect(_nimm_an)
 	Sitzung.gescheitert.connect(_melde_fehler)
@@ -85,7 +89,7 @@ func _verbinde_knoepfe() -> void:
 	(%MitFreunden as Button).pressed.connect(_oeffne_freunde.bind(true))
 	(%Zurueck as Button).pressed.connect(_oeffne_freunde.bind(false))
 	(%LagerVerlassen as Button).pressed.connect(_verlasse_lager)
-	(%Eroeffnen as Button).pressed.connect(func() -> void: _suche("Dein Lager öffnet …", Sitzung.eroeffne.bind(int(_port.value), _eintrag().id)))
+	(%Eroeffnen as Button).pressed.connect(func() -> void: _suche("Dein Lager öffnet …", Sitzung.eroeffne.bind(int(_port.value), _eintrag().id, _eintrag().spielarten[0] if _eintrag().spielarten[0] != Spielart.FREI else Spielart.DUELL)))
 	(%Beitreten as Button).pressed.connect(_tritt_bei)
 	_adresse.text_submitted.connect(func(_text: String) -> void: _tritt_bei())
 	(%Abbrechen as Button).pressed.connect(_brich_ab)
@@ -175,7 +179,7 @@ func _ordne() -> void:
 ## Ein großer Knopf, der immer das Nächste anbietet.
 func _beschrifte_knopf() -> void:
 	var titel: String = "Spielen"
-	var zeile: String = "%s, allein" % Spielart.finde(Spielart.FREI).anzeigename
+	var zeile: String = "Allein mit Bots" if Spielart.finde(_art).plaetze > 0 else "Allein"
 	var an: bool = Sitzung.zustand == Sitzung.Zustand.AUS
 	if _in_gruppe():
 		an = true
@@ -221,9 +225,31 @@ func _baue_spielarten() -> void:
 		kachel.text = art.anzeigename
 		kachel.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		kachel.custom_minimum_size.x = 200
-		kachel.pressed.connect(func() -> void: Netz.waehle_raum(_eintrag().id, art.kennung))
+		kachel.pressed.connect(func() -> void: _waehle_art(art.kennung))
 		%Spielarten.add_child(kachel)
 		_arten[kennung] = kachel
+
+
+## Nur für Spielarten mit Teams, solange alle noch im Lager stehen
+func _baue_teamwahl() -> void:
+	var gruppe: ButtonGroup = ButtonGroup.new()
+	for team: int in 3:
+		var kachel: Button = Button.new()
+		kachel.theme_type_variation = &"Kachel"
+		kachel.toggle_mode = true
+		kachel.button_group = gruppe
+		kachel.text = ["Zusammen", "Team 1", "Team 2"][team]
+		kachel.pressed.connect(Netz.waehle_team.bind(team))
+		%Teamwahl.add_child(kachel)
+		_teams.append(kachel)
+
+
+func _waehle_art(kennung: StringName) -> void:
+	_art = kennung
+	if _in_gruppe():
+		Netz.waehle_raum(_eintrag().id, kennung)
+	else:
+		_zeige_raum()
 
 
 func _blaettere(um: int) -> void:
@@ -246,11 +272,13 @@ func _zeige_raum() -> void:
 	(%Beschreibung as Label).text = e.beschreibung
 	(%Wechsler as Control).visible = Kartenliste.alle.size() > 1 and waehlt
 	(%KartenNr as Label).text = "%d / %d" % [_karte + 1, Kartenliste.alle.size()]
-	(%Spielarten as Control).visible = gruppe
-	(%Regel as Control).visible = gruppe
-	var art: Spielart = Sitzung.spielart()
+	var arten: Array[StringName] = e.spielarten.filter(func(kennung: StringName) -> bool: return gruppe or Spielart.finde(kennung).allein)
+	if not arten.has(_art):
+		_art = arten[0]
+	var art: Spielart = Sitzung.spielart() if gruppe else Spielart.finde(_art)
+	(%Teamwahl as Control).visible = gruppe and art != null and art.teams > 0 and Sitzung.phase() == Spielserver.Phase.LAGER
 	for kennung: StringName in _arten:
-		_arten[kennung].visible = e.spielarten.has(kennung) and (waehlt or (art != null and art.kennung == kennung))
+		_arten[kennung].visible = arten.has(kennung) and (waehlt or (art != null and art.kennung == kennung))
 		_arten[kennung].disabled = not waehlt
 		_arten[kennung].set_pressed_no_signal(art != null and art.kennung == kennung)
 	(%Regel as Label).text = art.beschreibung if art != null else ""
@@ -291,6 +319,9 @@ func _zeige_leute() -> void:
 			if t[Teilnehmer.Spalte.NR] != Sitzung.nr and not t[Teilnehmer.Spalte.DRIN]:
 				da.append([t[Teilnehmer.Spalte.NR], t[Teilnehmer.Spalte.WAFFE]])
 		_liste.zeige()
+		var ich: Array = Sitzung.zeile_von(Sitzung.nr)
+		for team: int in _teams.size():
+			_teams[team].set_pressed_no_signal(not ich.is_empty() and ich[Teilnehmer.Spalte.WUNSCH] == team)
 	_lager.zeige_leute(da)
 	_beschrifte_knopf()
 
@@ -326,7 +357,7 @@ func _druecke_spielen() -> void:
 	if not _in_gruppe():
 		_merke_eingaben()
 		_melde("")
-		Sitzung.spiele_allein(_eintrag().id)
+		Sitzung.spiele_allein(_eintrag().id, _art)
 		_gehe()
 		return
 	match Sitzung.phase():

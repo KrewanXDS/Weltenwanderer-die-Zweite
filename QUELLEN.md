@@ -15,6 +15,11 @@ Neues Material kommt erst ins Spiel, wenn es hier eingetragen ist.
 | Zeichen und Symbole in `spiel/oberflaeche/symbole.gd` | altes Weltenwanderer, `src/ui/logo.js` und `symbole.js` | MIT |
 | Lager `spiel/lager` | selbst gebaut mit `modelle/skripte/lager.py`, Aufbau und Kamerafahrt nach dem Basislager im alten Weltenwanderer | gehört zum Projekt, Aufbau MIT |
 | Boden und Laub im Lager `spiel/assets/texturen` (`erde_*`, `gras_*`, `laub.png`) | altes Weltenwanderer, Ordner `texturen/` | MIT |
+| Karte Calvarienberg `spiel/karten/calvarienberg` | altes Weltenwanderer, Stand `5257757`: Maße, Grundrisse, Möbel, Pflanzen, Farben und Himmel, ausgelesen mit `werkzeuge/alte_karte/`, neu gebaut mit `modelle/skripte/calvarienberg*.py` | MIT, Copyright (c) 2026 Kai, Text unten |
+| Lage und Umriss des Klosters | Kartendaten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), [Overture Maps Foundation](https://overturemaps.org). Steht auch im Spiel bei der Karte | ODbL 1.0 |
+| Oberflächen `spiel/assets/texturen/kacheln` | altes Weltenwanderer, Ordner `texturen/` | MIT |
+| Türen `spiel/assets/klaenge/tuer_*.mp3` | altes Weltenwanderer, `klaenge/tuer_holz_*`, geschnitten aus [GOLD TAPE: 31 Doors](https://archive.org/details/GOLD_TAPE_31_Doors) (USC School of Cinematic Arts) und [SSE Library: DOORS](https://archive.org/details/SSE_Library_DOORS) (Sunset Editorial) | CC0 1.0 |
+| Namen der Bots in `spiel/bots/bot.gd` | altes Weltenwanderer, `src/net/botNamen.js` | MIT |
 | Musik `spiel/assets/musik` | altes Weltenwanderer, `klaenge/musik/`, umgewandelt mit `werkzeuge/musik_umwandeln.py`. Melodie aus „Der Wanderer“, D 489, von Franz Schubert (gemeinfrei), eigene Bearbeitung ohne fremde Aufnahme, Instrumente aus dem SoundFont MuseScore_General | MIT, Texte unten |
 | Klicks der Knöpfe `spiel/assets/klaenge/knopf*.wav` | erzeugt mit `werkzeuge/bedienklaenge_erzeugen.py`, Werte aus dem alten Weltenwanderer | gehört zum Projekt, Werte MIT |
 | Mündungsfeuer, Rauch, Einschüsse in `spiel/assets/texturen` | selbst erzeugt mit `werkzeuge/wirkungsbilder_erzeugen.py` | gehört zum Projekt |

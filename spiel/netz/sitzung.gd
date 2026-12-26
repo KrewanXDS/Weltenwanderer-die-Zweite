@@ -37,6 +37,7 @@ var _angaben: Dictionary = {}
 var _wartet: float = 0.0
 var _versuch: float = 0.0
 var _phase_endet_ms: int = 0
+var _start_ms: int = 0
 
 
 func _ready() -> void:
@@ -47,19 +48,19 @@ func _ready() -> void:
 	Netz.getrennt.connect(_falle_aus)
 
 
-## Eigener Server, nur von diesem Rechner erreichbar.
-func spiele_allein(karte: String = "") -> void:
+## Eigener Server, nur von diesem Rechner erreichbar. weitere = zusätzliche Startargumente
+func spiele_allein(karte: String = "", art: StringName = Spielart.FREI, weitere: Array = []) -> void:
 	beende()
 	ist_allein = true
-	_starte_eigenen(freier_port(), karte, [Spielserver.ARG_ALLEIN])
+	_starte_eigenen(freier_port(), karte, [Spielserver.ARG_ALLEIN, "%s=%s" % [Spielserver.ARG_SPIELART, art]] + weitere)
 
 
 ## Eigener Server, den Freunde über Heimnetz oder Tailscale erreichen.
-func eroeffne(port: int, karte: String = "") -> void:
+func eroeffne(port: int, karte: String = "", art: StringName = Spielart.DUELL) -> void:
 	beende()
 	var schluessel: String = Crypto.new().generate_random_bytes(16).hex_encode()
 	ist_gastgeber = true
-	_starte_eigenen(port, karte, ["%s=%s" % [Spielserver.ARG_SCHLUESSEL, schluessel]], schluessel)
+	_starte_eigenen(port, karte, ["%s=%s" % [Spielserver.ARG_SCHLUESSEL, schluessel], "%s=%s" % [Spielserver.ARG_SPIELART, art]], schluessel)
 
 
 ## ziel = Adresse oder Adresse:Port
@@ -121,6 +122,35 @@ func fuehrt_an() -> bool:
 ## Sekunden bis zum Ende der Runde oder der Tabelle, -1 = ohne Ende
 func restzeit() -> float:
 	return maxf(0.0, (_phase_endet_ms - Time.get_ticks_msec()) / 1000.0) if raum.get("rest", -1.0) >= 0.0 else -1.0
+
+
+## Sekunden bis zum Startsignal, 0 = es läuft, -1 = es fehlen noch Leute
+func startsignal() -> float:
+	if phase() != Spielserver.Phase.RUNDE or raum.get("start_in", 0.0) == 0.0:
+		return 0.0
+	return -1.0 if raum.start_in < 0.0 else maxf(0.0, (_start_ms - Time.get_ticks_msec()) / 1000.0)
+
+
+## Eigenes Team, 0 = jeder gegen jeden
+func team() -> int:
+	return team_von(nr)
+
+
+func team_von(gesucht: int) -> int:
+	var t: Array = zeile_von(gesucht)
+	return t[Teilnehmer.Spalte.TEAM] if not t.is_empty() else 0
+
+
+func ist_freund(gesucht: int) -> bool:
+	return gesucht != nr and team() > 0 and team_von(gesucht) == team()
+
+
+func mit_teams() -> bool:
+	return spielart() != null and spielart().teams > 0
+
+
+func hat_gewonnen() -> bool:
+	return raum.get("sieger", 0) != 0 and raum.sieger == (team() if mit_teams() else nr)
 
 
 ## Ergebnis: [adresse, port], leer bei Unsinn.
@@ -250,6 +280,7 @@ func _nimm_an(neue_nr: int, neuer_raum: Dictionary) -> void:
 func _merke_raum(neu: Dictionary) -> void:
 	raum = neu
 	_phase_endet_ms = Time.get_ticks_msec() + roundi(maxf(0.0, neu.get("rest", 0.0)) * 1000.0)
+	_start_ms = Time.get_ticks_msec() + roundi(maxf(0.0, neu.get("start_in", 0.0)) * 1000.0)
 	raum_geaendert.emit()
 
 

@@ -49,7 +49,7 @@ void vertex() {
 	vec3 trocken = vec3(0.33, 0.275, 0.15);
 	v_farbe = mix(grund * (0.78 + 0.5 * zufall.g), trocken * (0.7 + 0.5 * zufall.g), max(smoothstep(0.84, 0.98, zufall.b + gross * 0.12 - 0.06) * 0.7, aehre * 0.8));
 	v_farbe = mix(v_farbe, grund, smoothstep(12.0, 45.0, weg) * 0.85) * mix(0.92, 1.18, wn(ort * 0.31 + 7.0));
-	v_farbe = mix(vec3(dot(v_farbe, vec3(0.3, 0.6, 0.1))), v_farbe, 0.84) * 0.9;
+	v_farbe = mix(vec3(dot(v_farbe, vec3(0.3, 0.6, 0.1))), v_farbe, 0.78) * 0.76;
 	v_h = mix(t, 0.72, smoothstep(8.0, 45.0, weg));
 	vec3 n = normalize(vec3(ri.x * -0.38 * (0.4 + t), 1.0, ri.y * -0.38 * (0.4 + t)) + vec3(quer.x, 0.0, quer.y) * UV.x * 0.3);
 	VERTEX = (VIEW_MATRIX * vec4(v_welt, 1.0)).xyz;

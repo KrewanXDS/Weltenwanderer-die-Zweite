@@ -2,6 +2,16 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Calvarienberg
+
+- **Die erste echte Karte:** Der Calvarienberg aus dem alten Weltenwanderer ist da, mit denselben Maßen, Räumen und Möbeln. Kreuzgang, Kirche mit Krypta, Weinkeller und Bibliotheksturm, draußen Kreuzweg, Weinberg, die Ahr und das Dorf. Licht, Wiesen und Bäume sind neu gebaut und sehen aus wie im Original.
+- **Team-Deathmatch:** Fünf gegen fünf, das erste Team mit 60 Abschüssen gewinnt, spätestens nach 10 Minuten ist Schluss. Dein Team trägt blaue Binden und Namen über dem Kopf, die Gegner rote Binden. Auf Freunde kannst du nicht schießen.
+- **Bots:** füllen jede Runde auf zehn auf. Sie laufen durch das ganze Kloster, öffnen Türen, brauchen einen Moment zum Reagieren, zielen, laden nach und ziehen sich zurück, wenn es schlecht steht. Kommt ein Freund dazu, macht ein Bot Platz.
+- **Auch allein:** „Spielen“ startet jetzt eine Runde mit Bots. Die Testhalle zum Üben findest du mit den Pfeilen unter der Karte.
+- **Türen:** Mit E öffnest und schließt du sie. Sie halten Schüsse auf und klingen wie im Original.
+- **Mit Freunden:** Ihr kommt zusammen in ein Team. Wer lieber gegeneinander spielt, wählt im Lager Team 1 oder Team 2. Die Runde beginnt erst, wenn alle geladen haben.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
 ## 26.12.2026: Musik statt Lagerfeuer
 
 - **Weg:** Das dauernde Knistern vom Lagerfeuer und das Waldrauschen sind ganz raus.

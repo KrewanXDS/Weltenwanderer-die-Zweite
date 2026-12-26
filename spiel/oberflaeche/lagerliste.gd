@@ -14,10 +14,9 @@ func zeige() -> void:
 		kind.free()
 	for t: Array in Sitzung.leute:
 		%Leute.add_child(_zeile(t))
-	var sieger: Array = Sitzung.zeile_von(Sitzung.raum.get("sieger", 0))
-	(%Letzte as Label).visible = not sieger.is_empty() and Sitzung.phase() == Spielserver.Phase.LAGER
+	(%Letzte as Label).visible = Sitzung.raum.get("sieger", 0) != 0 and (Sitzung.mit_teams() or not Sitzung.zeile_von(Sitzung.raum.sieger).is_empty()) and Sitzung.phase() == Spielserver.Phase.LAGER
 	if (%Letzte as Label).visible:
-		(%Letzte as Label).text = "Letzte Runde: " + Anzeige.ergebnis(sieger[Teilnehmer.Spalte.NR], Sitzung.nr, sieger[Teilnehmer.Spalte.NAME])
+		(%Letzte as Label).text = "Letzte Runde: " + Anzeige.endstand()
 	var einladungen: Array = Sitzung.einladungen()
 	(%Einladung as Control).visible = Sitzung.ist_gastgeber
 	if einladungen == _gezeigt and %Adressen.get_child_count() == einladungen.size():

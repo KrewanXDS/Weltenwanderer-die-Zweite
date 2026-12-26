@@ -201,6 +201,11 @@ autowrap_mode = 2
 theme_type_variation = &"Leise"
 text = ""
 
+[node name="Teamwahl" type="HBoxContainer" parent="Spielseite"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
 [node name="Spielen" type="Button" parent="Spielseite"]
 unique_name_in_owner = true
 layout_mode = 2

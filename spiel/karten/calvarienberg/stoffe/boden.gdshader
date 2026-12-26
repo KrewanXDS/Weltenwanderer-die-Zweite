@@ -84,7 +84,7 @@ void fragment() {
 	vec2 nn = vec2(0.0);
 	vec2 q = p * 0.42;
 	float grau = dot(ton, vec3(0.333));
-	vec3 wiese = ton * mix(vec3(1.03, 1.0, 0.80), vec3(0.82, 1.0, 0.82), gross) * mix(0.80, 1.22, mittelgross);
+	vec3 wiese = ton * mix(vec3(1.03, 1.0, 0.80), vec3(0.82, 1.0, 0.82), gross) * mix(0.80, 1.22, mittelgross) * 0.78;
 	wiese *= (1.0 - weit * 0.5 * smoothstep(0.46, 0.70, horst)) * (1.0 - weit * 0.5 * smoothstep(0.55, 0.85, busch)) * (1.0 - hang * 0.22);
 	if (g_gras > 0.015) {
 		mische(gras_bild, gras_relief, gras_mittel, g_gras, q * 0.9, nah, wiese, 0.62, f, ro, nn, ges);
@@ -123,4 +123,6 @@ void fragment() {
 	ROUGHNESS = ro;
 	SPECULAR = mix(0.2, 0.3, pfuetze);
 	IRRADIANCE = vec4(licht_im_raum(v_welt, n, false), 1.0);
+	// Flach gesehen spiegelt eine Pfütze Hecken und Hang, nicht den hellen Himmel
+	RADIANCE = vec4(vec3(0.13, 0.15, 0.17), pfuetze * 0.85);
 }

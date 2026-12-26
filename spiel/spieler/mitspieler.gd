@@ -9,6 +9,8 @@ const FIGUR: PackedScene = preload("res://figur/figur.tscn")
 ## Fehlen neue Bilder, geht es höchstens so viele Takte geradeaus weiter.
 const WEITER: float = 6.0
 const HOERWEITE: float = 45.0
+const FREUND: Color = Color("6fb6ff")
+const GEGNER: Color = Color("ff8470")
 
 var nr: int = 0
 var figur: Figur
@@ -18,12 +20,36 @@ var lage: Lage
 var _verlauf: Lagenverlauf = Lagenverlauf.new()
 var _schuesse: Array[Dictionary] = []
 var _lade_k: float = Lage.NICHT
+var _schild: Label3D
 
 
 func _ready() -> void:
 	figur = FIGUR.instantiate()
 	figur.hide()
 	add_child(figur)
+
+
+## Im Team: farbige Binden an den Armen, bei Freunden dazu der Name über dem Kopf.
+func kennzeichne(name_neu: String, in_teams: bool, freund: bool) -> void:
+	figur.trage_binde((FREUND if freund else GEGNER) if in_teams else Color.TRANSPARENT)
+	if not freund:
+		if _schild != null:
+			_schild.queue_free()
+			_schild = null
+		return
+	if _schild == null:
+		_schild = Label3D.new()
+		_schild.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_schild.no_depth_test = true
+		_schild.fixed_size = true
+		_schild.pixel_size = 0.0011
+		_schild.font_size = 26
+		_schild.outline_size = 8
+		_schild.outline_modulate = Color(0.0, 0.0, 0.0, 0.6)
+		_schild.modulate = FREUND
+		_schild.hide()
+		add_child(_schild)
+	_schild.text = name_neu
 
 
 func merke(takt: int, neu: Lage) -> void:
@@ -52,6 +78,9 @@ func zeige(takt: float, dt: float) -> void:
 	var phase: float = figur.schrittphase
 	figur.show()
 	figur.bild(dt, lage)
+	if _schild != null:
+		_schild.visible = lage.hat(Lage.Merkmal.LEBT)
+		_schild.global_position = lage.ort + Vector3.UP * (lage.hoehe + 0.35)
 	if alt != null:
 		_spiele_geraeusche(alt, phase)
 	while not _schuesse.is_empty() and _schuesse[0].takt <= takt:

@@ -19,5 +19,5 @@ vec3 licht_im_raum(vec3 p, vec3 n, bool innen) {
 		hell = textureLod(aussen_hell, q, 0.0).rgb;
 		richtung = textureLod(aussen_richtung, q, 0.0).rgb;
 	}
-	return hell * hell * LICHT_HOECHSTENS * clamp(1.0 + dot(richtung * 4.0 - 2.0, n), 0.15, 2.0);
+	return hell * hell * LICHT_HOECHSTENS * (innen ? 1.0 : 1.35) * clamp(1.0 + dot(richtung * 4.0 - 2.0, n), 0.3, 2.0);
 }
