@@ -7,6 +7,8 @@ extends Node3D
 const MODELL: PackedScene = preload("res://assets/modelle/figur/figur.glb")
 ## So weit reicht der Handschuh hinter das Handgelenk in den Ärmel.
 const BUND: float = 0.034
+## So weit kommt das Schlüsselbein der Hand entgegen, in Metern
+const ARMZUGABE: float = 0.05
 const FALLDAUER: float = 0.75
 const FEUERDAUER: float = 0.045
 const WECHSELDAUER: float = 0.3
@@ -299,6 +301,18 @@ func _fuehre_waffe(dt: float, lage: Lage) -> void:
 			hand.transform = _waffe.affine_inverse() * am_griff.interpolate_with(schlaff, smoothstep(0.0, 0.75, _tod)) * gelenk.affine_inverse()
 		elif seite == "r":
 			hand.transform = Transform3D.IDENTITY
+	if _tod <= 0.0:
+		_waffe.origin -= _zu_weit_vorn() * (1.0 - _laden)
+		w.transform = _waffe
+
+
+## Lange Waffen kommen so weit zum Körper, dass der linke Arm den Vorderschaft noch erreicht
+func _zu_weit_vorn() -> Vector3:
+	var brust: Transform3D = _pose.kette()[2] * _ruhe[&"brust"].affine_inverse()
+	var arm: Vector3 = _ruhe[&"oberarm_l"].origin
+	var ellbogen: Vector3 = _ruhe[&"unterarm_l"].origin
+	var weg: Vector3 = _handgelenk("l").origin - brust * arm
+	return weg - weg.limit_length(arm.distance_to(ellbogen) + ellbogen.distance_to(Koerperpose.HANDGELENK["l"]) + ARMZUGABE)
 
 
 func _waffenlage(w: Waffenmodell, lage: Lage) -> Transform3D:

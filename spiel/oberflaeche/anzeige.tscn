@@ -1,10 +1,15 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://oberflaeche/anzeige.gd" id="1"]
 [ext_resource type="Script" path="res://oberflaeche/fadenkreuz.gd" id="2"]
-
 [ext_resource type="Script" path="res://oberflaeche/schadensanzeige.gd" id="3"]
 [ext_resource type="Script" path="res://oberflaeche/fernrohr.gd" id="fernrohr"]
+[ext_resource type="Script" path="res://oberflaeche/waffenanzeige.gd" id="4"]
+[ext_resource type="Script" path="res://oberflaeche/ladeanzeige.gd" id="5"]
+[ext_resource type="Script" path="res://oberflaeche/rundenstand.gd" id="6"]
+[ext_resource type="Script" path="res://oberflaeche/lebensanzeige.gd" id="7"]
+[ext_resource type="Script" path="res://oberflaeche/abschussliste.gd" id="8"]
+[ext_resource type="Script" path="res://oberflaeche/punktetabelle.gd" id="9"]
 
 [sub_resource type="Gradient" id="randfarbe"]
 offsets = PackedFloat32Array(0.55, 0.8, 1)
@@ -18,19 +23,25 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1.05, 1.05)
 
-[sub_resource type="StyleBoxFlat" id="balken_hinten"]
-bg_color = Color(0, 0, 0, 0.45)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+[sub_resource type="Gradient" id="eckfarbe"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.02, 0.059, 0.078, 0.62, 0.02, 0.059, 0.078, 0.35, 0.02, 0.059, 0.078, 0)
 
-[sub_resource type="StyleBoxFlat" id="balken_vorn"]
-bg_color = Color(0.92, 0.94, 0.95, 0.95)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+[sub_resource type="GradientTexture2D" id="ecke_links"]
+gradient = SubResource("eckfarbe")
+width = 128
+height = 64
+fill = 1
+fill_from = Vector2(0, 1)
+fill_to = Vector2(0, 0)
+
+[sub_resource type="GradientTexture2D" id="ecke_rechts"]
+gradient = SubResource("eckfarbe")
+width = 128
+height = 64
+fill = 1
+fill_from = Vector2(1, 1)
+fill_to = Vector2(1, 0)
 
 [sub_resource type="LabelSettings" id="zahl"]
 font_size = 30
@@ -94,73 +105,124 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Munition" type="VBoxContainer" parent="Spielfeld"]
+[node name="SchattenLinks" type="TextureRect" parent="Spielfeld"]
 layout_mode = 1
-anchors_preset = 3
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = -260.0
+offset_right = 620.0
+offset_bottom = 0.0
+grow_horizontal = 1
+grow_vertical = 1
+mouse_filter = 2
+texture = SubResource("ecke_links")
+expand_mode = 1
+
+[node name="SchattenRechts" type="TextureRect" parent="Spielfeld"]
+layout_mode = 1
+anchors_preset = -1
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -300.0
-offset_top = -120.0
-offset_right = -40.0
-offset_bottom = -28.0
+offset_left = -620.0
+offset_top = -260.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 1
+grow_vertical = 1
+mouse_filter = 2
+texture = SubResource("ecke_rechts")
+expand_mode = 1
+
+[node name="Leben" type="HBoxContainer" parent="Spielfeld"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 26.0
+offset_top = -92.0
+offset_right = 450.0
+offset_bottom = -22.0
+grow_horizontal = 1
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("7")
+
+[node name="Waffen" type="VBoxContainer" parent="Spielfeld"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -500.0
+offset_top = -200.0
+offset_right = -32.0
+offset_bottom = -20.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = -6
-alignment = 2
+script = ExtResource("4")
 
-[node name="Waffe" type="Label" parent="Spielfeld/Munition"]
+[node name="Laden" type="VBoxContainer" parent="Spielfeld"]
 unique_name_in_owner = true
-layout_mode = 2
-label_settings = SubResource("klein")
-horizontal_alignment = 2
-
-[node name="Zeile" type="HBoxContainer" parent="Spielfeld/Munition"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-alignment = 2
-
-[node name="Magazin" type="Label" parent="Spielfeld/Munition/Zeile"]
-unique_name_in_owner = true
-layout_mode = 2
-label_settings = SubResource("gross")
-
-[node name="Vorrat" type="Label" parent="Spielfeld/Munition/Zeile"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 4
-label_settings = SubResource("klein")
-
-[node name="Lebensfeld" type="VBoxContainer" parent="Spielfeld"]
 layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = -110.0
-offset_right = 280.0
-offset_bottom = -36.0
-grow_vertical = 0
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = 46.0
+offset_right = 150.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 1
 mouse_filter = 2
-theme_override_constants/separation = 2
-alignment = 2
+script = ExtResource("5")
 
-[node name="Leben" type="Label" parent="Spielfeld/Lebensfeld"]
+[node name="Verlauf" type="VBoxContainer" parent="Spielfeld"]
 unique_name_in_owner = true
-layout_mode = 2
-label_settings = SubResource("gross")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -640.0
+offset_top = 26.0
+offset_right = -32.0
+offset_bottom = 200.0
+grow_horizontal = 0
+grow_vertical = 1
+mouse_filter = 2
+script = ExtResource("8")
 
-[node name="Balken" type="ProgressBar" parent="Spielfeld/Lebensfeld"]
+[node name="Stand" type="VBoxContainer" parent="Spielfeld"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 7)
-layout_mode = 2
-theme_override_styles/background = SubResource("balken_hinten")
-theme_override_styles/fill = SubResource("balken_vorn")
-value = 100.0
-show_percentage = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 18.0
+offset_right = 0.0
+offset_bottom = 110.0
+grow_horizontal = 1
+grow_vertical = 1
+mouse_filter = 2
+script = ExtResource("6")
 
 [node name="Info" type="Label" parent="Spielfeld"]
 unique_name_in_owner = true
@@ -171,9 +233,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -300.0
-offset_top = 90.0
+offset_top = 186.0
 offset_right = 300.0
-offset_bottom = 120.0
+offset_bottom = 216.0
 grow_horizontal = 2
 label_settings = SubResource("klein")
 horizontal_alignment = 1
@@ -182,20 +244,6 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 0
 label_settings = SubResource("zahl")
-
-[node name="Verlauf" type="VBoxContainer" parent="Spielfeld"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -640.0
-offset_top = 28.0
-offset_right = -40.0
-offset_bottom = 200.0
-grow_horizontal = 0
-mouse_filter = 2
-theme_override_constants/separation = 4
 
 [node name="Hinweis" type="Label" parent="Spielfeld"]
 unique_name_in_owner = true
@@ -253,64 +301,16 @@ layout_mode = 2
 theme_type_variation = &"Zahl"
 horizontal_alignment = 1
 
-[node name="Liste" type="GridContainer" parent="Spielfeld/Tabelle/Spalte"]
+[node name="Liste" type="VBoxContainer" parent="Spielfeld/Tabelle/Spalte"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/h_separation = 24
-theme_override_constants/v_separation = 8
-columns = 4
+script = ExtResource("9")
 
 [node name="ErgebnisZeit" type="Label" parent="Spielfeld/Tabelle/Spalte"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Leise"
-horizontal_alignment = 1
-
-[node name="Oben" type="VBoxContainer" parent="Spielfeld"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 22.0
-offset_bottom = 100.0
-mouse_filter = 2
-theme_override_constants/separation = -2
-
-[node name="Uhr" type="Label" parent="Spielfeld/Oben"]
-unique_name_in_owner = true
-layout_mode = 2
-label_settings = SubResource("zahl")
-horizontal_alignment = 1
-
-[node name="Teamstand" type="HBoxContainer" parent="Spielfeld/Oben"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-alignment = 1
-theme_override_constants/separation = 18
-
-[node name="Wir" type="Label" parent="Spielfeld/Oben/Teamstand"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(150, 0)
-label_settings = SubResource("zahl")
-horizontal_alignment = 2
-
-[node name="Bis" type="Label" parent="Spielfeld/Oben/Teamstand"]
-unique_name_in_owner = true
-layout_mode = 2
-label_settings = SubResource("klein")
-
-[node name="Gegner" type="Label" parent="Spielfeld/Oben/Teamstand"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(150, 0)
-label_settings = SubResource("zahl")
-
-[node name="Rang" type="Label" parent="Spielfeld/Oben"]
-unique_name_in_owner = true
-layout_mode = 2
-label_settings = SubResource("klein")
 horizontal_alignment = 1
 
 [node name="Mitte" type="VBoxContainer" parent="Spielfeld"]
