@@ -35,6 +35,11 @@ def schrotpatrone(K, x, y, v, achse="v"):
     K.bolzen("kupfer", x, y + (d if achse == "y" else 0), v + (d if achse == "v" else 0), 3, 0.8, achse, fase=0.2)
 
 
+# Maße der Hände, Erklärung in haende.py
+HAND = dict(patrone=True, neig=0.25, kn=-0.020, hoch=-0.020, abzug=(0.003, -0.024, -0.074), vorn=(-0.016, -0.042, -0.375),
+            ellbogen=((0.34, -0.30, 0.26), (-0.17, -0.36, -0.03)), bogen=0.2)
+
+
 def flintbuechse():
     K, y, S, farbe = Werkbank(), 36, "stahl", 0x47301F
     holzschaft(K, kopf=47, h0=50, y0=13, senkung=4, hals=25, fisch=(-46, 12), farbe=farbe)

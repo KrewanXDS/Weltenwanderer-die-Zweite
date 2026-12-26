@@ -7,6 +7,8 @@ extends Node3D
 const MODELL: PackedScene = preload("res://assets/modelle/figur/figur.glb")
 ## So weit reicht der Handschuh hinter das Handgelenk in den Ärmel.
 const BUND: float = 0.034
+## So weit vor dem Griff kann die linke Hand liegen, ohne dass die Waffe näher an den Körper muss.
+const ARMWEITE: float = 0.33
 const FALLDAUER: float = 0.75
 const FEUERDAUER: float = 0.045
 const WECHSELDAUER: float = 0.3
@@ -315,12 +317,16 @@ func _waffenlage(w: Waffenmodell, lage: Lage) -> Transform3D:
 	var dreh: Basis = Basis.from_euler(Vector3(-0.10, 0.10, 0.0) * (1.0 - bereit) * (1.0 - liegt))
 	var kette: Transform3D = Transform3D(blick, auge) * Transform3D(dreh, ort)
 	kette *= Transform3D(Basis.IDENTITY, -w.marke(&"visier"))
+	# Greift die linke Hand weit vorn, zieht er die Waffe reichlich näher heran. Sonst reicht der Arm schräg nicht.
+	var heran: Vector3 = Vector3(0.0, 0.0, 2.5 * maxf(0.0, -w.art.hand.z - ARMWEITE) if gewehr else 0.0)
+	kette.origin += kette.basis * heran
 
 	var schwung: float = sin(schrittphase) * _gehen
 	if _sprint > 0.001:
 		var quer: Transform3D
 		if gewehr:
 			quer = Transform3D(Basis.from_euler(Vector3(-0.42, 0.95 + 0.10 * schwung, 0.25)), _pose.kopf + Vector3(0.10 + 0.03 * schwung, -0.44, -0.30))
+			quer.origin += quer.basis * heran
 		else:
 			quer = Transform3D(Basis.from_euler(Vector3(0.55, 0.25, 0.0)), _pose.kopf + Vector3(0.08 + 0.03 * schwung, -0.38, -0.34))
 		kette = kette.interpolate_with(quer, _sprint * (1.0 - bereit))

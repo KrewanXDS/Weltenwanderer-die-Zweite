@@ -26,7 +26,7 @@ func haltung(k: float) -> Transform3D:
 	var schwung: float = _buckel(0.78, 0.86, k)
 	return Transform3D(
 		Basis.from_euler(Vector3(0.02 * offen + 0.5 * hoch + 0.25 * schwung, 0.25 * offen, 0.2 * offen)),
-		Vector3(-0.05 * offen, 0.04 * hoch + 0.02 * schwung, -0.05 * offen)
+		Vector3(-0.07 * offen, 0.055 * offen + 0.04 * hoch + 0.02 * schwung, -0.05 * offen)
 	)
 
 
@@ -45,4 +45,5 @@ func bewege(m: Waffenmodell, k: float) -> void:
 	m.versetze(Waffenmodell.LOSE, Transform3D(knick, knick * weg))
 	m.zeige(Waffenmodell.LOSE, an_der_patrone > 0.5 and haelt_patrone(k, STECKT))
 	var hand: Transform3D = m.mitnahme(Waffenmodell.LOSE) * m.art.griff(&"patrone")
+	m.greife_patrone(an_der_patrone > 0.5 and k < 0.7)
 	m.fuehre_hand([[hand, an_der_patrone], [m.vorn(), smoothstep(0.66, 0.74, k)]])

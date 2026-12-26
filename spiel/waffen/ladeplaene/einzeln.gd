@@ -24,4 +24,5 @@ func bewege(m: Waffenmodell, k: float) -> void:
 	hand.origin += weg
 	m.versetze(Waffenmodell.LOSE, Transform3D(Basis.IDENTITY, weg))
 	m.zeige(Waffenmodell.LOSE, k < 0.7 and anteil > 0.5)
+	m.greife_patrone(anteil > 0.5)
 	m.fuehre_hand([[hand, anteil]])

@@ -37,15 +37,16 @@ func bewege(m: Waffenmodell, k: float) -> void:
 		m.versetze(PAARE[i], Transform3D(Basis.IDENTITY, heraus + Vector3(0, 0, 0.02 * stoss)))
 		m.zeige(PAARE[i], k < FAELLT or k >= STECKT[i])
 	var weg: Vector3 = einschub(ladeweg(k, STECKT, 0.1))
-	var am_boden: float = smoothstep(0.31, 0.38, k)
+	var zur_patrone: float = smoothstep(0.31, 0.38, k)
 	var paar: int = STECKT.find_custom(func(t: float) -> bool: return k < t)
 	m.versetze(Waffenmodell.LOSE, Transform3D(Basis(Vector3.BACK, TAU / 3.0 * maxi(paar, 0)), heraus + weg))
-	m.zeige(Waffenmodell.LOSE, am_boden > 0.5 and haelt_patrone(k, STECKT))
+	m.zeige(Waffenmodell.LOSE, zur_patrone > 0.5 and haelt_patrone(k, STECKT))
 	var an_der_trommel: Transform3D = m.art.griff(&"trommel")
 	an_der_trommel.origin += heraus
 	var an_der_patrone: Transform3D = m.art.griff(&"patrone")
 	an_der_patrone.origin += heraus + weg
+	m.greife_patrone(zur_patrone > 0.5 and k < 0.74)
 	m.fuehre_hand([
-		[an_der_trommel, smoothstep(0.0, 0.09, k)], [an_der_patrone, am_boden],
+		[an_der_trommel, smoothstep(0.0, 0.09, k)], [an_der_patrone, zur_patrone],
 		[an_der_trommel, smoothstep(0.7, 0.78, k)], [m.vorn(), smoothstep(0.85, 0.97, k)],
 	])

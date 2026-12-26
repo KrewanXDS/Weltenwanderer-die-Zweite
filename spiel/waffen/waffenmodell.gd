@@ -26,6 +26,8 @@ var ruhe: Dictionary[StringName, Transform3D] = {}
 var rechts: Node3D
 var links: Node3D
 
+## Dieselbe Hand, die Finger halten eine lose Patrone. Hat nicht jede Waffe, die Figur nie.
+var _links_patrone: Node3D
 ## Wo die linke Hand beim Nachladen zuletzt war
 var _hand_zuletzt: Transform3D = Transform3D.IDENTITY
 
@@ -49,6 +51,8 @@ static func baue(nr: int, haende: String) -> Waffenmodell:
 		m.ruhe[knoten.name] = (knoten as Node3D).transform
 	m.rechts = hand.get_node("rechts")
 	m.links = hand.get_node("links")
+	m._links_patrone = hand.get_node_or_null("links_patrone")
+	m.greife_patrone(false)
 	m.zeige(LOSE, false)
 	return m
 
@@ -97,6 +101,7 @@ func bewege_teile(plan: Ladeplan, k: float, leer: bool, seit_schuss: float) -> v
 	if teile.has(&"abzug"):
 		teile[&"abzug"].rotation.x = 0.28 * (1.0 - smoothstep(0.05, 0.12, seit_schuss))
 	links.transform = mitnahme(art.hand_teil)
+	greife_patrone(false)
 	if plan != null:
 		plan.bewege(self, k)
 		_hand_zuletzt = links.transform
@@ -120,6 +125,13 @@ func schiebe_verschluss(offen: float) -> void:
 func versetze(name: StringName, weg: Transform3D) -> void:
 	if teile.has(name):
 		teile[name].transform = Transform3D(weg.basis * ruhe[name].basis, ruhe[name].origin + weg.origin)
+
+
+## Tauscht die linke Hand gegen die mit der Patrone. Vor fuehre_hand() aufrufen.
+func greife_patrone(an: bool) -> void:
+	if _links_patrone != null:
+		_links_patrone.visible = an
+		links.visible = not an
 
 
 func zeige(name: StringName, an: bool) -> void:
@@ -149,3 +161,5 @@ func fuehre_hand(ziele: Array[Array]) -> void:
 	for ziel: Array in ziele:
 		lage = lage.interpolate_with(ziel[0], ziel[1])
 	links.transform = lage * Transform3D(Basis.IDENTITY, -art.hand)
+	if _links_patrone != null:
+		_links_patrone.transform = links.transform
