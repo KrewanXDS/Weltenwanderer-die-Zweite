@@ -26,6 +26,7 @@ Modelle, Klänge und Einschussbilder entstehen aus Skripten in `modelle/skripte/
 ## Release und Updates
 
 - Jeder Merge auf `main` baut die Exe, testet das Update damit unter Windows und veröffentlicht sie als Release `v0.1.<Laufnummer>` (`.github/workflows/bau.yml`).
-- Der oberste Abschnitt aus `NEUIGKEITEN.md` wird zum Text des Releases.
+- Der oberste Abschnitt aus `NEUIGKEITEN.md` wird zum Text des Releases. Alle Abschnitte stehen im Hauptmenü unter Neuigkeiten, Version und Uhrzeit ergänzt `werkzeuge/bauen.py` aus den Releases.
+- Bilder dazu: 800 × 450 als WebP in `spiel/assets/neuigkeiten/`, zum Beispiel mit `ffmpeg -i bild.png -vf "scale=800:450:force_original_aspect_ratio=increase,crop=800:450" -quality 80 name.webp`. In `NEUIGKEITEN.md` steht der Name unter der Überschrift: `<!-- Art: Neu · Bild: name -->`.
 - Das Spiel liest beim Start `version.json` aus dem neuesten Release, vergleicht Größe und SHA-256 der neuen Exe, tauscht sie gegen die laufende aus und startet neu (`spiel/aktualisierung/aktualisierer.gd`). Klappt etwas nicht, läuft die vorhandene Version weiter.
 - Stände aus dem Editor und eigene Bauten mit Bindestrich in der Version aktualisieren sich nicht.

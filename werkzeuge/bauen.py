@@ -10,9 +10,13 @@ import os
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
+import neuigkeiten
+
 PROJEKT = Path(__file__).resolve().parent.parent / "spiel"
+NEUIGKEITEN = PROJEKT / "neuigkeiten.md"  # nur während des Baus da
 EXE = "Weltenwanderer.exe"
 MINDESTGROESSE = 50_000_000  # Die leere Exportvorlage ist schon größer.
 
@@ -32,7 +36,11 @@ def baue(version: str, ziel: Path) -> None:
     )
     if treffer != 1:
         sys.exit("config/version fehlt in project.godot")
+    fund = neuigkeiten.releases()
+    if fund is None:
+        print("::warning::GitHub ist nicht zu erreichen, die Neuigkeiten im Menü zeigen keine Versionen.")
     try:
+        NEUIGKEITEN.write_text(neuigkeiten.mit_versionen(version, fund, datetime.now(timezone.utc)), encoding="utf-8")
         einstellungen.write_bytes(text.encode("utf-8"))
         lauf = subprocess.run(
             [godot, "--headless", "--path", str(PROJEKT), "--export-release", "Windows", str(exe)],
@@ -40,6 +48,7 @@ def baue(version: str, ziel: Path) -> None:
         )
     finally:
         einstellungen.write_bytes(vorher)
+        NEUIGKEITEN.unlink(missing_ok=True)
 
     # Godot meldet manche Exportfehler nur im Text und endet trotzdem mit Code 0.
     fehler = [z for z in lauf.stdout.splitlines() if re.match(r"\s*(SCRIPT )?ERROR:", z)]

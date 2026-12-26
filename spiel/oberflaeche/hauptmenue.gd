@@ -1,15 +1,18 @@
 class_name Hauptmenue
 extends Control
-## Das Lager: Hauptmenü, Lobby und Treffpunkt nach der Runde. Drei Reiter, zu jedem fährt die Kamera an einen Ort.
+## Das Lager: Hauptmenü, Lobby und Treffpunkt nach der Runde. Drei Reiter, zu jedem fährt die Kamera an einen Ort,
+## dazu die Neuigkeiten über das Zeichen oben rechts.
 ## Die Verbindung hält die Sitzung, hier wird nur gezeigt und gewählt. Was gilt, entscheidet der Server.
 
-enum Seite { SPIELEN, AUSRUESTUNG, KARRIERE }
+enum Seite { SPIELEN, AUSRUESTUNG, KARRIERE, NEUES }
 
 ## Tritt gleich nach dem Start bei: --verbinde=Adresse[:Port]
 const ARG_VERBINDE: String = "--verbinde"
 const FEHLERFARBE: Color = Color(1.0, 0.62, 0.5)
+## So viele Zeilen passen in der Liste über die Karte mit dem neuesten Update.
+const LEUTE_NEBEN_KARTE: int = 6
 const BILDER_JE_SEKUNDE: int = 60
-const ORTE: Dictionary[Seite, StringName] = {Seite.SPIELEN: &"portal", Seite.AUSRUESTUNG: &"werkbank", Seite.KARRIERE: &"tisch"}
+const ORTE: Dictionary[Seite, StringName] = {Seite.SPIELEN: &"portal", Seite.AUSRUESTUNG: &"werkbank", Seite.KARRIERE: &"tisch", Seite.NEUES: &"portal"}
 
 ## Steht nach dem Öffnen im Menü, zum Beispiel warum die Verbindung abgebrochen ist.
 static var nachricht: String = ""
@@ -98,6 +101,8 @@ func _verbinde_knoepfe() -> void:
 	(%KarteWeiter as Button).pressed.connect(_blaettere.bind(1))
 	(%Einstellen as Button).pressed.connect(_oeffne_einstellungen.bind(true))
 	(%EinstellungenFertig as Button).pressed.connect(_oeffne_einstellungen.bind(false))
+	for knopf: Button in [%Neuigkeiten, %NeuesteKarte]:
+		knopf.pressed.connect(_zeige_seite.bind(Seite.NEUES))
 	(%Beenden as Button).pressed.connect(func() -> void: get_tree().quit())
 	(%Ausruestung as Ausruestung).gewaehlt.connect(_waehle_waffen)
 	(%Ausruestung as Ausruestung).will_in_den_shop.connect(_oeffne_shop)
@@ -131,7 +136,7 @@ func _unhandled_input(ereignis: InputEvent) -> void:
 		# Wie im alten Weltenwanderer blättern Q und E durch die Reiter
 		match (ereignis as InputEventKey).physical_keycode:
 			KEY_Q: _zeige_seite(maxi(0, _seite - 1) as Seite)
-			KEY_E: _zeige_seite(mini(Seite.size() - 1, _seite + 1) as Seite)
+			KEY_E: _zeige_seite(mini(_reiter.size() - 1, _seite + 1) as Seite)
 			KEY_B:
 				_zeige_seite(Seite.AUSRUESTUNG)
 				_oeffne_shop()
@@ -146,6 +151,8 @@ func _zeige_seite(seite: Seite) -> void:
 		_reiter[s].set_pressed_no_signal(s == seite)
 	_lager.fahre_zu(ORTE[seite])
 	_ordne()
+	if seite == Seite.NEUES:
+		(%Neuigkeitenseite as Neuigkeitenseite).oeffne()
 
 
 func _oeffne_freunde(an: bool) -> void:
@@ -177,6 +184,8 @@ func _ordne() -> void:
 	(%Verlauf as Control).visible = _seite == Seite.SPIELEN and not geht
 	(%Ausruestung as Control).visible = _seite == Seite.AUSRUESTUNG and not geht and not _shop.visible
 	(%Karriere as Control).visible = _seite == Seite.KARRIERE and not geht
+	(%Neuigkeitenseite as Control).visible = _seite == Seite.NEUES and not geht
+	(%VersionText as Control).visible = _seite != Seite.NEUES
 	(%Kopf as Control).visible = not geht and not _shop.visible
 	_liste.visible = _seite == Seite.SPIELEN and gruppe and not geht
 	(%MitFreunden as Control).visible = not gruppe
@@ -184,7 +193,16 @@ func _ordne() -> void:
 	for knopf: Button in [%MitFreunden, %Eroeffnen, %Beitreten]:
 		knopf.disabled = not frei
 	(%Abbrechen as Control).visible = Sitzung.zustand == Sitzung.Zustand.SUCHT and not geht
+	_ordne_karte()
 	_beschrifte_knopf()
+
+
+## Das neueste Update weicht der Liste der Leute: erst ohne Bild, bei vielen ganz.
+func _ordne_karte() -> void:
+	var karte: Neuigkeitenkarte = %NeuesteKarte
+	var gruppe: bool = _in_gruppe()
+	karte.visible = _seite == Seite.SPIELEN and not geht and not Neuigkeiten.alle().is_empty() and not (gruppe and Sitzung.leute.size() > LEUTE_NEBEN_KARTE)
+	karte.zeige_klein(gruppe)
 
 
 ## Ein großer Knopf, der immer das Nächste anbietet.
@@ -306,6 +324,9 @@ func _faerbe(farbe: Color) -> void:
 	for fund: Array in [[&"pressed", &"Reiter"], [&"pressed", &"Kachel"], [&"focus", &"Button"]]:
 		(get_theme_stylebox(fund[0], fund[1]) as StyleBoxFlat).border_color = farbe
 	(%Zeichen as TextureRect).texture = Symbole.zeichen(farbe, 50)
+	(%Neuigkeiten as Button).icon = Symbole.symbol(&"neuigkeiten", farbe)
+	(%Neuigkeitenseite as Neuigkeitenseite).faerbe(farbe)
+	(%NeuesteKarte as Neuigkeitenkarte).faerbe(farbe)
 	(%Einstellen as Button).icon = Symbole.symbol(&"einstellungen", farbe)
 	(%Beenden as Button).icon = Symbole.symbol(&"beenden", farbe)
 	for kennung: StringName in _arten:
@@ -339,6 +360,7 @@ func _zeige_leute() -> void:
 		for team: int in _teams.size():
 			_teams[team].set_pressed_no_signal(not ich.is_empty() and ich[Teilnehmer.Spalte.WUNSCH] == team)
 	_lager.zeige_leute(da)
+	_ordne_karte()
 	_beschrifte_knopf()
 
 
