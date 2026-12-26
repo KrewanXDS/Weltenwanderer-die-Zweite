@@ -76,7 +76,10 @@ func zeige_schuss(schuss: Dictionary, ort: Vector3) -> void:
 	if not schuss.has("ziel") and not schuss.has("opfer"):
 		return
 	fadenkreuz.zeige_treffer(schuss.kopf, schuss.has("umgefallen"))
-	Klang.spiele(trefferklang(schuss), self, -12.0, 0.0, Klang.BUS_TROCKEN)
+	Klang.spiele(trefferklang(schuss), self, 0.0, 0.03, Klang.BUS_TROCKEN)
+	if schuss.kopf and schuss.has("umgefallen"):
+		# Der helle Schlag fällt auf den zweiten der Ausschaltung
+		get_tree().create_timer(0.11).timeout.connect(Klang.spiele.bind(&"treffer_kopf", self, linear_to_db(0.7), 0.03, Klang.BUS_TROCKEN))
 	if schuss.has("ziel"):
 		_zeige_info(beschreibe(schuss), Color.WHITE)
 		return
