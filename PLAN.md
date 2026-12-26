@@ -198,7 +198,7 @@ Für die Fehlersuche spielt `tests/botrunde.tscn` eine Runde nur mit Bots im Zei
 - Tests laufen ohne Zusatzpaket: `godot --headless --path spiel -s res://tests/lauf.gd`. Schlägt einer fehl, endet der Aufruf mit einem Fehler und der Bau stoppt.
 - Zu jeder Änderung gehört ein Test. Werte werden gegen die Zahlen aus `SPIELREGELN.md` geprüft, zum Beispiel: AR-556 schaltet mit fünf Körpertreffern aus, der Sprung ist 1,09 m hoch.
 - Für das Netzwerk startet der Test einen Server und einen Client als eigene Prozesse, auch mit künstlicher Verzögerung und Paketverlust.
-- Zu jeder Änderung gehört ein Eintrag in `NEUIGKEITEN.md`, auf Deutsch und aus Sicht der Spieler.
+- Zu jeder Änderung gehört ein Eintrag in `NEUIGKEITEN.md`, auf Deutsch und aus Sicht der Spieler, mit Art und möglichst einem Bild. Er erscheint auch im Hauptmenü.
 - Jeder Merge auf `main` baut die Windows-Exe und veröffentlicht sie als Release. Das Spiel aktualisiert sich beim Start selbst und startet ohne Internet einfach die vorhandene Version.
 
 ## 10. Fahrplan

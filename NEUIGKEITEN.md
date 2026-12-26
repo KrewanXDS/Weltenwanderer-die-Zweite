@@ -1,14 +1,25 @@
 # Neuigkeiten
 
-Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
+Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release, alle zusammen im Hauptmenü unter Neuigkeiten.
+
+Unter jeder Überschrift steht eine Zeile mit der Art (Neu, Verbesserung, Balance, Leistung oder Fehlerbehebung) und, wenn vorhanden, den Bildern aus `spiel/assets/neuigkeiten/`. Version und Uhrzeit trägt der Bau ein.
+
+## 26.12.2026: Neuigkeiten im Hauptmenü
+<!-- Art: Neu · Bild: neuigkeiten -->
+
+- **Neuestes Update:** Auf der Seite Spielen siehst du unten rechts immer, was zuletzt dazugekommen ist. Ein Klick öffnet alle Neuigkeiten.
+- **Alle Updates:** Wie im alten Weltenwanderer stehen links alle Updates nach Tagen, das neueste oben, und rechts das gewählte mit Bildern, Version und Uhrzeit. Das Megafon oben rechts führt auch dorthin.
+- **Art der Änderung:** Eine farbige Marke zeigt, ob etwas neu ist, verbessert oder repariert wurde.
 
 ## 26.12.2026: Kompass und Minikarte
+<!-- Art: Neu · Bild: kompass_minikarte -->
 
 - **Minikarte:** Rechts oben siehst du wie im alten Weltenwanderer deine Umgebung von oben. Sie dreht sich mit deinem Blick, blaue Pfeile zeigen deine Freunde. Gegner siehst du dort nicht. Darunter steht, wo du bist, zum Beispiel „Kreuzgang“.
 - **Kompass:** Oben in der Mitte stehen die Himmelsrichtungen und deine Blickrichtung in Grad. Blaue Rauten zeigen, in welcher Richtung deine Freunde sind.
 - **Testhalle:** Dort gibt es nur den Kompass.
 
 ## 26.12.2026: Vier große Waffen und ein Shop
+<!-- Art: Neu · Bild: shop, awr, fernrohr -->
 
 - **BR-7:** Battle Rifle mit Feuerstoß. Ein Druck auf den Abzug gibt drei Schüsse ab.
 - **LMG-249:** Leichtes Maschinengewehr mit Gurtkasten. Beim Nachladen klappt der Deckel auf, und der ganze Kasten wird getauscht. Das dauert, dafür schießt es lange.
@@ -20,6 +31,7 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
 ## 26.12.2026: Vier Waffen für die Nähe
+<!-- Art: Neu · Bild: nahkampf -->
 
 - **MPK-9, Model 87 Pumpgun, .44 Magnum und SxS 12 Doppelflinte:** Die vier Waffen aus dem alten Weltenwanderer sind fertig gebaut, mit denselben Werten, neuen Modellen und den Klängen von damals beim Schießen und Nachladen. Aussuchen kannst du sie im neuen Shop.
 - **Schrot:** Pumpgun und Doppelflinte verschießen 9 und 12 Körner auf einmal. Aus der Nähe ist das verheerend, auf Entfernung kaum noch zu spüren. Ein Schuss kann auch mehrere Gegner treffen.
@@ -27,6 +39,7 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
 ## 26.12.2026: Messer
+<!-- Art: Neu -->
 
 - **Messer auf Taste 3:** Jeder trägt es zusätzlich zu seinen Waffen. Das Mausrad blättert jetzt durch alle drei Plätze.
 - **Linksklick: Hieb.** Schnell und breit, 55 Schaden, alle halbe Sekunde. Gedrückt halten schlägt weiter, abwechselnd von rechts und links.
@@ -38,6 +51,7 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
 ## 26.12.2026: Kluge Bots
+<!-- Art: Verbesserung -->
 
 - **Deckung:** Bots suchen im Gefecht Mauern, Möbel und Ecken, ducken sich dahinter, tauchen zum Schießen auf und laden unten nach.
 - **Rückzug:** Wer schwer getroffen ist, läuft hinter etwas Festes, erholt sich und kommt wieder.
@@ -46,6 +60,7 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Teamspiel:** Sieht ein Bot einen Gegner, wissen Bots aus seinem Team in der Nähe Bescheid und helfen. Auch deine Schüsse holen Hilfe.
 
 ## 26.12.2026: Deine Runde in Zahlen
+<!-- Art: Neu · Bild: auswertung, zuschauen -->
 
 - **Auswertung:** Neben der Tabelle am Rundenende steht jetzt, was du geschafft hast: Abschüsse, Schaden, Trefferquote, Kopftreffer, weitester Abschuss, Weg zu Fuß, stärkste Waffe, Lieblingsgegner und härtester Gegner.
 - **Eigene Rekorde:** Schaffst du mehr Abschüsse, mehr Schaden oder einen weiteren Abschuss als je zuvor in dieser Spielart, steht „Neuer Rekord“ dabei. Das zählt auch in Runden allein gegen Bots.
@@ -56,18 +71,21 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
 ## 26.12.2026: Klänge aus dem alten Weltenwanderer
+<!-- Art: Verbesserung -->
 
 - **Wie im Original:** Schüsse, Nachladen, Schritte, Landung, Treffer und die Scheiben in der Testhalle klingen jetzt genau wie im alten Weltenwanderer, auch in der Lautstärke zueinander.
 - **Entfernung:** Weit entfernte Schüsse haben wieder ihren eigenen, dumpferen Klang. Schaden hörst du aus der Richtung, aus der er kommt.
 - **Weg:** Der künstliche Raumhall und alle Geräusche, die es im alten Spiel nicht gab: Einschläge in Wände und Papier, der Klick beim leeren Magazin und der Waffenwechsel.
 
 ## 26.12.2026: Deathmatch
+<!-- Art: Neu · Bild: karten/calvarienberg -->
 
 - **Deathmatch:** Jeder gegen jeden auf dem Calvarienberg, zu zehnt. Wer zuerst 25 Abschüsse hat, gewinnt, spätestens nach 10 Minuten ist Schluss. Freunde können mitspielen, Bots füllen die freien Plätze auf.
 - **Auch allein:** Die neue Spielart steht im Menü neben Team-Deathmatch.
 - **Duell:** bleibt das Spiel nur unter Freunden, ohne Bots.
 
 ## 26.12.2026: Neue Anzeige in der Runde
+<!-- Art: Neu · Bild: anzeige, punktetabelle -->
 
 - **Leben und Munition groß unten:** wie in Version 3.0 des alten Weltenwanderers. Links steht dein Leben mit Balken, rechts die Waffe in der Hand als Umriss mit Magazin und Vorrat, darüber klein die andere. Wird es knapp, färbt sich die Zahl gelb, dann rot.
 - **Bildmitte frei:** Unter dem Fadenkreuz erscheint nur noch etwas, wenn du es brauchst: ein Balken beim Nachladen oder ein Hinweis, wenn das Magazin fast leer ist. Meldungen stehen weiter unten.
@@ -76,11 +94,13 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Punktetabelle:** Tabulator zeigt beide Teams nebeneinander mit Abschüssen, Toden und Ping. Deine Zeile ist hervorgehoben.
 
 ## 26.12.2026: Platz für neue Waffen
+<!-- Art: Verbesserung -->
 
 - **Vorbereitung:** Unter der Haube ist jetzt Platz für alle zehn Schusswaffen aus dem alten Weltenwanderer. Für dich ändert sich noch nichts, die ersten neuen Waffen folgen in den nächsten Updates.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
 ## 26.12.2026: Calvarienberg
+<!-- Art: Neu · Bild: calvarienberg -->
 
 - **Die erste echte Karte:** Der Calvarienberg aus dem alten Weltenwanderer ist da, mit denselben Maßen, Räumen und Möbeln. Kreuzgang, Kirche mit Krypta, Weinkeller und Bibliotheksturm, draußen Kreuzweg, Weinberg, die Ahr und das Dorf. Licht, Wiesen und Bäume sind neu gebaut und sehen aus wie im Original.
 - **Team-Deathmatch:** Fünf gegen fünf, das erste Team mit 60 Abschüssen gewinnt, spätestens nach 10 Minuten ist Schluss. Dein Team trägt blaue Binden und Namen über dem Kopf, die Gegner rote Binden. Auf Freunde kannst du nicht schießen.
@@ -91,6 +111,7 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
 ## 26.12.2026: Musik statt Lagerfeuer
+<!-- Art: Verbesserung -->
 
 - **Weg:** Das dauernde Knistern vom Lagerfeuer und das Waldrauschen sind ganz raus.
 - **Musik wie im Original:** Im Lager läuft jetzt die Musik aus dem alten Weltenwanderer. Beim Start zeigt sich das Zeichen zur Titelmelodie „Der Wanderer“, jede Taste überspringt es.
@@ -99,6 +120,7 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Regler:** Musik hat in den Einstellungen und in der Pause einen eigenen. Ganz links ist sie aus.
 
 ## 26.12.2026: Das Lager
+<!-- Art: Neu · Bild: lager -->
 
 - **Neues Hauptmenü:** Du stehst nachts in einem Lager im Wald. Hinter dir leuchtet ein großes Portal mit dem Bild der Karte. Zu jedem Reiter fährt die Kamera: Spielen am Portal, Ausrüstung an der Werkbank, Karriere am Tisch neben dem Feuer. Mit Q und E blätterst du.
 - **Freunde im Lager:** Wer beitritt, steht neben dir. Einer wählt und startet, die anderen melden sich bereit. Deine Adresse steht rechts und lässt sich kopieren.
@@ -109,6 +131,7 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
 ## 26.12.2026: Zusammen spielen
+<!-- Art: Neu -->
 
 - **Mit Freunden:** Im neuen Menü eröffnest du eine Runde oder trittst einer bei. Das Spiel zeigt dir die Adresse, die du deinen Freunden schickst. Es klappt im selben Heimnetz und über Tailscale, mit bis zu 16 Leuten.
 - **Echte Gegner:** Die anderen siehst du als Soldaten mit Helm und Weste. Sie laufen, ducken sich, liegen, rutschen, zielen und laden sichtbar nach.
@@ -119,6 +142,7 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Allein:** Die Testhalle mit den Zielscheiben startet jetzt über „Allein“.
 
 ## 26.12.2026: Neue Klänge
+<!-- Art: Verbesserung -->
 
 - **Echte Aufnahmen statt künstlicher Töne:** Fast alle Geräusche sind neu und stammen aus echten, frei nutzbaren Aufnahmen.
 - **Nachladen:** AR-556 und P9 klingen jetzt verschieden. Magazin und Verschluss sind an einem echten AR-15 und einer echten Glock 17 aufgenommen.
@@ -129,6 +153,7 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Weg:** Fallende Patronenhülsen machen kein Geräusch mehr.
 
 ## 26.12.2026: Laufen, Zielen, Schießen
+<!-- Art: Neu · Bild: testhalle -->
 
 - **Zwei Waffen in der Hand:** AR-556 mit Rotpunktvisier und P9 Dienstpistole, mit Rückstoß, Mündungsfeuer, Hülsen und Nachladen von Hand. Schaden, Streuung und Tempo sind wie im alten Spiel.
 - **Neue Bewegung:** rennen, ducken, hinlegen, rutschen, Stufen steigen und an Kanten hochklettern.
@@ -138,6 +163,7 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Tasten:** Umschalt rennen, C oder Strg ducken (im Sprint rutschen), Z oder Y hinlegen, linke Maustaste schießen, rechte Maustaste zielen, R nachladen, 1 und 2 oder Mausrad Waffe wechseln.
 
 ## 26.12.2026: Der Neubau beginnt
+<!-- Art: Neu -->
 
 - **Erste Version in Godot:** Weltenwanderer ist jetzt ein eigenes Windows-Programm, eine einzige Datei ohne Installation.
 - **Testkarte:** Eine leere Fläche mit Meterraster zum Herumlaufen. Laufen mit W, A, S, D, springen mit der Leertaste, umsehen mit der Maus. Escape gibt die Maus frei, ein Klick fängt sie wieder ein.

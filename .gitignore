@@ -1,5 +1,7 @@
 # Godot
 .godot/
 /bau/
+# Kopie für den Bau, siehe werkzeuge/bauen.py
+/spiel/neuigkeiten.md
 # Python
 __pycache__/
