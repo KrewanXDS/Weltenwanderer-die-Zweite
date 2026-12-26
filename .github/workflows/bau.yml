@@ -60,6 +60,8 @@ jobs:
           timeout 600 godot --headless --path spiel -s res://tests/lauf.gd
 
       - name: Version A (nur für den Update-Test) und Version B bauen
+        env:
+          GH_TOKEN: ${{ github.token }} # liest die Releases für die Neuigkeiten im Menü
         run: |
           python3 werkzeuge/bauen.py 0.0.1 bau/a
           python3 werkzeuge/bauen.py "$VERSION" bau/b
