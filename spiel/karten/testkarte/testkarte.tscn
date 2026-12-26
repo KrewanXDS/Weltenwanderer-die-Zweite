@@ -1,0 +1,68 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://spieler/spieler.tscn" id="1"]
+[ext_resource type="Shader" path="res://karten/testkarte/boden.gdshader" id="2"]
+
+[sub_resource type="ProceduralSkyMaterial" id="himmelstoff"]
+
+[sub_resource type="Sky" id="himmel"]
+sky_material = SubResource("himmelstoff")
+
+[sub_resource type="Environment" id="umgebung"]
+background_mode = 2
+sky = SubResource("himmel")
+ambient_light_source = 3
+tonemap_mode = 3
+ssao_enabled = true
+
+[sub_resource type="ShaderMaterial" id="bodenstoff"]
+shader = ExtResource("2")
+
+[sub_resource type="PlaneMesh" id="bodenbild"]
+material = SubResource("bodenstoff")
+size = Vector2(100, 100)
+
+[sub_resource type="BoxShape3D" id="bodenform"]
+size = Vector3(102, 1, 102)
+
+[sub_resource type="BoxShape3D" id="randform"]
+size = Vector3(102, 20, 1)
+
+[node name="Testkarte" type="Node3D"]
+
+[node name="Umgebung" type="WorldEnvironment" parent="."]
+environment = SubResource("umgebung")
+
+[node name="Sonne" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 20, 0)
+shadow_enabled = true
+
+[node name="Boden" type="StaticBody3D" parent="."]
+
+[node name="Bild" type="MeshInstance3D" parent="Boden"]
+mesh = SubResource("bodenbild")
+
+[node name="Form" type="CollisionShape3D" parent="Boden"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("bodenform")
+
+[node name="Rand" type="StaticBody3D" parent="."]
+
+[node name="Nord" type="CollisionShape3D" parent="Rand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -50.5)
+shape = SubResource("randform")
+
+[node name="Sued" type="CollisionShape3D" parent="Rand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 50.5)
+shape = SubResource("randform")
+
+[node name="West" type="CollisionShape3D" parent="Rand"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -50.5, 10, 0)
+shape = SubResource("randform")
+
+[node name="Ost" type="CollisionShape3D" parent="Rand"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 50.5, 10, 0)
+shape = SubResource("randform")
+
+[node name="Spieler" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
