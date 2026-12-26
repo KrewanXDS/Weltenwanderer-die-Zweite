@@ -1,0 +1,57 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://karten/testhalle/ziel.gd" id="1"]
+[ext_resource type="PackedScene" path="res://karten/testhalle/ziele/klapp.glb" id="2"]
+
+[sub_resource type="BoxShape3D" id="fuss"]
+size = Vector3(0.8, 1.9, 0.12)
+
+[sub_resource type="CapsuleShape3D" id="f0"]
+radius = 0.1
+height = 0.25
+
+[sub_resource type="BoxShape3D" id="f1"]
+size = Vector3(0.45, 0.98, 0.018)
+
+[sub_resource type="BoxShape3D" id="f2"]
+size = Vector3(0.32, 0.33, 0.018)
+
+[node name="Klapp" type="Node3D" node_paths=PackedStringArray("teil", "koerper")]
+script = ExtResource("1")
+art = 2
+teil = NodePath("Modell/figur")
+koerper = [NodePath("Kopf"), NodePath("Rumpf"), NodePath("Fuss")]
+
+[node name="Modell" parent="." instance=ExtResource("2")]
+
+[node name="Sperre" type="StaticBody3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+
+[node name="Form" type="CollisionShape3D" parent="Sperre"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("fuss")
+
+[node name="Kopf" type="StaticBody3D" parent="." groups=["kopf"]]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Form" type="CollisionShape3D" parent="Kopf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+shape = SubResource("f0")
+
+[node name="Rumpf" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Form" type="CollisionShape3D" parent="Rumpf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.93, 0)
+shape = SubResource("f1")
+
+[node name="Fuss" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Form" type="CollisionShape3D" parent="Fuss"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0)
+shape = SubResource("f2")

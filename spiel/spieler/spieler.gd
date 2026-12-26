@@ -32,6 +32,18 @@ func auge() -> Vector3:
 	return bewegung.zustand.ort + Vector3.UP * Bewegung.WERTE.auge_bei(bewegung.zustand.hoehe)
 
 
+func setze_an(platz: Transform3D) -> void:
+	bewegung.zustand = Bewegungszustand.new()
+	bewegung.zustand.ort = platz.origin
+	global_position = platz.origin
+	blick = platz.basis
+
+
+## Alles, was eigene Schüsse nicht treffen dürfen.
+func eigene_koerper() -> Array[RID]:
+	return [get_rid(), ($Trefferkopf as Area3D).get_rid(), ($Trefferkoerper as Area3D).get_rid()]
+
+
 func packe() -> Array:
 	return [bewegung.zustand.packe(), waffen.packe()]
 

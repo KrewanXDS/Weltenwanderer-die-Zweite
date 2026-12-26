@@ -1,6 +1,6 @@
 [gd_scene load_steps=10 format=3]
 
-[ext_resource type="PackedScene" path="res://spieler/spieler.tscn" id="1"]
+[ext_resource type="Script" path="res://karten/karte.gd" id="1"]
 [ext_resource type="Shader" path="res://karten/testkarte/boden.gdshader" id="2"]
 
 [sub_resource type="ProceduralSkyMaterial" id="himmelstoff"]
@@ -29,6 +29,7 @@ size = Vector3(102, 1, 102)
 size = Vector3(102, 20, 1)
 
 [node name="Testkarte" type="Node3D"]
+script = ExtResource("1")
 
 [node name="Umgebung" type="WorldEnvironment" parent="."]
 environment = SubResource("umgebung")
@@ -64,5 +65,7 @@ shape = SubResource("randform")
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 50.5, 10, 0)
 shape = SubResource("randform")
 
-[node name="Spieler" parent="." instance=ExtResource("1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+[node name="Startplaetze" type="Node3D" parent="."]
+
+[node name="Start1" type="Marker3D" parent="Startplaetze"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)

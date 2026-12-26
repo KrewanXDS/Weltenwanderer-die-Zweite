@@ -9,7 +9,8 @@ extends RefCounted
 enum Haltung { LIEGEN, RUTSCHEN, DUCKEN, STEHEN }
 
 const WERTE: Bewegungswerte = preload("res://regeln/bewegung.tres")
-const EBENE_WELT: int = 1
+## Welt und feste Gegenstände (Ebenen 1 und 5)
+const EBENE_FEST: int = 1 | 16
 ## Ab dieser senkrechten Normale trägt eine Fläche (etwa 45 Grad).
 const TRAGEND: float = 0.7
 const RAND: float = 0.001
@@ -157,7 +158,7 @@ func _ist_frei(ort: Vector3, hoehe: float) -> bool:
 	var frage: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	frage.shape = _probe
 	frage.transform = Transform3D(Basis.IDENTITY, ort + Vector3.UP * hoehe * 0.5)
-	frage.collision_mask = EBENE_WELT
+	frage.collision_mask = EBENE_FEST
 	frage.exclude = [_koerper.get_rid()]
 	return _koerper.get_world_3d().direct_space_state.intersect_shape(frage, 1).is_empty()
 
@@ -478,7 +479,7 @@ func _steht_auf_kante(stoss: KinematicCollision3D) -> bool:
 
 
 func _strahl(von: Vector3, weg: Vector3) -> Dictionary:
-	var frage: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(von, von + weg, EBENE_WELT, [_koerper.get_rid()])
+	var frage: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(von, von + weg, EBENE_FEST, [_koerper.get_rid()])
 	return _koerper.get_world_3d().direct_space_state.intersect_ray(frage)
 
 
