@@ -21,4 +21,4 @@ static func _verbinde(knoten: Node) -> void:
 ## Hängt am Fenster, damit der Klick auch einen Szenenwechsel übersteht.
 static func _spiele(knopf: BaseButton, name: StringName) -> void:
 	if knopf.is_inside_tree():
-		Klang.spiele(name, knopf.get_tree().root, 0.0, 0.0, Klang.BUS_TROCKEN)
+		Klang.spiele(name, knopf.get_tree().root, 0.0, 0.0, Klang.EIGENES)

@@ -18,7 +18,7 @@ const TIPPS: Array[String] = [
 	"Fünf Sekunden ohne Treffer, dann heilst du von selbst.",
 	"Nach dem Einstieg bist du zweieinhalb Sekunden geschützt, bis du schießt.",
 	"Mit Q und E blätterst du im Lager durch die Reiter.",
-	"Mit dem Tabulator siehst du, wer vorn liegt.",
+	"Halte {tabelle} gedrückt, um zu sehen, wer vorn liegt.",
 	"Ein Treffer am Kopf zählt doppelt.",
 ]
 
@@ -53,7 +53,7 @@ func bereite_runde_vor(karte: String) -> void:
 func in_die_runde(karte: Kartenliste.Eintrag, zeile: String, von: Vector2) -> void:
 	bereite_runde_vor(karte.id)
 	_stoff.set_shader_parameter(&"bild", karte.bild())
-	_hinweis.text = TIPPS[_tipp % TIPPS.size()]
+	_hinweis.text = Tastenbelegung.beschrifte(TIPPS[_tipp % TIPPS.size()])
 	_tipp += 1
 	_reise(RUNDE, _pfade(karte.id), zeile, karte.anzeigename, karte.farbe, von, true)
 

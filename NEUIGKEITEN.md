@@ -4,6 +4,18 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release, al
 
 Unter jeder Überschrift steht eine Zeile mit der Art (Neu, Verbesserung, Balance, Leistung oder Fehlerbehebung) und, wenn vorhanden, den Bildern aus `spiel/assets/neuigkeiten/`. Version und Uhrzeit trägt der Bau ein.
 
+## 26.12.2026: Eigene Tasten, getrennte Lautstärken und Geräusch-Anzeige
+<!-- Art: Neu · Bild: tasten, geraeusche -->
+
+- **Tasten frei belegen:** Unter Einstellungen, Steuerung legst du jede Taste selbst fest, auch auf Maustasten und das Mausrad, mit zwei Plätzen je Aktion. Liegt die Taste schon woanders, tauschen die beiden. Alle Hinweise im Spiel zeigen immer deine Taste.
+- **Einstellungen wie im alten Weltenwanderer:** Grafik, Anzeige, Ton und Steuerung stehen links zur Wahl, im Lager und in der Pause. F1, F3, F4 und F7 führen auch mitten in der Runde direkt hin.
+- **Maus:** Neu sind genaue Zahlenfelder, ein Regler für hoch und runter, eine umgekehrte Mausachse und der Mausweg für eine ganze Drehung. Beim Anlegen gleitet das Tempo der Maus jetzt mit, statt zu springen.
+- **Lautstärken:** Schüsse, Umgebung mit Schritten und Türen, eigene Aktionen und Musik haben je einen eigenen Regler. Mit dem Testton hörst du den Unterschied sofort.
+- **Geräusch-Anzeige:** Ein Ring um das Fadenkreuz zeigt, woher Schüsse, Schritte, Nachladen und Türen kommen, mit einem Pfeil, wenn es deutlich über oder unter dir ist. F2 schaltet ihn an und aus.
+- **Fadenkreuz:** Form, Farbe, Länge, Dicke und Abstand stellst du mit Vorschau ein. Am Anfang sieht es aus wie im alten Weltenwanderer: ein feines Kreuz mit Punkt.
+- **Anzeigen:** Leben, Munition und Minikarte lassen sich von 80 bis 130 % vergrößern, Schadenszahlen und Hinweise abschalten.
+- **Tastenhinweise für Neue:** Kurze Tipps unten in der Mitte, bis du die Taste einmal benutzt hast.
+
 ## 26.12.2026: AR-556 schießt wie früher, Pistolen liegen richtig in der Hand
 <!-- Art: Verbesserung · Bild: ar556_schuss, magnum -->
 

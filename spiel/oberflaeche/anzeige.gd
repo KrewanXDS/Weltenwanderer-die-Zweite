@@ -22,6 +22,7 @@ var _wieder_in: float = 0.0
 var _ausgeschieden: bool = false
 
 @onready var fadenkreuz: Fadenkreuz = %Fadenkreuz
+@onready var geraeusche: Geraeuschanzeige = %Geraeusche
 @onready var schaden: Schadensanzeige = %Schaden
 @onready var _fernrohr: Fernrohr = %Fernrohr
 @onready var _spielfeld: Control = %Spielfeld
@@ -45,6 +46,7 @@ var _ausgeschieden: bool = false
 @onready var _ortsname: Label = %Ortsname
 @onready var _mitte: Control = %Mitte
 @onready var _handgriff: Label = %Handgriff
+@onready var _tipps: Tastenhinweise = %Tipps
 
 
 func _ready() -> void:
@@ -88,10 +90,10 @@ func zeige_schuss(schuss: Dictionary, ort: Vector3) -> void:
 	if not schuss.has("ziel") and not schuss.has("opfer"):
 		return
 	fadenkreuz.zeige_treffer(schuss.kopf, schuss.has("umgefallen"))
-	Klang.spiele(trefferklang(schuss), self, 0.0, 0.03, Klang.BUS_TROCKEN)
+	Klang.spiele(trefferklang(schuss), self)
 	if schuss.kopf and schuss.has("umgefallen"):
 		# Der helle Schlag fällt auf den zweiten der Ausschaltung
-		get_tree().create_timer(0.11).timeout.connect(Klang.spiele.bind(&"treffer_kopf", self, linear_to_db(0.7), 0.03, Klang.BUS_TROCKEN))
+		get_tree().create_timer(0.11).timeout.connect(Klang.spiele.bind(&"treffer_kopf", self, linear_to_db(0.7)))
 	if schuss.has("ziel"):
 		_zeige_info(beschreibe(schuss), Color.WHITE)
 		return
@@ -174,12 +176,38 @@ func bild(dt: float, runde: Runde) -> void:
 	_zeige_rundenstand(wer.bedienbar)
 	_zeige_umgebung(runde)
 	_zeige_handgriff(runde)
+	# Neben der Endtabelle ist kein Platz für größere Anzeigen
+	_setze_groesse(1.0 if vorbei else Einstellungen.anzeigegroesse / 100.0)
+	geraeusche.bild(dt, wer.kamera.global_transform, not vorbei and not _tabelle.visible)
+	_tipps.bild(dt, _lage_fuer_tipps(wer) if wer.lebt and wer.bedienbar and not vorbei and not _tabelle.visible and Sitzung.startsignal() == 0.0 else null)
 
 	var halb: float = fadenkreuz.size.y * 0.5
 	var winkel: float = wer.spieler.waffen.streuwinkel(wer.spieler.bewegung.zustand)
 	var weit: float = halb * tan(deg_to_rad(winkel)) / tan(deg_to_rad(wer.kamera.fov) * 0.5)
 	fadenkreuz.abstand = lerpf(fadenkreuz.abstand, weit, 1.0 - exp(-20.0 * dt))
 	fadenkreuz.deckkraft = 1.0 - smoothstep(0.0, 0.6, wer.sicht.zielen)
+
+
+## Jeder Tastendruck in der Runde, für die Hinweise
+func merke_taste(ereignis: InputEvent) -> void:
+	_tipps.merke(ereignis)
+
+
+## Alles wächst, bleibt aber an seinem Rand.
+func _setze_groesse(faktor: float) -> void:
+	_spielfeld.scale = Vector2.ONE * faktor
+	_spielfeld.anchor_right = 1.0 / faktor
+	_spielfeld.anchor_bottom = 1.0 / faktor
+
+
+static func _lage_fuer_tipps(wer: Steuerung) -> Tastenhinweise.Moment:
+	var z: Bewegungszustand = wer.spieler.bewegung.zustand
+	var lage: Tastenhinweise.Moment = Tastenhinweise.Moment.new()
+	lage.laeuft = Vector2(z.tempo.x, z.tempo.z).length() > 0.5
+	lage.sprintet = z.sprintet
+	lage.geduckt = z.haltung != Bewegung.Haltung.STEHEN
+	lage.waffen = wer.spieler.waffen.traegt.size()
+	return lage
 
 
 func _zeige_rundenstand(bedienbar: bool) -> void:
@@ -235,7 +263,7 @@ func _zeige_handgriff(runde: Runde) -> void:
 	var tuer: Tuer = runde.karte.tuer_bei(runde.spieler.bewegung.zustand.ort) if not _ausgeschieden and runde.steuerung.bedienbar else null
 	_handgriff.visible = tuer != null and Sitzung.phase() == Spielserver.Phase.RUNDE
 	if _handgriff.visible:
-		_handgriff.text = "E   Tür %s" % ("öffnen" if tuer.zustand == 0 else "schließen")
+		_handgriff.text = Tastenbelegung.name_von(&"benutzen") + "   Tür %s" % ("öffnen" if tuer.zustand == 0 else "schließen")
 
 
 func _zeige_punkte() -> void:
@@ -283,11 +311,11 @@ static func ergebnis(sieger: int, ich: int, name_sieger: String) -> String:
 ## Die Zahl steht rechts neben dem Kopf des Getroffenen und steigt leicht auf.
 func _zeige_zahl(dt: float, kamera: Camera3D) -> void:
 	_zahl_rest = maxf(0.0, _zahl_rest - dt)
-	_zahl.visible = _zahl_rest > 0.0 and not kamera.is_position_behind(_zahl_ort)
+	_zahl.visible = Einstellungen.schadenszahlen and _zahl_rest > 0.0 and not kamera.is_position_behind(_zahl_ort)
 	if _zahl.visible:
 		var vorbei: float = 1.0 - _zahl_rest / ZAHL_DAUER
 		_zahl.modulate.a = 1.0 - smoothstep(0.6, 1.0, vorbei)
-		_zahl.position = kamera.unproject_position(_zahl_ort) + Vector2(46.0, -16.0 - 16.0 * vorbei)
+		_zahl.position = kamera.unproject_position(_zahl_ort) / _spielfeld.scale + Vector2(46.0, -16.0 - 16.0 * vorbei)
 
 
 func _zeige_info(text: String, farbe: Color) -> void:

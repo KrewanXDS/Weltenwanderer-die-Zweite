@@ -108,7 +108,7 @@ func _zeige_einschlag(strahl: Dictionary) -> Stoff:
 
 
 ## Die Klinge trifft. strahl kommt aus Nahkampf.finde().
-func zeige_hieb(strahl: Dictionary, weite: float = Klang.WEITE_ENDLOS) -> void:
+func zeige_hieb(strahl: Dictionary, weite: float, bus: StringName = Klang.UMGEBUNG) -> void:
 	if not strahl.has("normale"):
 		return
 	var ziel: Ziel = Ziel.von_koerper(strahl.get("koerper"))
@@ -119,7 +119,7 @@ func zeige_hieb(strahl: Dictionary, weite: float = Klang.WEITE_ENDLOS) -> void:
 	elif strahl.get("koerper") != null:
 		stoff = STOFFE.get(StringName((strahl.koerper as Node).get_meta(&"stoff", &"")), Stoff.BETON)
 	_zeige_splitter(strahl.ort, strahl.normale, stoff)
-	Klang.spiele_am_ort(&"messer_treffer" if strahl.has("gegner") else &"messer_wand", strahl.ort, self, 0.0, weite)
+	Klang.spiele_am_ort(&"messer_treffer" if strahl.has("gegner") else &"messer_wand", strahl.ort, self, 0.0, weite, bus)
 
 
 func wirf_huelse(ort: Vector3, basis_kamera: Basis, tempo: Vector3, laenge: float, schrot: bool = false, faellt: bool = false) -> void:

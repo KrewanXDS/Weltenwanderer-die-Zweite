@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://oberflaeche/pause.gd" id="1"]
-[ext_resource type="Script" path="res://oberflaeche/einstellungsliste.gd" id="2"]
+[ext_resource type="Script" path="res://oberflaeche/einstellungen/einstellungsseite.gd" id="seite"]
+[ext_resource type="Script" path="res://oberflaeche/einstellungen/einstellungswahl.gd" id="wahl"]
 
 [node name="Pause" type="CanvasLayer"]
 layer = 5
@@ -20,68 +21,74 @@ anchor_bottom = 1.0
 
 [node name="Feld" type="PanelContainer" parent="Mitte"]
 layout_mode = 2
+theme_type_variation = &"Fenster"
 
-[node name="Spalte" type="VBoxContainer" parent="Mitte/Feld"]
+[node name="Reihe" type="HBoxContainer" parent="Mitte/Feld"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 34
 
-[node name="Titel" type="Label" parent="Mitte/Feld/Spalte"]
+[node name="Links" type="VBoxContainer" parent="Mitte/Feld/Reihe"]
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Titel" type="Label" parent="Mitte/Feld/Reihe/Links"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Ueberschrift"
 text = "Pause"
 
-[node name="Liste" type="GridContainer" parent="Mitte/Feld/Spalte"]
+[node name="Weiter" type="Button" parent="Mitte/Feld/Reihe/Links"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 28
-theme_override_constants/v_separation = 8
-columns = 2
-script = ExtResource("2")
-
-[node name="Tasten" type="Label" parent="Mitte/Feld/Spalte"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.79, 0.81, 1)
-text = "W A S D laufen   Umschalt rennen   Leertaste springen und klettern
-C oder Strg ducken, im Sprint rutschen   Z oder Y hinlegen
-Linke Maustaste schießen   Rechte Maustaste zielen   R nachladen
-1, 2 und 3 (Messer) oder Mausrad Waffe wechseln   Tabulator Tabelle   B Shop"
-
-[node name="Einladung" type="Label" parent="Mitte/Feld/Spalte"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.8, 0.64, 1)
-
-[node name="Knoepfe" type="HBoxContainer" parent="Mitte/Feld/Spalte"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Weiter" type="Button" parent="Mitte/Feld/Spalte/Knoepfe"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(170, 42)
 layout_mode = 2
 text = "Weiterspielen"
+alignment = 0
 
-[node name="Shop" type="Button" parent="Mitte/Feld/Spalte/Knoepfe"]
+[node name="Strich1" type="HSeparator" parent="Mitte/Feld/Reihe/Links"]
+layout_mode = 2
+
+[node name="Wahl" type="VBoxContainer" parent="Mitte/Feld/Reihe/Links" node_paths=PackedStringArray("seite")]
+layout_mode = 2
+theme_override_constants/separation = 6
+script = ExtResource("wahl")
+seite = NodePath("../../Seite")
+
+[node name="Strich2" type="HSeparator" parent="Mitte/Feld/Reihe/Links"]
+layout_mode = 2
+
+[node name="Shop" type="Button" parent="Mitte/Feld/Reihe/Links"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(170, 42)
 layout_mode = 2
 text = "Shop"
+alignment = 0
 
-[node name="Verlassen" type="Button" parent="Mitte/Feld/Spalte/Knoepfe"]
+[node name="Verlassen" type="Button" parent="Mitte/Feld/Reihe/Links"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(170, 42)
 layout_mode = 2
 text = "Zurück ins Lager"
+alignment = 0
 
-[node name="FuerAlle" type="Button" parent="Mitte/Feld/Spalte/Knoepfe"]
+[node name="FuerAlle" type="Button" parent="Mitte/Feld/Reihe/Links"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(170, 42)
 layout_mode = 2
 text = "Runde für alle beenden"
+alignment = 0
 
-[node name="Beenden" type="Button" parent="Mitte/Feld/Spalte/Knoepfe"]
+[node name="Beenden" type="Button" parent="Mitte/Feld/Reihe/Links"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(170, 42)
 layout_mode = 2
 text = "Spiel beenden"
+alignment = 0
+
+[node name="Einladung" type="Label" parent="Mitte/Feld/Reihe/Links"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.8, 0.64, 1)
+autowrap_mode = 3
+
+[node name="Seite" type="ScrollContainer" parent="Mitte/Feld/Reihe"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(840, 720)
+layout_mode = 2
+script = ExtResource("seite")
