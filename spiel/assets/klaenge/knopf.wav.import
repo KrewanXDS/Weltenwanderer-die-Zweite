@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dsy2bkkd1fr2o"
-path="res://.godot/imported/klick.wav-d05638c4c36146affc322a2fb9a7e5bd.sample"
+uid="uid://uje1rxad2ae5"
+path="res://.godot/imported/knopf.wav-fc84e98098d9b225d8f35633c4a3269e.sample"
 
 [deps]
 
-source_file="res://assets/klaenge/klick.wav"
-dest_files=["res://.godot/imported/klick.wav-d05638c4c36146affc322a2fb9a7e5bd.sample"]
+source_file="res://assets/klaenge/knopf.wav"
+dest_files=["res://.godot/imported/knopf.wav-fc84e98098d9b225d8f35633c4a3269e.sample"]
 
 [params]
 

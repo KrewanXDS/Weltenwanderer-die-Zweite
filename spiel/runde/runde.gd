@@ -89,6 +89,7 @@ func _steige_ein(einstieg: int, stand: Array, gier: float) -> void:
 		laeuft = true
 		_seit_ms = Time.get_ticks_msec()
 		Weltensprung.raus()
+		Musik.ankunft(Sitzung.raum.karte)
 		if not _pause.visible:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

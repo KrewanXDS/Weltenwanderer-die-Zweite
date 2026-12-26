@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Schneidet und mischt alle Klänge des Spiels aus echten Aufnahmen → spiel/assets/klaenge/<name>.wav, Schleifen als .ogg
+"""Schneidet und mischt alle Klänge des Spiels aus echten Aufnahmen → spiel/assets/klaenge/<name>.wav
 
 Aufruf: python3 -I werkzeuge/klaenge_schneiden.py <Ordner mit den Aufnahmen> [Anfang des Namens …]
 Braucht numpy, scipy und ffmpeg. Der Ordner enthält:
@@ -22,9 +22,7 @@ ZIEL = Path(__file__).resolve().parent.parent / "spiel/assets/klaenge"
 LAUTHEIT = {
     "grenzer": -13, "stechling": -14, "magazin": -20, "schlitten": -19, "leer": -23, "waffe_ziehen": -25,
     "beton": -17, "stahl": -13, "papier": -21, "koerper": -17, "klapp": -16, "schritt": -24, "landung": -20,
-    "lagerfeuer": -27, "waldnacht": -36, "portal": -21, "klick": -29,
 }
-SCHLEIFEN = ("lagerfeuer", "waldnacht")
 _geladen: dict = {}
 
 
@@ -120,16 +118,6 @@ def schuss(nah: tuple[Path, float], fern: tuple[Path, float], dauer: float, temp
     return np.tanh(3.2 * y / np.abs(y).max())
 
 
-def schleife(datei: Path, von: float, dauer: float, spuren: int, blende: float = 2.0) -> np.ndarray:
-    """Endlos abspielbar: Der Anfang liegt über dem Ende, so ist die Naht nicht zu hören."""
-    y = filtere(lade(datei, spuren), 60, "high")
-    a, n, b = int(von * RATE), int(dauer * RATE), int(blende * RATE)
-    y = y[:, a:a + n + b].copy()
-    k = np.linspace(0, np.pi / 2, b)
-    y[:, :b] = y[:, :b] * np.sin(k) + y[:, n:n + b] * np.cos(k)
-    return y[:, :n]
-
-
 def lautheit(y: np.ndarray) -> float:
     y = sosfilt(butter(1, [250, 9000], "band", fs=RATE, output="sos"), y.mean(0))
     n = RATE * 8 // 100
@@ -140,12 +128,6 @@ def speichere(name: str, y: np.ndarray) -> None:
     y = np.atleast_2d(y)
     soll = next(wert for anfang, wert in LAUTHEIT.items() if name.startswith(anfang))
     y = y * min(10 ** ((soll - lautheit(y)) / 20), 0.89 / np.abs(y).max())
-    if name in SCHLEIFEN:
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", str(len(y)), "-i", "-",
-                        "-c:a", "libvorbis", "-q:a", "4", "-bitexact", str(ZIEL / f"{name}.ogg")],
-                       input=y.T.astype("<f4").tobytes(), check=True)
-        print(f"{name:22} {y.shape[1] / RATE:.2f} s  {lautheit(y):.0f} dB  Spitze {np.abs(y).max():.2f}")
-        return
     with wave.open(str(ZIEL / f"{name}.wav"), "wb") as datei:
         datei.setnchannels(len(y))
         datei.setsampwidth(2)
@@ -200,11 +182,6 @@ def alle(o: Path) -> dict:
         k[f"grenzer_{i}"] = lambda n=nah, f=fern, p=tempo: schuss((ar / "D_32P.wav", n), (ar / "D_24P.wav", f), 1.2, p)
     for i, (nah, fern) in enumerate(((1.40, 1.08), (6.44, 5.24), (10.66, 1.08)), 1):
         k[f"stechling_{i}"] = lambda n=nah, f=fern: schuss((ppq / "X_39P.wav", n), (ppq / "X_31P.wav", f), 0.95)
-    # Lager: Feuer und Wald laufen endlos
-    k["lagerfeuer"] = lambda: schleife(o / "freesound/813328.mp3", 1.0, 30.0, 1)
-    k["waldnacht"] = lambda: schleife(o / "freesound/532301.mp3", 20.0, 60.0, 2, 4.0)
-    k["portal"] = lambda: mische(t(877983, 0.0, 3.2, einsatz=False), t(880777, 0.0, 3.2, -4, tempo=0.9, einsatz=False))
-    k["klick"] = lambda: mische(t(528561, 0.0, 0.2))
     return k
 
 

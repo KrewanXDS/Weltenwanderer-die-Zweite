@@ -19,7 +19,7 @@ var _seite: Seite = Seite.SPIELEN
 var _freunde_offen: bool = false
 var _karte: int = 0
 ## Alle gehen gerade durch das Portal.
-var _geht: bool = false
+var geht: bool = false
 var _am_portal: bool = false
 var _letzte_phase: Spielserver.Phase
 var _schilder: Dictionary[int, Label] = {}
@@ -61,6 +61,9 @@ func _ready() -> void:
 	_zeige_leute()
 	_zeige_seite(Seite.SPIELEN)
 	Weltensprung.raus()
+	if Titelkarte.faellig:
+		Titelkarte.faellig = false
+		add_child(Titelkarte.new())
 	if not nachricht.is_empty():
 		_melde_fehler(nachricht)
 		nachricht = ""
@@ -76,8 +79,6 @@ func _exit_tree() -> void:
 
 
 func _verbinde_knoepfe() -> void:
-	for knopf: Node in find_children("*", "Button", true, false):
-		(knopf as Button).pressed.connect(func() -> void: Klang.spiele(&"klick", self, 0.0, 0.0, Klang.BUS_TROCKEN))
 	for seite: Seite in _reiter:
 		_reiter[seite].pressed.connect(_zeige_seite.bind(seite))
 	_spielen.pressed.connect(_druecke_spielen)
@@ -103,7 +104,7 @@ func _process(_dt: float) -> void:
 
 
 func _unhandled_input(ereignis: InputEvent) -> void:
-	if _geht:
+	if geht:
 		return
 	if ereignis.is_action_pressed(&"ui_cancel"):
 		if (%Einstellungen as Control).visible:
@@ -155,19 +156,19 @@ func _oeffne_einstellungen(an: bool) -> void:
 ## Was gerade zu sehen ist, hängt von Seite und Verbindung ab.
 func _ordne() -> void:
 	var gruppe: bool = _in_gruppe()
-	var frei: bool = Sitzung.zustand == Sitzung.Zustand.AUS and not _geht
-	(%Spielseite as Control).visible = _seite == Seite.SPIELEN and not _freunde_offen and not _geht
-	(%Freunde as Control).visible = _seite == Seite.SPIELEN and _freunde_offen and not _geht
-	(%Verlauf as Control).visible = _seite == Seite.SPIELEN and not _geht
-	(%Ausruestung as Control).visible = _seite == Seite.AUSRUESTUNG and not _geht
-	(%Karriere as Control).visible = _seite == Seite.KARRIERE and not _geht
-	(%Kopf as Control).visible = not _geht
-	_liste.visible = _seite == Seite.SPIELEN and gruppe and not _geht
+	var frei: bool = Sitzung.zustand == Sitzung.Zustand.AUS and not geht
+	(%Spielseite as Control).visible = _seite == Seite.SPIELEN and not _freunde_offen and not geht
+	(%Freunde as Control).visible = _seite == Seite.SPIELEN and _freunde_offen and not geht
+	(%Verlauf as Control).visible = _seite == Seite.SPIELEN and not geht
+	(%Ausruestung as Control).visible = _seite == Seite.AUSRUESTUNG and not geht
+	(%Karriere as Control).visible = _seite == Seite.KARRIERE and not geht
+	(%Kopf as Control).visible = not geht
+	_liste.visible = _seite == Seite.SPIELEN and gruppe and not geht
 	(%MitFreunden as Control).visible = not gruppe
 	(%LagerVerlassen as Control).visible = gruppe
 	for knopf: Button in [%MitFreunden, %Eroeffnen, %Beitreten]:
 		knopf.disabled = not frei
-	(%Abbrechen as Control).visible = Sitzung.zustand == Sitzung.Zustand.SUCHT and not _geht
+	(%Abbrechen as Control).visible = Sitzung.zustand == Sitzung.Zustand.SUCHT and not geht
 	_beschrifte_knopf()
 
 
@@ -282,7 +283,7 @@ func _waehle_waffe(platz: int) -> void:
 
 # ---------- Leute ----------
 func _zeige_leute() -> void:
-	if _geht:
+	if geht:
 		return
 	var da: Array = [[Sitzung.nr, Einstellungen.startwaffe]]
 	if _in_gruppe():
@@ -296,7 +297,7 @@ func _zeige_leute() -> void:
 
 ## Namen unter den Figuren. Wer allein ist, braucht keinen.
 func _setze_schilder() -> void:
-	var gewollt: Array = Sitzung.leute if _in_gruppe() and _seite == Seite.SPIELEN and not _geht else []
+	var gewollt: Array = Sitzung.leute if _in_gruppe() and _seite == Seite.SPIELEN and not geht else []
 	for schild: Label in _schilder.values():
 		schild.hide()
 	for t: Array in gewollt:
@@ -364,7 +365,7 @@ func _merke_eingaben() -> void:
 
 func _nimm_an() -> void:
 	_letzte_phase = Sitzung.phase()
-	if _geht:
+	if geht:
 		_springe()
 		return
 	_freunde_offen = false
@@ -387,7 +388,7 @@ func _verlasse_lager() -> void:
 
 
 func _melde_fehler(grund: String) -> void:
-	_geht = false
+	geht = false
 	_am_portal = false
 	_lager.bleibe_da()
 	_melde(grund, FEHLERFARBE)
@@ -409,7 +410,7 @@ func _merke_raum() -> void:
 	if _in_gruppe():
 		_zeige_raum()
 		_zeige_leute()
-		if beginnt and not _geht:
+		if beginnt and not geht:
 			_gehe()
 
 
@@ -418,7 +419,8 @@ func _gehe() -> void:
 	(%Einstellungen as Control).hide()
 	_merke_eingaben()
 	_melde("")
-	_geht = true
+	geht = true
+	Musik.portal()
 	_am_portal = false
 	_ordne()
 	Weltensprung.bereite_runde_vor(_eintrag().id)
@@ -427,6 +429,6 @@ func _gehe() -> void:
 
 ## Weiter erst, wenn die Figuren am Portal sind und der Server geantwortet hat.
 func _springe() -> void:
-	if not _geht or not _am_portal or Sitzung.zustand != Sitzung.Zustand.VERBUNDEN or Weltensprung.aktiv:
+	if not geht or not _am_portal or Sitzung.zustand != Sitzung.Zustand.VERBUNDEN or Weltensprung.aktiv:
 		return
 	Weltensprung.in_die_runde(_eintrag(), Sitzung.spielart().anzeigename, _lager.portalmitte() / get_viewport_rect().size)
