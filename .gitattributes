@@ -2,3 +2,6 @@
 *.exe binary
 *.glb binary
 *.png binary
+*.ogg binary
+*.jpg binary
+*.woff2 binary

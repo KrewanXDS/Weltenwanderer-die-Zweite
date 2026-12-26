@@ -233,7 +233,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Liste" type="GridContainer" parent="Spielfeld/Tabelle"]
+[node name="Spalte" type="VBoxContainer" parent="Spielfeld/Tabelle"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Ergebnis" type="Label" parent="Spielfeld/Tabelle/Spalte"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Zahl"
+horizontal_alignment = 1
+
+[node name="Liste" type="GridContainer" parent="Spielfeld/Tabelle/Spalte"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
@@ -241,21 +252,29 @@ theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 8
 columns = 4
 
-[node name="Meldungsfeld" type="ColorRect" parent="."]
+[node name="ErgebnisZeit" type="Label" parent="Spielfeld/Tabelle/Spalte"]
 unique_name_in_owner = true
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0.04, 0.05, 0.06, 0.82)
+layout_mode = 2
+theme_type_variation = &"Leise"
+horizontal_alignment = 1
 
-[node name="Meldung" type="Label" parent="Meldungsfeld"]
-unique_name_in_owner = true
+[node name="Oben" type="VBoxContainer" parent="Spielfeld"]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
+offset_top = 22.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="Uhr" type="Label" parent="Spielfeld/Oben"]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("zahl")
+horizontal_alignment = 1
+
+[node name="Rang" type="Label" parent="Spielfeld/Oben"]
+unique_name_in_owner = true
+layout_mode = 2
 label_settings = SubResource("klein")
 horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 2

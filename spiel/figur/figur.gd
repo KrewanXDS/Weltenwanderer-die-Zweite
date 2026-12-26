@@ -18,6 +18,8 @@ const KETTE: Array[StringName] = [&"becken", &"bauch", &"brust", &"hals", &"kopf
 
 ## Schrittlage in rad, ein Schrittpaar ist TAU
 var schrittphase: float = 0.0
+## 1 = steht locker da, die Waffe quer vor dem Körper und nach unten. Nur im Lager.
+var gelassen: float = 0.0
 
 var _skelett: Skeleton3D
 var _nr: Dictionary[StringName, int] = {}
@@ -258,6 +260,13 @@ func _waffenlage(w: Waffenmodell, lage: Lage) -> Transform3D:
 		else:
 			quer = Transform3D(Basis.from_euler(Vector3(0.55, 0.25, 0.0)), _pose.kopf + Vector3(0.08 + 0.03 * schwung, -0.38, -0.34))
 		kette = kette.interpolate_with(quer, _sprint * (1.0 - bereit))
+	if gelassen > 0.001:
+		var locker: Transform3D
+		if gewehr:
+			locker = Transform3D(Basis.from_euler(Vector3(-0.78, 0.62, 0.30)), _pose.kopf + Vector3(0.11, -0.47, -0.24))
+		else:
+			locker = Transform3D(Basis.from_euler(Vector3(-0.95, 0.30, 0.0)), _pose.kopf + Vector3(0.05, -0.56, -0.27))
+		kette = kette.interpolate_with(locker, gelassen)
 	kette.origin += Vector3(schwung * 0.008, absf(cos(schrittphase)) * 0.010 * _gehen, 0.0) * (1.0 - _zielen)
 	if _laden > 0.001:
 		var h: Transform3D = Transform3D(Basis.IDENTITY.slerp(_haltung_laden.basis.orthonormalized(), _laden), _haltung_laden.origin * _laden)

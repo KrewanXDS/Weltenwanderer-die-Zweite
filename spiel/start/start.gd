@@ -33,6 +33,7 @@ func _ready() -> void:
 		Aktualisierer.raeume_im_hintergrund_auf(get_tree())
 	Einstellungen.lade()
 	Einstellungen.wende_an()
+	Bilanz.lade()
 	_status.text = ""
 	await get_tree().process_frame
 	_oeffne_menue(get_tree(), bericht)

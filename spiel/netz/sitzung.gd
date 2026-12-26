@@ -7,6 +7,8 @@ extends Node
 signal bereit
 signal gescheitert(grund: String)
 signal leute_geaendert
+## Andere Karte, Spielart, Phase oder anderer Anführer
+signal raum_geaendert
 
 enum Zustand { AUS, SUCHT, VERBUNDEN }
 
@@ -22,22 +24,25 @@ var zustand: Zustand = Zustand.AUS
 var raum: Dictionary = {}
 ## Eigene Platznummer in der Runde
 var nr: int = 0
-## Je Teilnehmer [nr, name, abschüsse, tode, laufzeit]
+## Je Teilnehmer eine Zeile nach Teilnehmer.Spalte
 var leute: Array = []
 var server_pid: int = -1
 var ist_gastgeber: bool = false
+## Allein auf dem eigenen Rechner, ohne Lager für andere
+var ist_allein: bool = false
 
 var _adresse: String = ""
 var _port: int = 0
 var _angaben: Dictionary = {}
 var _wartet: float = 0.0
 var _versuch: float = 0.0
+var _phase_endet_ms: int = 0
 
 
 func _ready() -> void:
 	set_process(false)
 	Netz.angenommen.connect(_nimm_an)
-	Netz.raum_geaendert.connect(func(neu: Dictionary) -> void: raum = neu)
+	Netz.raum_geaendert.connect(_merke_raum)
 	Netz.leute_geaendert.connect(_merke_leute)
 	Netz.getrennt.connect(_falle_aus)
 
@@ -45,6 +50,7 @@ func _ready() -> void:
 ## Eigener Server, nur von diesem Rechner erreichbar.
 func spiele_allein(karte: String = "") -> void:
 	beende()
+	ist_allein = true
 	_starte_eigenen(freier_port(), karte, [Spielserver.ARG_ALLEIN])
 
 
@@ -66,7 +72,7 @@ func tritt_bei(ziel: String) -> void:
 	_suche(teile[0], teile[1], WARTEN_FREMD)
 
 
-## Verlässt die Runde. Lief der Server hier, endet er mit.
+## Trennt die Verbindung. Lief der Server hier, endet er mit.
 func beende() -> void:
 	set_process(false)
 	zustand = Zustand.AUS
@@ -75,6 +81,7 @@ func beende() -> void:
 	leute = []
 	nr = 0
 	ist_gastgeber = false
+	ist_allein = false
 	if server_pid <= 0:
 		return
 	# Der Server verabschiedet sich von den anderen und endet von selbst. Hängt er, wird er beendet:
@@ -87,11 +94,33 @@ func beende() -> void:
 	server_pid = -1
 
 
-func name_von(gesucht: int) -> String:
+func zeile_von(gesucht: int) -> Array:
 	for t: Array in leute:
-		if t[0] == gesucht:
-			return t[1]
-	return "Spieler"
+		if t[Teilnehmer.Spalte.NR] == gesucht:
+			return t
+	return []
+
+
+func name_von(gesucht: int) -> String:
+	var t: Array = zeile_von(gesucht)
+	return t[Teilnehmer.Spalte.NAME] if not t.is_empty() else "Spieler"
+
+
+func phase() -> Spielserver.Phase:
+	return raum.get("phase", Spielserver.Phase.LAGER)
+
+
+func spielart() -> Spielart:
+	return Spielart.finde(raum.get("spielart", ""))
+
+
+func fuehrt_an() -> bool:
+	return zustand == Zustand.VERBUNDEN and raum.get("anfuehrer", 0) == nr
+
+
+## Sekunden bis zum Ende der Runde oder der Tabelle, -1 = ohne Ende
+func restzeit() -> float:
+	return maxf(0.0, (_phase_endet_ms - Time.get_ticks_msec()) / 1000.0) if raum.get("rest", -1.0) >= 0.0 else -1.0
 
 
 ## Ergebnis: [adresse, port], leer bei Unsinn.
@@ -150,13 +179,13 @@ static func mit_port(adresse: String, port: int) -> String:
 	return adresse if port == Netz.PORT else "%s:%d" % [adresse, port]
 
 
-## Was der Gastgeber seinen Freunden schickt, je Netz eine Adresse. Leer, wenn die Runde nicht von hier kommt.
+## Was der Gastgeber seinen Freunden schickt: [[Netz, Adresse], …]. Leer, wenn die Runde nicht von hier kommt.
+func einladungen() -> Array:
+	return eigene_adressen().map(func(e: Array) -> Array: return [e[0], mit_port(e[1], _port)]) if ist_gastgeber else []
+
+
 func einladung() -> PackedStringArray:
-	var zeilen: PackedStringArray = []
-	if ist_gastgeber:
-		for eintrag: Array in eigene_adressen():
-			zeilen.append("%s  %s" % [eintrag[0], mit_port(eintrag[1], _port)])
-	return zeilen
+	return PackedStringArray(einladungen().map(func(e: Array) -> String: return "  ".join(e)))
 
 
 ## Heimnetz, Tailscale oder leer, wenn Freunde mit der Adresse nichts anfangen können.
@@ -187,7 +216,7 @@ func _starte_eigenen(port: int, karte: String, weitere: Array, schluessel: Strin
 func _suche(adresse: String, port: int, hoechstens: float, schluessel: String = "") -> void:
 	_adresse = adresse
 	_port = port
-	_angaben = {"name": Einstellungen.spielername}
+	_angaben = {"name": Einstellungen.spielername, "waffe": Einstellungen.startwaffe}
 	if not schluessel.is_empty():
 		_angaben.schluessel = schluessel
 	_wartet = hoechstens
@@ -202,7 +231,7 @@ func _process(dt: float) -> void:
 	_wartet -= minf(dt, 0.1)
 	_versuch -= minf(dt, 0.1)
 	if server_pid > 0 and not OS.is_process_running(server_pid):
-		_falle_aus("Der Server im Hintergrund ist nicht gestartet. Läuft auf Port %d schon eine Runde?" % _port)
+		_falle_aus("Der Server im Hintergrund ist nicht gestartet. Läuft auf Port %d schon ein Lager?" % _port)
 	elif _wartet <= 0.0:
 		_falle_aus("Unter %s, Port %d antwortet niemand." % [_adresse, _port])
 	elif _versuch <= 0.0 and not Netz.ist_verbunden():
@@ -213,9 +242,15 @@ func _process(dt: float) -> void:
 func _nimm_an(neue_nr: int, neuer_raum: Dictionary) -> void:
 	set_process(false)
 	nr = neue_nr
-	raum = neuer_raum
 	zustand = Zustand.VERBUNDEN
+	_merke_raum(neuer_raum)
 	bereit.emit()
+
+
+func _merke_raum(neu: Dictionary) -> void:
+	raum = neu
+	_phase_endet_ms = Time.get_ticks_msec() + roundi(maxf(0.0, neu.get("rest", 0.0)) * 1000.0)
+	raum_geaendert.emit()
 
 
 func _merke_leute(neu: Array) -> void:

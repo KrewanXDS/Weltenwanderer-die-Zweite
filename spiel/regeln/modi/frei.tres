@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Spielart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://modi/spielart.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kennung = &"frei"
+anzeigename = "Freies Training"
+beschreibung = "Schießen, laufen, klettern. Ohne Ende und ohne Ziel."
+abschuesse = 0
+dauer = 0
+allein = true

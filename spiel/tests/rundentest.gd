@@ -10,7 +10,8 @@ var schuesse: Array[Dictionary] = []
 
 func starte(verbinde: Callable) -> bool:
 	Netz.schuss_erhalten.connect(_merke_schuss)
-	verbinde.call()
+	if verbinde.is_valid():
+		verbinde.call()
 	if not await warte_bis(func() -> bool: return Sitzung.zustand == Sitzung.Zustand.VERBUNDEN):
 		pruefe(false, "Der Server im Hintergrund ist nicht erreichbar")
 		return false

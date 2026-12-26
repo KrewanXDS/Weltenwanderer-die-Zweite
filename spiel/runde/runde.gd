@@ -1,8 +1,11 @@
 class_name Runde
 extends Node3D
 ## Eine laufende Runde beim Spieler. Setzt voraus, dass die Sitzung schon mit einem Server verbunden ist.
+## Danach geht es zurück ins Lager, die Verbindung bleibt dabei bestehen.
 
-const MENUE: String = "res://oberflaeche/hauptmenue.tscn"
+## Für einen selbst ist hier Schluss. grund ist leer, wenn alles in Ordnung ist.
+signal zu_ende(grund: String)
+
 const SPIELER: PackedScene = preload("res://spieler/spieler.tscn")
 const HUELSENLAENGE: Array[float] = [0.045, 0.019]
 const RUCK: float = 0.034
@@ -14,6 +17,10 @@ var leben: int = 0
 var mitspieler: Dictionary[int, Mitspieler] = {}
 
 var _beendet: bool = false
+## Training allein geht nicht in die Bilanz ein.
+var _zaehlt: bool = not Sitzung.ist_allein
+var _gezaehlt: bool = false
+var _seit_ms: int = Time.get_ticks_msec()
 
 @onready var steuerung: Steuerung = $Steuerung
 @onready var wirkung: Wirkung = $Wirkung
@@ -22,7 +29,6 @@ var _beendet: bool = false
 
 
 func _ready() -> void:
-	anzeige.melde("Lade Karte …")
 	Netz.willkommen.connect(_beginne)
 	Netz.eingestiegen.connect(_steige_ein)
 	Netz.stand_erhalten.connect(_merke_stand)
@@ -31,7 +37,8 @@ func _ready() -> void:
 	Netz.schaden_erhalten.connect(_nimm_schaden)
 	Netz.ausgeschaltet.connect(_melde_ausgeschaltet)
 	Netz.ziel_erhalten.connect(_stelle_ziel)
-	Sitzung.gescheitert.connect(_zeige_ende)
+	Sitzung.gescheitert.connect(_beende)
+	Sitzung.raum_geaendert.connect(_merke_raum)
 	Sitzung.leute_geaendert.connect(_raeume_auf)
 	steuerung.geschossen.connect(_zeige_schuss)
 	steuerung.schritt_getan.connect(func(staerke: float) -> void: Klang.spiele(&"schritt", self, linear_to_db(staerke) - 6.0, 0.08))
@@ -39,15 +46,19 @@ func _ready() -> void:
 	steuerung.ansicht.klang.connect(_spiele_waffenklang)
 	_pause.geschlossen.connect(func() -> void: steuerung.bedienbar = true)
 	_pause.verlassen.connect(verlasse)
+	_pause.runde_beenden.connect(Netz.beende_runde)
 	karte = Karte.lade(Sitzung.raum.get("karte", ""))
 	if karte == null:
-		_zeige_ende("Diese Karte gibt es hier nicht. Bitte das Spiel aktualisieren.")
+		_beende("Diese Karte gibt es hier nicht. Bitte das Spiel aktualisieren.")
 		return
 	add_child(karte)
-	if Netz.ist_verbunden():
-		Netz.betrete_runde()
+	if not Netz.ist_verbunden():
+		_beende("Die Verbindung ist abgebrochen.")
+	elif Sitzung.phase() == Spielserver.Phase.LAGER:
+		# Die Runde war schneller vorbei, als die Karte geladen war
+		_beende("")
 	else:
-		_zeige_ende("Die Verbindung ist abgebrochen.")
+		Netz.betrete_runde()
 
 
 func _process(dt: float) -> void:
@@ -76,7 +87,8 @@ func _steige_ein(einstieg: int, stand: Array, gier: float) -> void:
 	anzeige.steige_ein()
 	if not laeuft:
 		laeuft = true
-		anzeige.melde("")
+		_seit_ms = Time.get_ticks_msec()
+		Weltensprung.raus()
 		if not _pause.visible:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -113,18 +125,33 @@ func _raeume_auf() -> void:
 			mitspieler.erase(nr)
 
 
+## Nur für einen selbst. Die anderen spielen weiter.
 func verlasse() -> void:
-	laeuft = false
-	Sitzung.beende()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_tree().change_scene_to_file(MENUE)
+	if Sitzung.ist_allein:
+		Sitzung.beende()
+	else:
+		Netz.verlasse_runde()
+	_beende("")
+
+
+func _merke_raum() -> void:
+	if Sitzung.phase() == Spielserver.Phase.LAGER:
+		_beende("")
+	elif Sitzung.phase() == Spielserver.Phase.ENDE and laeuft and _zaehlt and not _gezaehlt:
+		_gezaehlt = true
+		Bilanz.zaehle(&"runden")
+		Bilanz.zaehle(&"siege", int(Sitzung.raum.sieger == Sitzung.nr))
+
+
+func _exit_tree() -> void:
+	if spieler != null and _zaehlt:
+		Bilanz.zaehle(&"sekunden", roundi((Time.get_ticks_msec() - _seit_ms) / 1000.0))
+		Bilanz.speichere()
 
 
 func _unhandled_input(ereignis: InputEvent) -> void:
 	if ereignis.is_action_pressed(&"ui_cancel"):
-		if _beendet:
-			verlasse()
-		elif laeuft and not _pause.visible:
+		if laeuft and not _pause.visible:
 			steuerung.bedienbar = false
 			_pause.oeffne()
 		elif _pause.visible:
@@ -153,6 +180,8 @@ func _zeige_schuss(strahl: Dictionary) -> void:
 
 
 func _melde_schuss(schuss: Dictionary) -> void:
+	if _zaehlt:
+		Bilanz.zaehle_schuss(schuss)
 	var ort: Vector3 = schuss.ort
 	if schuss.has("opfer") and mitspieler.has(schuss.opfer) and mitspieler[schuss.opfer].lage != null:
 		# Die Zahl soll am sichtbaren Gegner stehen
@@ -205,6 +234,8 @@ func _melde_ausgeschaltet(taeter: int, opfer: int, kopf: bool, platz: int) -> vo
 	anzeige.melde_ausgeschaltet(Sitzung.name_von(taeter), Sitzung.name_von(opfer), kopf, platz, Sitzung.nr in [taeter, opfer])
 	if opfer == Sitzung.nr:
 		leben = 0
+		if _zaehlt:
+			Bilanz.zaehle(&"tode")
 		steuerung.scheide_aus()
 		anzeige.scheide_aus(Sitzung.name_von(taeter))
 	elif mitspieler.has(opfer):
@@ -227,11 +258,17 @@ func _stelle_ziel(kennung: int, steht: bool) -> void:
 	ziel.setze_stand(steht)
 
 
-func _zeige_ende(grund: String) -> void:
+func _beende(grund: String) -> void:
+	if _beendet:
+		return
 	_beendet = true
 	laeuft = false
 	steuerung.bedienbar = false
 	steuerung.set_physics_process(false)
 	_pause.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	anzeige.melde(grund + "\n\nEscape führt zurück ins Menü.")
+	zu_ende.emit(grund)
+	if get_tree().current_scene == self:
+		Hauptmenue.nachricht = grund
+		var karte_jetzt: Kartenliste.Eintrag = Kartenliste.finde(Sitzung.raum.get("karte", ""))
+		Weltensprung.ins_lager(karte_jetzt.farbe if karte_jetzt != null else Kartenliste.alle[0].farbe)

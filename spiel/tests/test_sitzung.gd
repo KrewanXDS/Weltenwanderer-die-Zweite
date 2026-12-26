@@ -99,14 +99,25 @@ func test_server_prueft_die_version() -> void:
 
 func test_gastgeber_beendet_die_runde() -> void:
 	var port: int = Sitzung.freier_port()
-	# Der Gastgeber ist ein zweites Programm, das nach drei Sekunden geht
+	# Der Gastgeber ist ein zweites Programm. Er startet, sobald jemand da ist, und geht nach einer Weile
 	var gastgeber: int = OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "res://tests/gegner.tscn", "--", "--eroeffne=%d" % port])
 	await get_tree().create_timer(2.0).timeout
-	if await starte(Sitzung.tritt_bei.bind("127.0.0.1:%d" % port)):
+	Sitzung.tritt_bei("127.0.0.1:%d" % port)
+	pruefe(await warte_bis(func() -> bool: return Sitzung.leute.size() == 2), "beide stehen im Lager")
+	pruefe(not Sitzung.fuehrt_an() and Sitzung.phase() == Spielserver.Phase.LAGER, "der Gastgeber führt an")
+	# Ein Gast darf nichts bestimmen
+	Netz.waehle_raum("testhalle", "frei")
+	Netz.starte_runde()
+	await takte(20)
+	pruefe(Sitzung.phase() == Spielserver.Phase.LAGER and Sitzung.raum.spielart == "duell", "Gäste können weder wählen noch starten")
+	pruefe(await warte_bis(func() -> bool: return Sitzung.phase() == Spielserver.Phase.RUNDE), "der Gastgeber startet")
+	Netz.beende_runde()
+	if await starte(Callable()):
+		pruefe(Sitzung.phase() == Spielserver.Phase.RUNDE, "und nur er kann für alle beenden")
 		pruefe(Sitzung.leute.size() == 2, "beide stehen in der Tabelle")
 		pruefe(Sitzung.name_von(1) == "Gegner", "mit Namen: %s" % Sitzung.name_von(1))
 		pruefe(await warte_bis(func() -> bool: return not _grund.is_empty(), 900), "die Runde endet")
-		pruefe(_grund == "Der Gastgeber hat die Runde beendet.", "mit Grund: %s" % _grund)
+		pruefe(_grund == "Der Gastgeber hat das Lager verlassen.", "mit Grund: %s" % _grund)
 	beende()
 	if OS.is_process_running(gastgeber):
 		OS.kill(gastgeber)
