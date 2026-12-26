@@ -21,6 +21,8 @@ var aus_den_augen: bool = false
 
 var _verlauf: Lagenverlauf = Lagenverlauf.new()
 var _schuesse: Array[Dictionary] = []
+## Klänge, die erst nach dem Schuss kommen: Zeitpunkt des Durchladens
+var _durchladen_in: float = 0.0
 var _lade_k: float = Lage.NICHT
 var _schild: Label3D
 
@@ -62,7 +64,7 @@ func letzter_takt() -> int:
 	return _verlauf.letzter_takt()
 
 
-## schuss: takt, waffe, ort und am_koerper. Zu sehen ist er erst, wenn die Figur so weit ist.
+## schuss: takt, waffe, orte und am_koerper. Zu sehen ist er erst, wenn die Figur so weit ist.
 func merke_schuss(schuss: Dictionary) -> void:
 	_schuesse.append(schuss)
 
@@ -85,10 +87,15 @@ func zeige(takt: float, dt: float) -> void:
 		_schild.global_position = lage.ort + Vector3.UP * (lage.hoehe + 0.35)
 	if alt != null:
 		_spiele_geraeusche(alt, phase)
+	if _durchladen_in > 0.0:
+		_durchladen_in -= dt
+		if _durchladen_in <= 0.0 and lage.hat(Lage.Merkmal.LEBT):
+			Klang.spiele_am_ort(figur.bauart().verschluss_klang, lage.ort + Vector3.UP * 1.2, self, linear_to_db(0.9), Klang.WEITE_LADEN)
 	while not _schuesse.is_empty() and _schuesse[0].takt <= takt:
 		var schuss: Dictionary = _schuesse.pop_front()
 		if not schuss.has("hieb"):
 			figur.schiesse()
+			_durchladen_in = figur.bauart().verschluss_nach
 		elif schuss.hieb <= Messerbahn.STICH:
 			figur.schlage(schuss.hieb)
 		hat_geschossen.emit(self, schuss)

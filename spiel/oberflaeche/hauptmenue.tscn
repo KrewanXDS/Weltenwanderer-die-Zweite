@@ -111,7 +111,7 @@ size_flags_vertical = 4
 focus_mode = 0
 toggle_mode = true
 theme_type_variation = &"Reiter"
-text = "Ausrüstung"
+text = "Waffen"
 
 [node name="ReiterKarriere" type="Button" parent="Kopf/Reiter"]
 unique_name_in_owner = true

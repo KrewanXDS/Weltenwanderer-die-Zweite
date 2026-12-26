@@ -19,7 +19,15 @@ func zeige(waffen: Waffenregel) -> void:
 	_text.modulate = Anzeigestil.LEER if _text.text == "Keine Munition mehr" else Color.WHITE
 	_balken.visible = waffen.laedt()
 	if waffen.laedt():
-		_balken.value = 1.0 - waffen.laden_rest / maxf(0.01, waffen.laden_dauer)
+		_balken.value = anteil(waffen)
+
+
+## Lädt die Waffe Patrone für Patrone, zeigt der Balken das ganze Magazin.
+static func anteil(waffen: Waffenregel) -> float:
+	var weit: float = 1.0 - waffen.laden_rest / maxf(0.01, waffen.laden_dauer)
+	if waffen.laedt_einzeln():
+		return (waffen.magazine[waffen.platz] + weit) / waffen.waffe().magazin
+	return weit
 
 
 static func hinweis(waffen: Waffenregel) -> String:
@@ -28,7 +36,7 @@ static func hinweis(waffen: Waffenregel) -> String:
 	var im_magazin: int = waffen.magazine[waffen.platz]
 	var vorrat: int = waffen.vorraete[waffen.platz]
 	if waffen.laedt():
-		return "Nachladen"
+		return "Lädt nach %d/%d" % [im_magazin, waffen.waffe().magazin] if waffen.laedt_einzeln() else "Nachladen"
 	if vorrat > 0:
 		return "R   Nachladen" if im_magazin * 4 <= waffen.waffe().magazin else ""
 	return "Keine Munition mehr" if im_magazin == 0 else ""

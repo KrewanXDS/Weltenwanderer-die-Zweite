@@ -39,6 +39,9 @@ static func zaehle_schuss(schuss: Dictionary) -> void:
 		zaehle(&"treffer")
 		zaehle(&"kopftreffer", int(schuss.kopf))
 		zaehle(&"abschuesse", int(schuss.has("umgefallen")))
+	# Schrot kann mehrere auf einmal ausschalten
+	for treffer: Dictionary in schuss.get("weitere", []):
+		zaehle(&"abschuesse", int(treffer.has("opfer") and treffer.has("umgefallen")))
 
 
 static func anteil(teil: StringName, ganzes: StringName) -> float:

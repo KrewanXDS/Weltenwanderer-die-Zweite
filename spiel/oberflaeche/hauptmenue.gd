@@ -28,6 +28,7 @@ var _schilder: Dictionary[int, Label] = {}
 var _arten: Dictionary[StringName, Button] = {}
 var _artgruppe: ButtonGroup = ButtonGroup.new()
 var _teams: Array[Button] = []
+var _shop: Shopfenster = Shopfenster.new()
 
 @onready var _lager: Lager = %Lager
 @onready var _reiter: Dictionary[Seite, Button] = {Seite.SPIELEN: %ReiterSpielen, Seite.AUSRUESTUNG: %ReiterAusruestung, Seite.KARRIERE: %ReiterKarriere}
@@ -58,7 +59,7 @@ func _ready() -> void:
 	_lager.am_portal.connect(func() -> void:
 		_am_portal = true
 		_springe())
-	_lager.zeige_waffe(Waffenregel.STANDARD[Einstellungen.startwaffe])
+	_lager.zeige_waffe(Ausruestung.waffe_in_der_hand())
 	(%Einstellungen as Control).hide()
 	_melde("")
 	_zeige_raum()
@@ -98,7 +99,14 @@ func _verbinde_knoepfe() -> void:
 	(%Einstellen as Button).pressed.connect(_oeffne_einstellungen.bind(true))
 	(%EinstellungenFertig as Button).pressed.connect(_oeffne_einstellungen.bind(false))
 	(%Beenden as Button).pressed.connect(func() -> void: get_tree().quit())
-	(%Ausruestung as Ausruestung).gewaehlt.connect(_waehle_waffe)
+	(%Ausruestung as Ausruestung).gewaehlt.connect(_waehle_waffen)
+	(%Ausruestung as Ausruestung).will_in_den_shop.connect(_oeffne_shop)
+	_shop.name = "Shopfenster"
+	add_child(_shop)
+	_shop.geschlossen.connect(_ordne)
+	_shop.gewaehlt.connect(func() -> void:
+		(%Ausruestung as Ausruestung).zeige()
+		_waehle_waffen())
 
 
 func _process(_dt: float) -> void:
@@ -124,6 +132,9 @@ func _unhandled_input(ereignis: InputEvent) -> void:
 		match (ereignis as InputEventKey).physical_keycode:
 			KEY_Q: _zeige_seite(maxi(0, _seite - 1) as Seite)
 			KEY_E: _zeige_seite(mini(Seite.size() - 1, _seite + 1) as Seite)
+			KEY_B:
+				_zeige_seite(Seite.AUSRUESTUNG)
+				_oeffne_shop()
 
 
 # ---------- Seiten ----------
@@ -164,9 +175,9 @@ func _ordne() -> void:
 	(%Spielseite as Control).visible = _seite == Seite.SPIELEN and not _freunde_offen and not geht
 	(%Freunde as Control).visible = _seite == Seite.SPIELEN and _freunde_offen and not geht
 	(%Verlauf as Control).visible = _seite == Seite.SPIELEN and not geht
-	(%Ausruestung as Control).visible = _seite == Seite.AUSRUESTUNG and not geht
+	(%Ausruestung as Control).visible = _seite == Seite.AUSRUESTUNG and not geht and not _shop.visible
 	(%Karriere as Control).visible = _seite == Seite.KARRIERE and not geht
-	(%Kopf as Control).visible = not geht
+	(%Kopf as Control).visible = not geht and not _shop.visible
 	_liste.visible = _seite == Seite.SPIELEN and gruppe and not geht
 	(%MitFreunden as Control).visible = not gruppe
 	(%LagerVerlassen as Control).visible = gruppe
@@ -301,10 +312,15 @@ func _faerbe(farbe: Color) -> void:
 		_arten[kennung].icon = Symbole.symbol(kennung, farbe)
 
 
-func _waehle_waffe(platz: int) -> void:
-	_lager.zeige_waffe(Waffenregel.STANDARD[platz])
+func _oeffne_shop() -> void:
+	_shop.oeffne("Damit gehst du in die nächste Runde")
+	_ordne()
+
+
+func _waehle_waffen() -> void:
+	_lager.zeige_waffe(Ausruestung.waffe_in_der_hand())
 	if _in_gruppe():
-		Netz.waehle_waffe(platz)
+		Ausruestung.schicke()
 	else:
 		_zeige_leute()
 
@@ -313,7 +329,7 @@ func _waehle_waffe(platz: int) -> void:
 func _zeige_leute() -> void:
 	if geht:
 		return
-	var da: Array = [[Sitzung.nr, Waffenregel.STANDARD[Einstellungen.startwaffe]]]
+	var da: Array = [[Sitzung.nr, Ausruestung.waffe_in_der_hand()]]
 	if _in_gruppe():
 		for t: Array in Sitzung.leute:
 			if t[Teilnehmer.Spalte.NR] != Sitzung.nr and not t[Teilnehmer.Spalte.DRIN]:
@@ -448,6 +464,7 @@ func _merke_raum() -> void:
 ## Alle gehen los. Geladen wird schon unterwegs.
 func _gehe() -> void:
 	(%Einstellungen as Control).hide()
+	_shop.hide()
 	_merke_eingaben()
 	_melde("")
 	geht = true

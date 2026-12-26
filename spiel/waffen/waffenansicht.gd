@@ -4,6 +4,8 @@ extends Node3D
 ## die Regeln stehen in waffenregel.gd.
 
 signal klang(name: StringName)
+## Beim Nachladen fallen leere Hülsen heraus.
+signal huelsen_fallen(anzahl: int)
 
 ## Eigener Bildwinkel der Waffe, damit sie bei jedem Sichtfeld gleich aussieht
 const BILDWINKEL: float = 54.0
@@ -19,6 +21,7 @@ var _stuecke: Array[Waffenmodell] = []
 var _gezeigt: int = 0
 var _wechsel: float = 1.0
 var _plan: Ladeplan
+var _im_fernrohr: bool = false
 var _plan_k: float = 0.0
 var _laden: float = 0.0
 var _letzte_haltung: Transform3D = Transform3D.IDENTITY
@@ -68,6 +71,11 @@ func ruest_aus(traegt: Array[int], platz: int) -> void:
 		for nr: int in traegt:
 			_baue(nr)
 	setze(platz)
+
+
+## Der Blick geht durch das Fernrohr. Beim Absetzen bleibt es noch einen Moment vor dem Auge.
+func durchs_fernrohr() -> bool:
+	return _im_fernrohr
 
 
 ## Bauart der Waffe, die gerade zu sehen ist
@@ -153,9 +161,13 @@ func bild(dt: float, wer: Steuerung, anteil: float) -> void:
 	_fuehre_nachladen(dt, s, waffen, anteil)
 	_lege_traeger(dt, s, wer, z)
 	s.bewege_teile(_plan, _plan_k, leer, _seit_schuss)
+	if _plan == null:
+		s.loese_hand(_laden)
 	_feuer.visible = _seit_schuss < BLITZDAUER
 	_feuerlicht.visible = _feuer.visible
 	_setze_leuchtpunkt(s)
+	_im_fernrohr = s.waffe.fernrohr and waffen.platz == _gezeigt and (waffen.zielt or (_im_fernrohr and wer.sicht.zielen > 0.04))
+	_traeger.visible = not _im_fernrohr
 
 
 func _fuehre_wechsel(dt: float, platz: int) -> void:
@@ -175,12 +187,18 @@ func _fuehre_nachladen(dt: float, s: Waffenmodell, waffen: Waffenregel, anteil: 
 		var takt: float = 1.0 / Engine.physics_ticks_per_second
 		var k: float = clampf(1.0 - (waffen.laden_rest - anteil * takt) / waffen.laden_dauer, 0.0, 1.0)
 		if _plan == null or k < _plan_k - 0.2:
+			var folge: bool = _plan != null
 			_plan = Ladeplan.fuer(s.waffe, waffen.magazine[_gezeigt] > 0)
+			_plan.folge = folge
 			_plan_k = 0.0
 		var liste: Dictionary[float, StringName] = _plan.klaenge()
 		for punkt: float in liste:
 			if punkt > _plan_k and punkt <= k:
 				klang.emit(liste[punkt])
+		var huelsen: Dictionary[float, int] = _plan.auswurf()
+		for punkt: float in huelsen:
+			if punkt > _plan_k and punkt <= k:
+				huelsen_fallen.emit(huelsen[punkt])
 		_plan_k = maxf(k, _plan_k)
 		_letzte_haltung = _plan.haltung(_plan_k)
 	else:
@@ -250,6 +268,10 @@ func _lege_traeger(dt: float, s: Waffenmodell, wer: Steuerung, z: Bewegungszusta
 	if _laden > 0.001:
 		basis_neu *= Basis.IDENTITY.slerp(_letzte_haltung.basis.orthonormalized(), _laden)
 		ort += _letzte_haltung.origin * _laden
+	if not s.art.nach.is_empty() and _plan == null:
+		var danach: Transform3D = s.art.nachhaltung(_seit_schuss)
+		basis_neu *= Basis.IDENTITY.slerp(danach.basis, frei)
+		ort += danach.origin * frei
 	# Im Visier liegt der Visierpunkt genau auf der Blickachse, auch während der Rückstoß dreht
 	var im_visier: Vector3 = Vector3(0.0, 0.0, -s.art.auge) - basis_neu * s.marke(&"visier")
 	ort = ort.lerp(im_visier, ziel)

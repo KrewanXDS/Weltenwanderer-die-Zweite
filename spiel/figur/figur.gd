@@ -7,6 +7,8 @@ extends Node3D
 const MODELL: PackedScene = preload("res://assets/modelle/figur/figur.glb")
 ## So weit reicht der Handschuh hinter das Handgelenk in den Ärmel.
 const BUND: float = 0.034
+## So weit kommt das Schlüsselbein der Hand entgegen, in Metern
+const ARMZUGABE: float = 0.05
 const FALLDAUER: float = 0.75
 const FEUERDAUER: float = 0.045
 const WECHSELDAUER: float = 0.3
@@ -44,6 +46,8 @@ var _rutsch: float = 0.0
 var _zielen: float = 0.0
 var _anschlag: float = 0.0
 var _laden: float = 0.0
+var _laden_k: float = Lage.NICHT
+var _laden_folge: bool = false
 var _haltung_laden: Transform3D = Transform3D.IDENTITY
 var _huefte: float = 0.0
 var _richtung: Vector3 = Vector3.FORWARD
@@ -135,6 +139,10 @@ func schlage(bahn: int) -> void:
 ## von = Ort des Schützen in der Welt. Danach fällt die Figur, statt nur zu verschwinden.
 func falle(von: Vector3) -> void:
 	_faellt_nach_hinten = to_local(von).z < 0.0
+
+
+func bauart() -> Bauart:
+	return _gezeigt.art
 
 
 ## Mündung in der Welt
@@ -280,8 +288,14 @@ func _fuehre_waffe(dt: float, lage: Lage) -> void:
 	var plan: Ladeplan = null
 	if lage.laden >= 0.0:
 		plan = Ladeplan.fuer(w.waffe, lage.hat(Lage.Merkmal.PATRONEN))
+		# Fängt es von vorn an, ohne aufzuhören, kommt die nächste einzelne Patrone
+		_laden_folge = _laden_k >= 0.0 and (_laden_folge or lage.laden < _laden_k - 0.2)
+		plan.folge = _laden_folge
 		_haltung_laden = plan.haltung(lage.laden)
+	_laden_k = lage.laden
 	w.bewege_teile(plan, lage.laden, not lage.hat(Lage.Merkmal.PATRONEN), _seit_schuss)
+	if plan == null:
+		w.loese_hand(_laden)
 	if lage.hat(Lage.Merkmal.LEBT):
 		_waffe = _messerlage(w, lage) if w.waffe.ist_nahkampf() else _waffenlage(w, lage)
 	else:
@@ -301,6 +315,18 @@ func _fuehre_waffe(dt: float, lage: Lage) -> void:
 			# Die linke Hand bleibt als Deckung stehen und macht den Hieb nicht mit
 			var deckung: Transform3D = _deckung(lage)
 			hand.transform = _waffe.affine_inverse() * deckung * Transform3D(Basis.IDENTITY, -gelenk.origin)
+	if _tod <= 0.0 and not w.waffe.ist_nahkampf():
+		_waffe.origin -= _zu_weit_vorn() * (1.0 - _laden)
+		w.transform = _waffe
+
+
+## Lange Waffen kommen so weit zum Körper, dass der linke Arm den Vorderschaft noch erreicht
+func _zu_weit_vorn() -> Vector3:
+	var brust: Transform3D = _pose.kette()[2] * _ruhe[&"brust"].affine_inverse()
+	var arm: Vector3 = _ruhe[&"oberarm_l"].origin
+	var ellbogen: Vector3 = _ruhe[&"unterarm_l"].origin
+	var weg: Vector3 = _handgelenk("l").origin - brust * arm
+	return weg - weg.limit_length(arm.distance_to(ellbogen) + ellbogen.distance_to(Koerperpose.HANDGELENK["l"]) + ARMZUGABE)
 
 
 func _waffenlage(w: Waffenmodell, lage: Lage) -> Transform3D:

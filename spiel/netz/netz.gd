@@ -14,7 +14,7 @@ signal eingestiegen(einstieg: int, stand: Array, gier: float)
 signal stand_erhalten(takt: int, nummer: int, einstieg: int, leben: int, stand: Array, andere: PackedByteArray)
 signal schuss_erhalten(schuss: Dictionary)
 ## waffe ist hier und bei ausgeschaltet die Nummer nach Waffenregel.WAFFEN
-signal fremdschuss_erhalten(nr: int, takt: int, waffe: int, ort: Vector3, am_koerper: bool)
+signal fremdschuss_erhalten(nr: int, takt: int, waffe: int, orte: PackedVector3Array, am_koerper: int)
 ## Ein anderer führt das Messer. was = Bewegung nach Messerbahn, TREFFER oder WAND
 signal fremdhieb_erhalten(nr: int, takt: int, was: int, ort: Vector3)
 signal schaden_erhalten(leben: int, schaden: int, von: Vector3)
@@ -33,7 +33,7 @@ signal spieler_bereit(kennung: int)
 signal spieler_gegangen(kennung: int)
 signal eingaben_erhalten(kennung: int, eingaben: Array[Eingabe])
 signal bereit_gemeldet(kennung: int, an: bool)
-signal waffe_gewaehlt(kennung: int, platz: int)
+signal waffen_gewaehlt(kennung: int, haupt: int, pistole: int, platz: int)
 signal team_gewaehlt(kennung: int, team: int)
 signal runde_verlassen(kennung: int)
 ## Nur vom Anführer, das prüft der Server
@@ -42,7 +42,7 @@ signal runde_gestartet(kennung: int)
 signal runde_beendet(kennung: int)
 
 ## Bei jeder Änderung an den Nachrichten erhöhen.
-const PROTOKOLL: int = 7
+const PROTOKOLL: int = 10
 const NUR_HIER: String = "127.0.0.1"
 const PORT: int = 27420
 const KANAL_EINGABE: int = 1
@@ -141,9 +141,9 @@ func melde_bereit(an: bool) -> void:
 	_bereit.rpc_id(1, an)
 
 
-## Platz der Waffe, die man beim Einstieg in der Hand hält
-func waehle_waffe(platz: int) -> void:
-	_waffe.rpc_id(1, platz)
+## Nummern nach Waffenregel.WAFFEN, platz = welche davon man beim Einstieg in der Hand hält
+func waehle_waffen(haupt: int, pistole: int, platz: int) -> void:
+	_waffen.rpc_id(1, haupt, pistole, platz)
 
 
 ## 0 = zu den anderen Menschen
@@ -207,9 +207,9 @@ func _bereit(an: bool) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _waffe(platz: int) -> void:
+func _waffen(haupt: int, pistole: int, platz: int) -> void:
 	if _absender() != 0:
-		waffe_gewaehlt.emit(_absender(), platz)
+		waffen_gewaehlt.emit(_absender(), haupt, pistole, platz)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -294,8 +294,8 @@ func sende_schuss(kennung: int, schuss: Dictionary) -> void:
 	_schuss.rpc_id(kennung, schuss)
 
 
-func sende_fremdschuss(kennung: int, nr: int, takt: int, waffe: int, ort: Vector3, am_koerper: bool) -> void:
-	_fremdschuss.rpc_id(kennung, nr, takt, waffe, ort, am_koerper)
+func sende_fremdschuss(kennung: int, nr: int, takt: int, waffe: int, orte: PackedVector3Array, am_koerper: int) -> void:
+	_fremdschuss.rpc_id(kennung, nr, takt, waffe, orte, am_koerper)
 
 
 func sende_fremdhieb(kennung: int, nr: int, takt: int, was: int, ort: Vector3) -> void:
@@ -367,8 +367,8 @@ func _schuss(schuss: Dictionary) -> void:
 
 
 @rpc("authority", "call_remote", "unreliable", KANAL_FREMDSCHUSS)
-func _fremdschuss(nr: int, takt: int, waffe: int, ort: Vector3, am_koerper: bool) -> void:
-	fremdschuss_erhalten.emit(nr, takt, waffe, ort, am_koerper)
+func _fremdschuss(nr: int, takt: int, waffe: int, orte: PackedVector3Array, am_koerper: int) -> void:
+	fremdschuss_erhalten.emit(nr, takt, waffe, orte, am_koerper)
 
 
 @rpc("authority", "call_remote", "unreliable", KANAL_FREMDSCHUSS)

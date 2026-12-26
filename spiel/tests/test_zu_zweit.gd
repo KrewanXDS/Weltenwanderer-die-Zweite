@@ -23,8 +23,8 @@ func test_treffen_sich_sauber() -> void:
 		await _schliesse()
 		return
 	var s: Steuerung = runde.steuerung
-	s.geschossen.connect(func(strahl: Dictionary) -> void:
-		if strahl.has("gegner"):
+	s.geschossen.connect(func(strahlen: Array[Dictionary]) -> void:
+		if strahlen[0].has("gegner"):
 			_gemeint[runde.spieler.waffen.schussnummer] = Time.get_ticks_msec())
 	var wer: Mitspieler = runde.mitspieler.values()[0]
 	pruefe(await warte_bis(func() -> bool: return wer.lage != null and wer.lage.ort.z < -13.0), "Gegner läuft auf seinen Platz")

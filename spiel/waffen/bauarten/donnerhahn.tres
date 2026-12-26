@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Bauart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://waffen/bauart.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+gewehr = false
+huefte = Vector3(0.088, -0.128, -0.38)
+auge = 0.46
+stoss = Vector4(1.5, 7.5, 1.2, 2.4)
+blitz = 0.26
+huelse = 0.0
+huelse_laden = 0.032
+hand = Vector3(-0.0374, -0.0604, 0.012)
+griffe = Dictionary[StringName, PackedVector3Array]({
+&"patrone": PackedVector3Array(-0.0426, -0.0128, 0.0294, 0.296, 0.312, 0.685),
+&"trommel": PackedVector3Array(-0.022, 0.008, -0.045, 0.194, 0.21, 0.843)
+})
+faengt = false

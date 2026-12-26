@@ -30,6 +30,9 @@ var _seit_ms: int = Time.get_ticks_msec()
 @onready var _rundenende: Rundenende = $Rundenende
 @onready var _pause: Pause = $Pause
 
+var _shopebene: CanvasLayer = CanvasLayer.new()
+var _shop: Shopfenster = Shopfenster.new()
+
 
 func _ready() -> void:
 	Netz.willkommen.connect(_beginne)
@@ -47,6 +50,7 @@ func _ready() -> void:
 	Sitzung.raum_geaendert.connect(_merke_raum)
 	Sitzung.leute_geaendert.connect(_merke_leute)
 	steuerung.geschossen.connect(_zeige_schuss)
+	steuerung.ansicht.huelsen_fallen.connect(_lass_huelsen_fallen)
 	steuerung.geschlagen.connect(_zeige_hieb)
 	steuerung.schritt_getan.connect(func(staerke: float) -> void: Klang.spiele(&"schritt", self, linear_to_db(staerke), 0.0))
 	steuerung.gelandet.connect(func(tempo: float) -> void:
@@ -55,6 +59,16 @@ func _ready() -> void:
 	steuerung.ansicht.klang.connect(_spiele_waffenklang)
 	_pause.geschlossen.connect(func() -> void: steuerung.bedienbar = true)
 	_pause.verlassen.connect(verlasse)
+	_pause.will_in_den_shop.connect(func() -> void:
+		_pause.hide()
+		_oeffne_shop())
+	_shopebene.name = "Shop"
+	_shop.name = "Shopfenster"
+	_shopebene.layer = _pause.layer
+	add_child(_shopebene)
+	_shopebene.add_child(_shop)
+	_shop.gewaehlt.connect(Ausruestung.schicke)
+	_shop.geschlossen.connect(_schliesse_shop)
 	_pause.runde_beenden.connect(Netz.beende_runde)
 	Waffenmodell.lade_alle()
 	karte = Karte.lade(Sitzung.raum.get("karte", ""))
@@ -79,6 +93,8 @@ func _process(dt: float) -> void:
 	for m: Mitspieler in mitspieler.values():
 		m.zeige(takt, dt)
 	zuschauer.bild(dt)
+	if Sitzung.phase() == Spielserver.Phase.ENDE:
+		_shop.schliesse()
 	anzeige.bild(dt, self)
 
 
@@ -188,25 +204,62 @@ func _unhandled_input(ereignis: InputEvent) -> void:
 		elif _pause.visible:
 			_pause.schliesse()
 		get_viewport().set_input_as_handled()
+	elif ereignis.is_action_pressed(&"shop") and laeuft and not _pause.visible and Sitzung.phase() == Spielserver.Phase.RUNDE:
+		_oeffne_shop()
+		get_viewport().set_input_as_handled()
+
+
+func _oeffne_shop() -> void:
+	steuerung.bedienbar = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_shop.oeffne("Du bekommst sie sofort" if karte.vorrat_endlos else "Gilt ab dem nächsten Einstieg")
+
+
+func _schliesse_shop() -> void:
+	steuerung.bedienbar = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _notification(was: int) -> void:
 	# Wer aus dem Fenster wechselt, soll nicht blind weiterschießen
-	if was == NOTIFICATION_APPLICATION_FOCUS_OUT and laeuft and not _pause.visible:
+	if was == NOTIFICATION_APPLICATION_FOCUS_OUT and laeuft and not _pause.visible and not _shop.visible:
 		steuerung.bedienbar = false
 		_pause.oeffne()
 
 
 # ---------- Schüsse und Treffer ----------
-func _zeige_schuss(strahl: Dictionary) -> void:
+func _zeige_schuss(strahlen: Array[Dictionary]) -> void:
 	var ansicht: Waffenansicht = steuerung.ansicht
 	var waffe: Waffendaten = spieler.waffen.waffe()
 	ansicht.schiesse(steuerung.sicht.zielen)
 	Klang.spiele(waffe.kennung, self)
-	wirkung.zeige_schuss(strahl, ansicht.ort_in_der_welt(&"muendung"))
-	var tempo: Vector3 = spieler.bewegung.zustand.tempo
-	if ansicht.art().huelse > 0.0:
-		wirkung.wirf_huelse(ansicht.ort_in_der_welt(&"auswurf"), steuerung.kamera.global_basis, tempo, ansicht.art().huelse)
+	wirkung.zeige_schuss(strahlen, ansicht.ort_in_der_welt(&"muendung"))
+	var art: Bauart = ansicht.art()
+	if art.verschluss_nach > 0.0:
+		_lade_durch(art)
+	elif art.huelse > 0.0:
+		_wirf_huelse(art.huelse)
+
+
+## Von Hand durchladen: Erst dabei fällt die Hülse heraus. Wechselt man vorher die Waffe, entfällt es.
+func _lade_durch(art: Bauart) -> void:
+	await get_tree().create_timer(art.verschluss_nach, false).timeout
+	if not laeuft or not steuerung.lebt or steuerung.ansicht.art() != art:
+		return
+	Klang.spiele(art.verschluss_klang, self, linear_to_db(Klang.EIGENES), 0.0)
+	await get_tree().create_timer(art.verschluss_dauer * 0.35, false).timeout
+	if art.huelse > 0.0 and laeuft and steuerung.ansicht.art() == art:
+		_wirf_huelse(art.huelse)
+
+
+func _wirf_huelse(laenge: float, faellt: bool = false) -> void:
+	var ansicht: Waffenansicht = steuerung.ansicht
+	wirkung.wirf_huelse(ansicht.ort_in_der_welt(&"auswurf"), steuerung.kamera.global_basis, spieler.bewegung.zustand.tempo, laenge, ansicht.art().huelse_schrot, faellt)
+
+
+func _lass_huelsen_fallen(anzahl: int) -> void:
+	for i: int in anzahl:
+		_wirf_huelse(steuerung.ansicht.art().huelse_laden, true)
 
 
 ## Das eigene Messer holt aus (strahl ist leer) oder trifft.
@@ -230,22 +283,24 @@ func _zeige_fremdhieb(wer: Mitspieler, hieb: Dictionary) -> void:
 			steuerung.ansicht.schlage(hieb.hieb)
 		Klang.spiele_am_ort(&"messer_stich" if hieb.hieb == Messerbahn.STICH else &"messer_hieb", hieb.ort, self, 0.0, Klang.WEITE_MESSER)
 	else:
-		wirkung.zeige_hieb(_finde_einschlag(wer.lage, {"ort": hieb.ort, "am_koerper": hieb.hieb == Messerbahn.TREFFER}), Klang.WEITE_MESSER)
+		wirkung.zeige_hieb(_finde_einschlag(wer.lage, hieb.ort, hieb.hieb == Messerbahn.TREFFER), Klang.WEITE_MESSER)
 
 
 func _melde_schuss(schuss: Dictionary) -> void:
 	if _zaehlt:
 		Bilanz.zaehle_schuss(schuss)
-	var ort: Vector3 = schuss.ort
-	if schuss.has("opfer") and mitspieler.has(schuss.opfer) and mitspieler[schuss.opfer].lage != null:
-		# Die Zahl soll am sichtbaren Gegner stehen
-		ort = Trefferkoerper.kopf(mitspieler[schuss.opfer].lage)
-	anzeige.zeige_schuss(schuss, ort)
+	# Der wichtigste Treffer kommt zuletzt, damit seine Anzeige stehen bleibt
+	for treffer: Dictionary in schuss.get("weitere", []) + [schuss]:
+		var ort: Vector3 = treffer.ort
+		if treffer.has("opfer") and mitspieler.has(treffer.opfer) and mitspieler[treffer.opfer].lage != null:
+			# Die Zahl soll am sichtbaren Gegner stehen
+			ort = Trefferkoerper.kopf(mitspieler[treffer.opfer].lage)
+		anzeige.zeige_schuss(treffer, ort)
 
 
-func _merke_fremdschuss(nr: int, takt: int, waffe: int, ort: Vector3, am_koerper: bool) -> void:
+func _merke_fremdschuss(nr: int, takt: int, waffe: int, orte: PackedVector3Array, am_koerper: int) -> void:
 	if mitspieler.has(nr):
-		mitspieler[nr].merke_schuss({"takt": takt, "waffe": waffe, "ort": ort, "am_koerper": am_koerper})
+		mitspieler[nr].merke_schuss({"takt": takt, "waffe": waffe, "orte": orte, "am_koerper": am_koerper})
 
 
 func _zeige_fremdschuss(wer: Mitspieler, schuss: Dictionary) -> void:
@@ -258,23 +313,26 @@ func _zeige_fremdschuss(wer: Mitspieler, schuss: Dictionary) -> void:
 		muendung = steuerung.ansicht.ort_in_der_welt(&"muendung")
 	var waffe: Waffendaten = Waffenregel.WAFFEN[clampi(schuss.waffe, 0, Waffenregel.WAFFEN.size() - 1)]
 	Klang.spiele_am_ort(waffe.kennung, muendung, self)
-	wirkung.zeige_schuss(_finde_einschlag(wer.lage, schuss), muendung)
+	var strahlen: Array[Dictionary] = []
+	for i: int in schuss.orte.size():
+		strahlen.append(_finde_einschlag(wer.lage, schuss.orte[i], schuss.am_koerper & (1 << i) != 0))
+	wirkung.zeige_schuss(strahlen, muendung)
 
 
-## Der Server schickt nur den Ort. Woran die Kugel dort hängen blieb, sucht das Bild selbst.
-func _finde_einschlag(lage: Lage, schuss: Dictionary) -> Dictionary:
+## Der Server schickt je Kugel nur den Ort. Woran die Kugel dort hängen blieb, sucht das Bild selbst.
+func _finde_einschlag(lage: Lage, ort: Vector3, am_koerper: bool) -> Dictionary:
 	var auge: Vector3 = lage.ort + Vector3.UP * Bewegung.WERTE.auge_bei(lage.hoehe)
-	var strahl: Dictionary = {"von": auge, "ort": schuss.ort}
-	var weg: Vector3 = (schuss.ort as Vector3) - auge
+	var strahl: Dictionary = {"von": auge, "ort": ort}
+	var weg: Vector3 = ort - auge
 	if weg.length_squared() < 0.01:
 		return strahl
 	var richtung: Vector3 = weg.normalized()
-	if schuss.am_koerper:
+	if am_koerper:
 		strahl.normale = -richtung
 		strahl.gegner = lage
 		return strahl
 	var ebenen: int = Trefferrechnung.EBENE_WELT | Trefferrechnung.EBENE_TREFFER
-	var frage: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(schuss.ort - richtung * 0.3, schuss.ort + richtung * 0.2, ebenen)
+	var frage: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(ort - richtung * 0.3, ort + richtung * 0.2, ebenen)
 	var treffer: Dictionary = get_world_3d().direct_space_state.intersect_ray(frage)
 	if not treffer.is_empty():
 		strahl.normale = treffer.normal

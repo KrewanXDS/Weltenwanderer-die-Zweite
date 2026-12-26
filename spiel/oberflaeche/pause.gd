@@ -7,10 +7,12 @@ signal geschlossen
 signal verlassen
 ## Für alle, nur vom Anführer
 signal runde_beenden
+signal will_in_den_shop
 
 
 func _ready() -> void:
 	hide()
+	(%Shop as Button).pressed.connect(func() -> void: will_in_den_shop.emit())
 	(%Weiter as Button).pressed.connect(schliesse)
 	(%Verlassen as Button).pressed.connect(func() -> void:
 		Einstellungen.speichere()

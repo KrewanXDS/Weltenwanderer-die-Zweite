@@ -178,7 +178,7 @@ Eine Karte aus dem alten Spiel neu bauen (Beispiel Calvarienberg, braucht das al
 - **Drei getrennte Teile:** Die *Regel* (Pause, Magazin, Nachladen, Streuung) läuft auf Server und Client. Der *Treffer* läuft nur auf dem Server. Die *Ansicht* (Hände, Mündungsfeuer, Hülsen, Klang) läuft nur beim Spieler.
 - Modelle entstehen in Blender im echten Maß. Magazin, Schlitten und Abzug sind eigene Teile, damit das Nachladen glaubwürdig aussieht.
 - Klänge kommen aus den alten CC0-Aufnahmen, nah und fern getrennt.
-- Reihenfolge: AR-556 und P9 in Stufe 2, die übrigen acht und das Messer in den Stufen 7 und 8.
+- Reihenfolge: AR-556 und P9 in Stufe 2, MPK-9, Model 87, .44 Magnum und SxS 12 in Stufe 7, die übrigen vier und das Messer in den Stufen 7 und 8.
 
 ## 8. Bots
 
@@ -213,14 +213,14 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 | 5 | Calvarienberg, Team-Deathmatch 5 gegen 5, einfache Bots | erledigt, `tests/test_bots.gd` spielt eine ganze Runde im Zeitraffer |
 | 6 | kluge Bots, Rundenanzeige, Auswertung, Zuschauen | eine Runde allein gegen Bots Spaß macht |
 | 7 | MPK-9, Model 87, .44 Magnum, Messer, Deathmatch | jede Waffe Modell, Klang, Animation und Test hat |
-| 8 | übrige fünf Waffen, Ausrüstungen, Gungame | alle zehn Waffen gleich gut sind |
+| 8 | übrige fünf Waffen und Shop (fertig), Gungame | alle zehn Waffen gleich gut sind |
 | 9 | Sprengsatz mit Kaufphase, Rauch und Markierungen | eine ganze Partie bis sieben Siege läuft |
 | 10 | Fortschritt, Reisepass, zweite kleine Karte, Abstimmung | es sich lohnt, noch eine Runde zu spielen |
 | 11 | Battle Royale mit Absprung, Beute und Zone | eine Runde flüssig läuft |
 | 12 | Rüstung, Aufsätze, Inventar, Aufträge, Händler | zwischen Landung und Finale kein Leerlauf entsteht |
 | danach | Gadgets, Fahrzeuge, Zombies, weitere Modi | wird einzeln geplant |
 
-**Hauptmenü und Lobby:** Vorlage ist das Lager aus Version 3.0 (`src/ui/basislager.js`, `lagerKamera.js`, `spielarten.js`, `lobby.js`). Die Figur steht in der Mitte, dahinter das Portal mit dem Bild der gewählten Karte. Zu jedem Reiter fährt die Kamera an einen Ort: Spielen (Portal), Ausrüstung (Werkbank), Karriere (Tisch am Feuer). Einen Shop gibt es nicht. Freunde stehen mit im Lager. Der Rundenstart führt durch das Portal, das zugleich Ladebildschirm ist.
+**Hauptmenü und Lobby:** Vorlage ist das Lager aus Version 3.0 (`src/ui/basislager.js`, `lagerKamera.js`, `spielarten.js`, `lobby.js`). Die Figur steht in der Mitte, dahinter das Portal mit dem Bild der gewählten Karte. Zu jedem Reiter fährt die Kamera an einen Ort: Spielen (Portal), Ausrüstung (Werkbank), Karriere (Tisch am Feuer). Der Shop liegt als Fenster darüber und lässt sich mit B auch in der Runde öffnen. Freunde stehen mit im Lager. Der Rundenstart führt durch das Portal, das zugleich Ladebildschirm ist.
 
 **Anzeige in der Runde:** Vorlage ist `src/ui/hud.js`, `hud.css` und `modusHud.js` aus Version 3.0. Jeder Teil hat in `oberflaeche/` eine eigene Datei: `lebensanzeige`, `waffenanzeige`, `ladeanzeige`, `rundenstand`, `abschussliste` und `punktetabelle`. Schriften und Farben kommen aus `anzeigestil.gd`, die Umrisse der Waffen aus `waffensymbole.gd`. `anzeige.gd` setzt sie nur zusammen. Rundenstand und Tabelle lesen Teams und Ziel aus der Spielart, neue Spielarten brauchen dort nichts.
 

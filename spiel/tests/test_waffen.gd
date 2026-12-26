@@ -80,6 +80,47 @@ func test_nachladen() -> void:
 		pruefe(regel.vorraete[fall[0]] == vorrat - regel.waffe().magazin + fall[1], "Vorrat sinkt um die nachgefüllten Patronen")
 
 
+func test_pumpgun_laedt_patrone_fuer_patrone() -> void:
+	var regel: Waffenregel = Waffenregel.new([1, 0])
+	regel.magazine[0] = 2
+	_schritt(regel, Eingabe.Taste.NACHLADEN)
+	pruefe(is_equal_approx(regel.laden_dauer, 0.55), "Jede Patrone dauert 0,55 s, war %f" % regel.laden_dauer)
+	_warte(regel, 0.6)
+	pruefe(regel.magazine[0] == 3 and regel.laedt(), "Nach der ersten geht es von selbst weiter: %d" % regel.magazine[0])
+	_warte(regel, 1.2)
+	pruefe(regel.magazine[0] == 5 and not regel.laedt() and regel.vorraete[0] == 37, "Bei fünf ist Schluss: %d, Vorrat %d" % [regel.magazine[0], regel.vorraete[0]])
+
+
+func test_schuss_bricht_das_einzelladen_ab() -> void:
+	var regel: Waffenregel = Waffenregel.new([1, 0])
+	regel.magazine[0] = 1
+	_schritt(regel, Eingabe.Taste.NACHLADEN)
+	_warte(regel, 0.7)
+	pruefe(_schritt(regel, Eingabe.Taste.FEUER_NEU), "Der Schuss fällt sofort")
+	pruefe(not regel.laedt() and regel.magazine[0] == 1, "Danach lädt nichts mehr: %d" % regel.magazine[0])
+	regel.magazine[0] = 0
+	_schritt(regel, Eingabe.Taste.NACHLADEN)
+	_warte(regel, 0.2)
+	pruefe(not _schritt(regel, Eingabe.Taste.FEUER_NEU) and regel.laedt(), "Leer lässt sich nichts abbrechen")
+
+
+func test_revolver_und_doppelflinte_laden_immer_gleich_lang() -> void:
+	for fall: Array in [[5, 3, 2.8], [8, 1, 2.4]]:
+		var regel: Waffenregel = Waffenregel.new([fall[0], 0])
+		regel.magazine[0] = fall[1]
+		_schritt(regel, Eingabe.Taste.NACHLADEN)
+		pruefe(is_equal_approx(regel.laden_dauer, fall[2]), "%s: %f" % [regel.waffe().anzeigename, regel.laden_dauer])
+
+
+func test_schrotkoerner_fliegen_verschieden() -> void:
+	var richtungen: Dictionary[Vector3, bool] = {}
+	for kugel: int in 9:
+		var richtung: Vector3 = Waffenregel.schussrichtung(Basis.IDENTITY, 5.5, 99, 1, kugel)
+		richtungen[richtung] = true
+		pruefe(rad_to_deg(richtung.angle_to(Vector3.FORWARD)) < 5.51, "Korn %d bleibt im Kegel" % kugel)
+	pruefe(richtungen.size() == 9, "neun Körner, neun Richtungen: %d" % richtungen.size())
+
+
 func test_endloser_vorrat() -> void:
 	var regel: Waffenregel = Waffenregel.new()
 	regel.vorrat_endlos = true
@@ -113,6 +154,68 @@ func test_streuung() -> void:
 	stand.am_boden = false
 	regel.zielt = false
 	pruefe(absf(regel.streuwinkel(stand) - 1.3 * 0.75 * 2.5) < 0.001, "in der Luft")
+
+
+func test_feuerstoss() -> void:
+	var regel: Waffenregel = Waffenregel.new([4, 0])
+	var takte_je_schuss: Array[int] = []
+	for i: int in 60:
+		# Ein kurzer Druck genügt, danach kommen die übrigen von selbst
+		if _schritt(regel, Eingabe.Taste.FEUER_NEU if i == 0 or i == 36 else 0):
+			takte_je_schuss.append(i)
+	pruefe(takte_je_schuss.size() == 6, "Zweimal drücken gibt sechs Schüsse: %s" % [takte_je_schuss])
+	pruefe(takte_je_schuss[2] in [8, 9, 10], "0,07 s zwischen den Schüssen: %s" % [takte_je_schuss])
+	regel = Waffenregel.new([4, 0])
+	var schuesse: int = 0
+	for i: int in 120:
+		schuesse += int(_schritt(regel, Eingabe.Taste.FEUER_NEU))
+	pruefe(schuesse in [12, 13], "Nach dem Feuerstoß gilt die normale Pause: %d Schüsse in 2 s" % schuesse)
+
+
+func test_feuerstoss_bricht_ab() -> void:
+	var regel: Waffenregel = Waffenregel.new([4, 0])
+	_schritt(regel, Eingabe.Taste.FEUER_NEU)
+	var drueben: Waffenregel = Waffenregel.new()
+	drueben.entpacke(regel.packe())
+	pruefe(drueben.salve_rest == 2, "Der Rest des Feuerstoßes reist mit")
+	_schritt(regel, Eingabe.Taste.PLATZ_2)
+	pruefe(regel.salve_rest == 0 and regel.pausen[0] > 0.4, "Wechseln bricht ab, die volle Pause bleibt: %f" % regel.pausen[0])
+	regel = Waffenregel.new([4, 0])
+	regel.magazine[0] = 2
+	_schritt(regel, Eingabe.Taste.FEUER_NEU)
+	_warte(regel, 0.3)
+	pruefe(regel.magazine[0] == 0 and regel.laedt(), "Ist das Magazin leer, lädt es nach")
+
+
+func test_fernrohr_ist_genau() -> void:
+	var regel: Waffenregel = Waffenregel.new([7, 0])
+	var stand: Bewegungszustand = Bewegungszustand.new()
+	stand.am_boden = true
+	pruefe(is_equal_approx(regel.streuwinkel(stand), 4.0), "aus der Hüfte 4 Grad")
+	regel.zielt = true
+	pruefe(absf(regel.streuwinkel(stand) - 0.04) < 0.0001, "durch das Fernrohr 0,04 Grad: %f" % regel.streuwinkel(stand))
+
+
+func test_jede_waffe_steht_im_shop() -> void:
+	for w: Waffendaten in Waffenregel.WAFFEN:
+		if w.ist_nahkampf():
+			pruefe(Warenliste.platz_von(w.kennung) < 0, "das Messer hat jeder, es steht nicht im Shop")
+			continue
+		pruefe(Warenliste.platz_von(w.kennung) >= 0, "%s gibt es im Shop" % w.anzeigename)
+		pruefe(ResourceLoader.exists(Shopfenster.BILD % w.kennung), "%s hat ein Bild" % w.anzeigename)
+	pruefe(Warenliste.GRUPPEN.values().reduce(func(summe: int, g: Dictionary) -> int: return summe + g.size(), 0) == Waffenregel.WAFFEN.size() - 1, "und keine doppelt")
+	pruefe(Warenliste.ist_erlaubt(Waffenregel.STANDARD[0], Waffenregel.STANDARD[1]), "auch die übliche Ausrüstung")
+	for paar: Array in Warenliste.FUER_BOTS:
+		pruefe(Warenliste.ist_erlaubt(Waffenregel.nummer_von(paar[0]), Waffenregel.nummer_von(paar[1])), "Bots halten sich daran: %s" % [paar])
+
+
+func test_server_nimmt_nur_erlaubte_waffen() -> void:
+	var t: Teilnehmer = Teilnehmer.new()
+	t.waehle_waffen(6, 5, 1)
+	pruefe(t.traegt == [6, 5] and t.waffe == 1, "LMG-249 mit dem Magnum in der Hand: %s" % [t.traegt])
+	for unsinn: Array in [[0, 0], [6, 3], [Waffenregel.MESSER, 0], [5, 6], [-1, 0], [99, 0], ["hornisse", "stechling"], [null, null], [2.5, 0]]:
+		t.waehle_waffen(unsinn[0], unsinn[1], 7)
+		pruefe(t.traegt == [6, 5] and t.waffe == 1, "%s ändert nichts: %s" % [unsinn, t.traegt])
 
 
 func test_schuesse_verteilen_sich_gleichmaessig_im_kegel() -> void:
@@ -178,6 +281,11 @@ func test_eingabe_uebersteht_den_draht() -> void:
 
 func _schuesse_bis_null(waffe: Waffendaten, kopf: bool) -> int:
 	return ceili(100.0 / (waffe.kugeln * waffe.schaden_bei(10.0, kopf)))
+
+
+func _warte(regel: Waffenregel, dauer: float) -> void:
+	for i: int in roundi(dauer / TAKT):
+		_schritt(regel, 0)
 
 
 func _halte_feuer(regel: Waffenregel, dauer: float) -> int:

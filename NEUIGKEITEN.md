@@ -2,6 +2,24 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Vier große Waffen und ein Shop
+
+- **BR-7:** Battle Rifle mit Feuerstoß. Ein Druck auf den Abzug gibt drei Schüsse ab.
+- **LMG-249:** Leichtes Maschinengewehr mit Gurtkasten. Beim Nachladen klappt der Deckel auf, und der ganze Kasten wird getauscht. Das dauert, dafür schießt es lange.
+- **AWR .300:** Scharfschützengewehr mit echtem Fernrohrbild. Nach jedem Schuss lädt die rechte Hand von Hand durch. In den Einstellungen gibt es dafür einen eigenen Regler für die Maus.
+- **XM-E1:** Energiegewehr mit Zelle statt Magazin.
+- **Shop:** Mit B öffnest du im Lager und in der Runde ein Fenster mit allen zehn Waffen, gebaut wie der Shop im Sprengsatz-Modus des alten Weltenwanderers. Du nimmst eine Hauptwaffe und eine Pistole, alles ist frei. In einer laufenden Runde gilt die Wahl ab dem nächsten Einstieg, in der Testhalle sofort.
+- **Bots:** tragen jetzt auch verschiedene Waffen.
+- **Klang:** Die vier Waffen klingen beim Schießen und Nachladen genau wie im alten Weltenwanderer.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
+## 26.12.2026: Vier Waffen für die Nähe
+
+- **MPK-9, Model 87 Pumpgun, .44 Magnum und SxS 12 Doppelflinte:** Die vier Waffen aus dem alten Weltenwanderer sind fertig gebaut, mit denselben Werten, neuen Modellen und den Klängen von damals beim Schießen und Nachladen. Aussuchen kannst du sie im neuen Shop.
+- **Schrot:** Pumpgun und Doppelflinte verschießen 9 und 12 Körner auf einmal. Aus der Nähe ist das verheerend, auf Entfernung kaum noch zu spüren. Ein Schuss kann auch mehrere Gegner treffen.
+- **Nachladen:** Die Pumpgun lädt Patrone für Patrone, und du kannst jederzeit schießen, statt zu warten, bis sie voll ist. Beim Revolver klappt die Trommel heraus, bei der Doppelflinte kippen die Läufe.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
 ## 26.12.2026: Messer
 
 - **Messer auf Taste 3:** Jeder trägt es zusätzlich zu seinen Waffen. Das Mausrad blättert jetzt durch alle drei Plätze.

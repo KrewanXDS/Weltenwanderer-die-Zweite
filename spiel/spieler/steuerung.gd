@@ -3,8 +3,8 @@ extends Node3D
 ## Der eigene Spieler: sammelt Tasten und Maus, rechnet sofort selbst (Vorhersage), schickt die
 ## Eingaben an den Server und gleicht sich mit dessen Stand ab. Führt außerdem die Kamera.
 
-## strahl kommt aus Trefferrechnung.finde()
-signal geschossen(strahl: Dictionary)
+## strahlen kommen aus Trefferrechnung.finde()
+signal geschossen(strahlen: Array[Dictionary])
 ## Das Messer holt aus. strahl ist beim Treffer das, was Nahkampf.finde() liefert, vorher leer.
 signal geschlagen(strahl: Dictionary)
 signal schritt_getan(staerke: float)
@@ -158,7 +158,8 @@ func _unhandled_input(ereignis: InputEvent) -> void:
 func _drehe(maus: Vector2) -> void:
 	var je_punkt: float = MAUS * Einstellungen.empfindlichkeit
 	if spieler.waffen.zielt:
-		je_punkt *= Einstellungen.empfindlichkeit_zielen / spieler.waffen.waffe().zoom
+		var faktor: float = Einstellungen.empfindlichkeit_fernrohr if spieler.waffen.waffe().fernrohr else Einstellungen.empfindlichkeit_zielen
+		je_punkt *= faktor / spieler.waffen.waffe().zoom
 	gier = wrapf(gier - maus.x * je_punkt, -PI, PI)
 	nick = clampf(nick - maus.y * je_punkt, Eingabe.NICK_MIN, Eingabe.NICK_MAX)
 
