@@ -4,18 +4,20 @@ extends RefCounted
 
 const ORDNER: String = "res://assets/klaenge/"
 const BUS: StringName = &"Raum"
+## Ohne Hall, für Rückmeldungen der Anzeige
+const BUS_TROCKEN: StringName = &"Master"
 
 static var _fassungen: Dictionary[StringName, Array] = {}
 static var _letzte: Dictionary[StringName, int] = {}
 
 
 ## Eigene Geräusche, ohne Richtung
-static func spiele(name: StringName, bei: Node, lautstaerke: float = 0.0, streuung: float = 0.04) -> void:
+static func spiele(name: StringName, bei: Node, lautstaerke: float = 0.0, streuung: float = 0.04, bus: StringName = BUS) -> void:
 	var spieler: AudioStreamPlayer = AudioStreamPlayer.new()
 	spieler.stream = _waehle(name)
 	spieler.volume_db = lautstaerke
 	spieler.pitch_scale = randf_range(1.0 - streuung, 1.0 + streuung)
-	spieler.bus = BUS
+	spieler.bus = bus
 	spieler.finished.connect(spieler.queue_free)
 	bei.add_child(spieler)
 	spieler.play()
