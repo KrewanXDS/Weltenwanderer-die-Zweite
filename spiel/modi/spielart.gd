@@ -5,7 +5,8 @@ extends Resource
 const FREI: StringName = &"frei"
 const DUELL: StringName = &"duell"
 const TDM: StringName = &"tdm"
-const ALLE: Array[StringName] = [FREI, DUELL, TDM]
+const DM: StringName = &"dm"
+const ALLE: Array[StringName] = [FREI, TDM, DM, DUELL]
 
 @export var kennung: StringName
 @export var anzeigename: String

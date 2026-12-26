@@ -8,6 +8,12 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Entfernung:** Weit entfernte Schüsse haben wieder ihren eigenen, dumpferen Klang. Schaden hörst du aus der Richtung, aus der er kommt.
 - **Weg:** Der künstliche Raumhall und alle Geräusche, die es im alten Spiel nicht gab: Einschläge in Wände und Papier, der Klick beim leeren Magazin und der Waffenwechsel.
 
+## 26.12.2026: Deathmatch
+
+- **Deathmatch:** Jeder gegen jeden auf dem Calvarienberg, zu zehnt. Wer zuerst 25 Abschüsse hat, gewinnt, spätestens nach 10 Minuten ist Schluss. Freunde können mitspielen, Bots füllen die freien Plätze auf.
+- **Auch allein:** Die neue Spielart steht im Menü neben Team-Deathmatch.
+- **Duell:** bleibt das Spiel nur unter Freunden, ohne Bots.
+
 ## 26.12.2026: Neue Anzeige in der Runde
 
 - **Leben und Munition groß unten:** wie in Version 3.0 des alten Weltenwanderers. Links steht dein Leben mit Balken, rechts die Waffe in der Hand als Umriss mit Magazin und Vorrat, darüber klein die andere. Wird es knapp, färbt sich die Zahl gelb, dann rot.

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Spielart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://modi/spielart.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kennung = &"dm"
+anzeigename = "Deathmatch"
+beschreibung = "Jeder gegen jeden, zu zehnt, Bots füllen auf. Wer zuerst 25 Abschüsse hat, gewinnt."
+abschuesse = 25
+dauer = 600
+allein = true
+plaetze = 10
+vorlauf = 5
+tabelle = 12
