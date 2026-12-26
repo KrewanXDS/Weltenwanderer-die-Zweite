@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Botwerte" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://bots/botwerte.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+anzeigename = "vorsichtig"
+mut = 0.15
+druck = 0.05
+flucht = 70.0
+weite = 1.35
+deckung = 0.95
+lauer = 0.7
+neugier = 0.02
+koennen = 0.85
+reaktion = 0.65
+hilfe = 0.5

@@ -13,6 +13,8 @@ const SCHRAEG: Array[Vector2] = [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), 
 
 var abstand: float = 10.0
 var deckkraft: float = 1.0
+## Im Fernrohr zeigt das Absehen die Mitte. Trefferzeichen kommen trotzdem.
+var im_fernrohr: bool = false
 ## Zuletzt gezeigtes Trefferzeichen
 var art: Art = Art.KOERPER
 
@@ -33,7 +35,7 @@ func _process(dt: float) -> void:
 
 func _draw() -> void:
 	var mitte: Vector2 = size * 0.5
-	if deckkraft > 0.01:
+	if deckkraft > 0.01 and not im_fernrohr:
 		for richtung: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 			var von: Vector2 = mitte + richtung * maxf(abstand, 3.0)
 			var nach: Vector2 = von + richtung * LAENGE

@@ -11,7 +11,15 @@ func test_training_und_zurueck() -> void:
 	_taste(KEY_E)
 	pruefe(await warte_bis(func() -> bool: return (_teil("Ausruestung") as Control).visible, 60) and not (_teil("Spielseite") as Control).visible, "E blättert zur Ausrüstung")
 	var waffe: int = Einstellungen.startwaffe
-	(_teil("Ausruestung") as Ausruestung).waehle(1)
+	var vorher: Array[String] = [Einstellungen.hauptwaffe, Einstellungen.pistole]
+	_taste(KEY_B)
+	pruefe(await warte_bis(func() -> bool: return (_shopteil("Shopfenster") as Control).visible, 60), "B öffnet den Shop")
+	(_shopteil("Dreischlag") as Button).pressed.emit()
+	(_shopteil("Donnerhahn") as Button).pressed.emit()
+	pruefe((_shopteil("Dreischlag") as Button).disabled and not (_shopteil("Grenzer") as Button).disabled, "die gewählte Ware ist dabei, die alte wieder zu haben")
+	_taste(KEY_B)
+	pruefe(await warte_bis(func() -> bool: return not (_shopteil("Shopfenster") as Control).visible, 60), "B schließt ihn wieder")
+	(_teil("Ausruestung") as Ausruestung).waehle_waffe(1)
 	_taste(KEY_E)
 	pruefe(await warte_bis(func() -> bool: return (_teil("Karriere") as Control).visible, 60), "noch einmal zur Karriere")
 	_knopf("ReiterSpielen").pressed.emit()
@@ -21,7 +29,7 @@ func test_training_und_zurueck() -> void:
 	var offen: Runde = baum.current_scene as Runde
 	if offen != null:
 		pruefe(offen.leben == 100 and offen.karte.name == "Calvarienberg", "mit 100 Leben auf der ersten Karte")
-		pruefe(offen.spieler.waffen.platz == 1, "mit der gewählten Waffe in der Hand")
+		pruefe(offen.spieler.waffen.platz == 1 and offen.spieler.waffen.traegt == [4, 5, Waffenregel.MESSER], "mit den Waffen aus dem Shop, die Pistole in der Hand")
 		pruefe(await warte_bis(func() -> bool: return not Weltensprung.visible, 300), "der Ladebildschirm öffnet sich")
 		druecke(&"ui_cancel", true)
 		await takte(3)
@@ -31,6 +39,8 @@ func test_training_und_zurueck() -> void:
 	pruefe(await warte_bis(_im_lager), "zurück im Lager")
 	pruefe(Sitzung.server_pid < 0, "der Server im Hintergrund ist beendet")
 	Einstellungen.startwaffe = waffe
+	Einstellungen.hauptwaffe = vorher[0]
+	Einstellungen.pistole = vorher[1]
 	Einstellungen.speichere()
 	await _raeume_auf()
 
@@ -80,7 +90,7 @@ func test_bilanz() -> void:
 	Bilanz.werte.clear()
 	Bilanz.zaehle_schuss({"kopf": false})
 	Bilanz.zaehle_schuss({"kopf": true, "ziel": 3, "umgefallen": true})
-	Bilanz.zaehle_schuss({"kopf": true, "opfer": 2, "umgefallen": true})
+	Bilanz.zaehle_schuss({"kopf": true, "opfer": 2, "umgefallen": true, "weitere": [{"opfer": 3, "umgefallen": true}, {"ziel": 1, "umgefallen": true}, {"opfer": 4}]})
 	Bilanz.zaehle_schuss({"kopf": false, "opfer": 2, "geschuetzt": true})
 	Bilanz.zaehle(&"sekunden", 3720)
 	Bilanz.speichere(pfad)
@@ -88,7 +98,7 @@ func test_bilanz() -> void:
 	Bilanz.lade(pfad)
 	DirAccess.remove_absolute(pfad)
 	pruefe(Bilanz.werte.schuesse == 4 and Bilanz.werte.treffer == 1, "nur echte Gegner zählen als Treffer")
-	pruefe(Bilanz.werte.abschuesse == 1 and Bilanz.werte.kopftreffer == 1 and Bilanz.werte.runden == 0, "gespeichert und gelesen")
+	pruefe(Bilanz.werte.abschuesse == 2 and Bilanz.werte.kopftreffer == 1 and Bilanz.werte.runden == 0, "gespeichert und gelesen")
 	pruefe(is_equal_approx(Bilanz.anteil(&"treffer", &"schuesse"), 0.25) and Bilanz.anteil(&"siege", &"runden") == 0.0, "Anteile ohne Teilen durch null")
 	pruefe(Bilanz.spielzeit() == "1 h 02 min", Bilanz.spielzeit())
 	Bilanz.werte = vorher
@@ -125,6 +135,10 @@ func _teil(name_teil: String) -> Node:
 
 func _knopf(name_knopf: String, wo: Node = get_tree().current_scene) -> Button:
 	return wo.get_node("%" + name_knopf)
+
+
+func _shopteil(name_teil: String) -> Node:
+	return get_tree().current_scene.find_child(name_teil, true, false)
 
 
 func _taste(taste: Key) -> void:

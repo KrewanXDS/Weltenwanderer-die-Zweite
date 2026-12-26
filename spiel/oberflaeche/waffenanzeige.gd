@@ -47,7 +47,7 @@ func zeige(waffen: Waffenregel) -> void:
 			continue
 		(_uebrige[i].get_child(1) as TextureRect).texture = Waffensymbole.bild(Waffenregel.WAFFEN[waffen.traegt[i]].kennung)
 		var anzahl: Label = _uebrige[i].get_child(2)
-		anzahl.text = str(waffen.magazine[i])
+		anzahl.text = "" if Waffenregel.WAFFEN[waffen.traegt[i]].ist_nahkampf() else str(waffen.magazine[i])
 		anzahl.modulate = Anzeigestil.LEER if waffen.magazine[i] == 0 else Color.WHITE
 	var waffe: Waffendaten = waffen.waffe()
 	_hand_bild.texture = Waffensymbole.bild(waffe.kennung)
@@ -56,6 +56,9 @@ func zeige(waffen: Waffenregel) -> void:
 	_magazin.text = str(waffen.magazine[waffen.platz])
 	_magazin.modulate = farbe_fuer(waffen.magazine[waffen.platz], waffe.magazin)
 	_vorrat.text = "∞" if waffen.vorrat_endlos else str(waffen.vorraete[waffen.platz])
+	if waffe.ist_nahkampf():
+		_magazin.text = ""
+		_vorrat.text = ""
 
 
 ## Höchstens ein Viertel im Magazin ist knapp

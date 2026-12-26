@@ -78,6 +78,13 @@ func verlasse_runde() -> void:
 	_guthaben = 2.0
 
 
+## Nummern nach Waffenregel.WAFFEN. Gilt ab dem nächsten Einstieg.
+func waehle_waffen(haupt: Variant, pistole: Variant, platz: Variant) -> void:
+	if Warenliste.ist_erlaubt(haupt, pistole):
+		traegt = [haupt, pistole]
+	waehle_waffe(platz)
+
+
 func waehle_waffe(platz: Variant) -> void:
 	if platz is int and platz >= 0 and platz < traegt.size():
 		waffe = platz

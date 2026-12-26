@@ -29,12 +29,19 @@ static func zaehle(name: StringName, um: int = 1) -> void:
 
 
 ## Ergebnis eines eigenen Schusses, wie ihn der Server meldet. Scheiben zählen nicht als Treffer.
+## Mit dem Messer zählen nur die Abschüsse, die Trefferquote gehört den Schusswaffen.
 static func zaehle_schuss(schuss: Dictionary) -> void:
+	if schuss.has("ruecken"):
+		zaehle(&"abschuesse", int(schuss.has("opfer") and schuss.has("umgefallen")))
+		return
 	zaehle(&"schuesse")
 	if schuss.has("opfer") and not schuss.has("geschuetzt"):
 		zaehle(&"treffer")
 		zaehle(&"kopftreffer", int(schuss.kopf))
 		zaehle(&"abschuesse", int(schuss.has("umgefallen")))
+	# Schrot kann mehrere auf einmal ausschalten
+	for treffer: Dictionary in schuss.get("weitere", []):
+		zaehle(&"abschuesse", int(treffer.has("opfer") and treffer.has("umgefallen")))
 
 
 static func anteil(teil: StringName, ganzes: StringName) -> float:

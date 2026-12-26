@@ -4,6 +4,7 @@ extends Testfall
 const NAMEN: Array[StringName] = [
 	&"grenzer", &"stechling", &"schritt", &"schritt_fremd", &"landung", &"schaden", &"stahl", &"klapp_treffer", &"klapp_faellt", &"klapp_steht",
 	&"treffer_leben", &"treffer_kopf", &"treffer_kill", &"tuer_auf", &"tuer_zu", &"knopf", &"knopf_gross", &"knopf_drauf",
+	&"messer_hieb", &"messer_stich", &"messer_treffer", &"messer_wand", &"messer_ziehen",
 ]
 ## Klänge, die sich schnell wiederholen, brauchen mehrere Fassungen
 const WECHSELND: Array[StringName] = [&"grenzer", &"stechling", &"schritt", &"schritt_fremd", &"schaden", &"treffer_leben"]
@@ -19,11 +20,15 @@ func test_alle_klaenge_sind_da() -> void:
 func test_nachladen_klingt_je_waffe_eigen() -> void:
 	for nr: int in range(Waffenregel.WAFFEN.size()).filter(Waffenmodell.gibt_es):
 		var waffe: Waffendaten = Waffenregel.WAFFEN[nr]
+		if waffe.ist_nahkampf():
+			continue
 		for taktisch: bool in [true, false]:
 			var liste: Dictionary[float, StringName] = Ladeplan.fuer(waffe, taktisch).klaenge()
 			pruefe(not liste.is_empty(), "%s lädt lautlos" % waffe.anzeigename)
 			for punkt: float in liste:
 				pruefe(not Klang._suche(liste[punkt]).is_empty(), "%s: %s fehlt" % [waffe.anzeigename, liste[punkt]])
+		var durchladen: StringName = Bauart.von(waffe.kennung).verschluss_klang
+		pruefe(durchladen.is_empty() or not Klang._suche(durchladen).is_empty(), "%s: %s fehlt" % [waffe.anzeigename, durchladen])
 		pruefe(Klang._suche(waffe.kennung).size() >= 2, "%s braucht mehrere Schussklänge" % waffe.anzeigename)
 	pruefe(Ladeplan.fuer(Waffenregel.WAFFEN[0], false).klaenge().values() != Ladeplan.fuer(Waffenregel.WAFFEN[3], false).klaenge().values(), "P9 und AR-556 klingen verschieden")
 
@@ -60,7 +65,10 @@ func test_nur_stahl_und_klappscheibe_klingen_beim_einschlag() -> void:
 	add_child(karte)
 	for fall: Array in [["Papier10", 0], ["Stahl15", 1], ["Klapp10", 1]]:
 		var ziel: Ziel = karte.get_node("Ziele/" + str(fall[0]))
-		wirkung.zeige_schuss({"ort": Vector3(0, 0, -5), "normale": Vector3.BACK, "koerper": ziel.koerper[0]}, Vector3.ZERO)
+		# Zwei Schrotkörner auf demselben Ziel klingen nur einmal
+		var korn: Dictionary = {"ort": Vector3(0, 0, -5), "normale": Vector3.BACK, "koerper": ziel.koerper[0]}
+		var strahlen: Array[Dictionary] = [korn, korn]
+		wirkung.zeige_schuss(strahlen, Vector3.ZERO)
 		var klaenge: Array[Node] = wirkung.find_children("*", "AudioStreamPlayer3D", true, false)
 		pruefe(klaenge.size() == fall[1], "%s: %d Klänge" % [fall[0], klaenge.size()])
 		for k: Node in klaenge:

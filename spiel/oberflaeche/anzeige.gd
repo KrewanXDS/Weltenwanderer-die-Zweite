@@ -23,6 +23,7 @@ var _ausgeschieden: bool = false
 
 @onready var fadenkreuz: Fadenkreuz = %Fadenkreuz
 @onready var schaden: Schadensanzeige = %Schaden
+@onready var _fernrohr: Fernrohr = %Fernrohr
 @onready var _spielfeld: Control = %Spielfeld
 @onready var _waffen: Waffenanzeige = %Waffen
 @onready var _laden: Ladeanzeige = %Laden
@@ -155,6 +156,8 @@ func bild(dt: float, runde: Runde) -> void:
 	_waffen.visible = eigenes
 	_verlauf.visible = not vorbei
 	_aus.visible = _ausgeschieden and not schaut
+	_fernrohr.visible = eigenes and not _ausgeschieden and wer.ansicht.durchs_fernrohr()
+	fadenkreuz.im_fernrohr = _fernrohr.visible
 	fadenkreuz.visible = not _ausgeschieden and not vorbei
 	_waffen.zeige(wer.spieler.waffen)
 	_laden.visible = not _ausgeschieden and not vorbei

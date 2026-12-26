@@ -1,10 +1,11 @@
-"""Waffenmodelle P9 (stechling) und AR-556 (grenzer).
+"""Waffenmodelle P9 (stechling) und AR-556 (grenzer), dazu gemeinsame Baugruppen. Die übrigen stehen je in waffe_<kennung>.py.
 
-Aufruf:  python3 modelle/skripte/waffen.py [stechling] [grenzer] [--textur=2048]
+Aufruf:  python3 modelle/skripte/waffen.py [Kennung …] [--textur=2048]
 Maße und Formen stammen aus src/weapons/waffen.js des alten Spiels (eigener Entwurf, MIT).
 Ursprung = oberes Griffende, Lauf nach -Z. Untergruppen: magazin, schlitten, verschluss, abzug.
 Marker: muendung, visier, auswurf.
 """
+import importlib
 import math
 import os
 import sys
@@ -99,7 +100,7 @@ def klappvisier(K, v, y, vorn=False):
         K.kasten("stahl", 0, y + 8.1, v - 4 + i * 3, 12, 0.8, 1.2, fase=0.2)
 
 
-def magazin(K, v0, v1, y0, y1, b, kruemm=0.0, rippen=5, schacht=-30, neig=0.0):
+def magazin(K, v0, v1, y0, y1, b, kruemm=0.0, rippen=5, schacht=-30, neig=0.0, stoff="poly"):
     """Stangenmagazin mit Rippen als eigene Gruppe."""
     n, vm, h, W = 12, (v0 + v1) / 2, (v1 - v0) / 2, math.radians
 
@@ -116,16 +117,16 @@ def magazin(K, v0, v1, y0, y1, b, kruemm=0.0, rippen=5, schacht=-30, neig=0.0):
         return a + c[::-1]
 
     def bau():
-        K.platte("poly", rand(0), b, fase=1.6)
+        K.platte(stoff, rand(0), b, fase=1.6)
         ks = min(0.42, (y0 - schacht + 9) / (y0 - y1))
         for i in range(rippen):
             k0 = ks + 0.06 + (0.86 - ks) * i / rippen
             K.platte("poly", rand(0.9, k0, k0 + (0.86 - ks) / rippen * 0.52), b + 1.7, fase=0.8)
-        K.platte("poly", rand(-h * 0.62, ks, 0.93), b + 2.4, fase=0.8)
+        K.platte(stoff, rand(-h * 0.62, ks, 0.93), b + 2.4, fase=0.8)
         ve, ye, we = an(1)
 
         def boden():
-            K.platte("poly", [(-h - 3, -4, 2), (h + 4, -4, 3), (h + 4, 4, 1.5), (-h - 3, 4, 1.5)], b + 5, fase=1.4)
+            K.platte(stoff, [(-h - 3, -4, 2), (h + 4, -4, 3), (h + 4, 4, 1.5), (-h - 3, 4, 1.5)], b + 5, fase=1.4)
             K.kasten("stahl", 0, -4, -2, 7, 1.2, 12, fase=0.3)
         K.lage(boden, y=ye, v=ve, rx=we)
         va, ya, wa = an(0)
@@ -325,6 +326,13 @@ def grenzer():
     return K
 
 
+def modell(kennung):
+    """Baut die Werkbank einer Waffe, egal in welcher Datei sie steht."""
+    if kennung in globals():
+        return globals()[kennung]()
+    return getattr(importlib.import_module(f"waffe_{kennung}"), kennung)()
+
+
 if __name__ == "__main__":
     textur = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--textur=")), 2048)
     proben = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--proben=")), 6)
@@ -332,4 +340,4 @@ if __name__ == "__main__":
     namen = [a for a in sys.argv[1:] if not a.startswith("--")] or ["stechling", "grenzer"]
     for name in namen:
         leeren()
-        {"stechling": stechling, "grenzer": grenzer}[name]().fertig(name, os.path.abspath(f"{ziel}/{name}.glb"), textur=textur, proben=proben)
+        modell(name).fertig(name, os.path.abspath(f"{ziel}/{name}.glb"), textur=textur, proben=proben)

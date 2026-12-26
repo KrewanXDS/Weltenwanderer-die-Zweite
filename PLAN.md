@@ -174,11 +174,12 @@ Eine Karte aus dem alten Spiel neu bauen (Beispiel Calvarienberg, braucht das al
 
 - Jede Waffe ist eine Datei in `regeln/waffen/`, zum Beispiel `grenzer.tres` für das AR-556. Die Kennungen bleiben wie im alten Spiel.
 - `Waffenregel.WAFFEN` listet alle Waffen. Ihre Nummer dort steht in Lagen und Nachrichten, neue kommen deshalb ans Ende. Jeder trägt zwei davon (`traegt`), Magazin und Vorrat zählen je Platz.
+- Das Messer liegt bei jedem zusätzlich auf Platz 3. Es schießt nicht: `Waffenregel.klinge` sagt je Takt, ob es ausholt oder trifft, `server/nahkampf.gd` rechnet den Treffer. Die Zahlen von Hieb und Stich stehen in `messer.tres`.
 - Eine Waffe erscheint im Spiel, sobald es ihr Modell gibt. Dazu gehören: `assets/modelle/waffen/<kennung>.glb` mit Händen (auch die der Figur), `waffen/bauarten/<kennung>.tres` (wie sie in der Hand liegt), mehrere Schussklänge `<kennung>_1.wav` und so weiter und ein Ablauf zum Nachladen in `waffen/ladeplaene/<ladeart>.gd`.
 - **Drei getrennte Teile:** Die *Regel* (Pause, Magazin, Nachladen, Streuung) läuft auf Server und Client. Der *Treffer* läuft nur auf dem Server. Die *Ansicht* (Hände, Mündungsfeuer, Hülsen, Klang) läuft nur beim Spieler.
 - Modelle entstehen in Blender im echten Maß. Magazin, Schlitten und Abzug sind eigene Teile, damit das Nachladen glaubwürdig aussieht.
 - Klänge kommen aus den alten CC0-Aufnahmen, nah und fern getrennt.
-- Reihenfolge: AR-556 und P9 in Stufe 2, die übrigen acht und das Messer in den Stufen 7 und 8.
+- Reihenfolge: AR-556 und P9 in Stufe 2, MPK-9, Model 87, .44 Magnum und SxS 12 in Stufe 7, die übrigen vier und das Messer in den Stufen 7 und 8.
 
 ## 8. Bots
 
@@ -188,7 +189,7 @@ Ein Bot ist auf dem Server ein Spieler, dessen Eingaben nicht aus dem Netz komme
 2. **Entscheiden:** angreifen, Deckung suchen, zurückziehen, Ziel des Modus verfolgen. Die Persönlichkeit gewichtet das.
 3. **Handeln:** Weg über die Navigation, mit begrenztem Tempo drehen, mit Fehlwinkel zielen, abdrücken.
 
-In Stufe 5 sind die Bots noch einfach, in Stufe 6 kommen drei Persönlichkeiten dazu: stürmisch, taktisch und vorsichtig. Zehn Teilnehmer sind dort das Maß. Für das Battle Royale sind 100 das Ziel. Wir messen vor Stufe 11, wie viele Bots ein normaler Rechner trägt. In einem Probelauf brauchten 90 bewegte Körper auf leerer Fläche etwa 1,7 ms je Takt, das Denken und die Sichtprüfung kommen noch dazu. Auf dem Calvarienberg brauchen zehn Bots mit allem etwa 2 ms je Takt.
+In `spiel/bots/`: `botsinne.gd` nimmt wahr, `bottaktik.gd` entscheidet im Gefecht, `botdeckung.gd` findet Deckung mit Sichtstrahlen auf dem Wegenetz, `botweg.gd` führt, `bot.gd` macht daraus Eingaben. Neue Karten brauchen für die Deckung keine Angaben. Die drei Charaktere stürmisch, taktisch und vorsichtig stehen in `spiel/regeln/bots/`. Zehn Teilnehmer sind dort das Maß. Für das Battle Royale sind 100 das Ziel. Wir messen vor Stufe 11, wie viele Bots ein normaler Rechner trägt. In einem Probelauf brauchten 90 bewegte Körper auf leerer Fläche etwa 1,7 ms je Takt, das Denken und die Sichtprüfung kommen noch dazu. Auf dem Calvarienberg brauchen zehn Bots mit allem etwa 2 ms je Takt.
 
 Für die Fehlersuche spielt `tests/botrunde.tscn` eine Runde nur mit Bots im Zeitraffer und meldet, wer wo hängen bleibt.
 
@@ -213,14 +214,14 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 | 5 | Calvarienberg, Team-Deathmatch 5 gegen 5, einfache Bots | erledigt, `tests/test_bots.gd` spielt eine ganze Runde im Zeitraffer |
 | 6 | kluge Bots, Rundenanzeige, Auswertung, Zuschauen | eine Runde allein gegen Bots Spaß macht |
 | 7 | MPK-9, Model 87, .44 Magnum, Messer, Deathmatch | jede Waffe Modell, Klang, Animation und Test hat |
-| 8 | übrige fünf Waffen, Ausrüstungen, Gungame | alle zehn Waffen gleich gut sind |
+| 8 | übrige fünf Waffen und Shop (fertig), Gungame | alle zehn Waffen gleich gut sind |
 | 9 | Sprengsatz mit Kaufphase, Rauch und Markierungen | eine ganze Partie bis sieben Siege läuft |
 | 10 | Fortschritt, Reisepass, zweite kleine Karte, Abstimmung | es sich lohnt, noch eine Runde zu spielen |
 | 11 | Battle Royale mit Absprung, Beute und Zone | eine Runde flüssig läuft |
 | 12 | Rüstung, Aufsätze, Inventar, Aufträge, Händler | zwischen Landung und Finale kein Leerlauf entsteht |
 | danach | Gadgets, Fahrzeuge, Zombies, weitere Modi | wird einzeln geplant |
 
-**Hauptmenü und Lobby:** Vorlage ist das Lager aus Version 3.0 (`src/ui/basislager.js`, `lagerKamera.js`, `spielarten.js`, `lobby.js`). Die Figur steht in der Mitte, dahinter das Portal mit dem Bild der gewählten Karte. Zu jedem Reiter fährt die Kamera an einen Ort: Spielen (Portal), Ausrüstung (Werkbank), Karriere (Tisch am Feuer). Einen Shop gibt es nicht. Freunde stehen mit im Lager. Der Rundenstart führt durch das Portal, das zugleich Ladebildschirm ist.
+**Hauptmenü und Lobby:** Vorlage ist das Lager aus Version 3.0 (`src/ui/basislager.js`, `lagerKamera.js`, `spielarten.js`, `lobby.js`). Die Figur steht in der Mitte, dahinter das Portal mit dem Bild der gewählten Karte. Zu jedem Reiter fährt die Kamera an einen Ort: Spielen (Portal), Ausrüstung (Werkbank), Karriere (Tisch am Feuer). Der Shop liegt als Fenster darüber und lässt sich mit B auch in der Runde öffnen. Freunde stehen mit im Lager. Der Rundenstart führt durch das Portal, das zugleich Ladebildschirm ist.
 
 **Anzeige in der Runde:** Vorlage ist `src/ui/hud.js`, `hud.css` und `modusHud.js` aus Version 3.0. Jeder Teil hat in `oberflaeche/` eine eigene Datei: `lebensanzeige`, `waffenanzeige`, `ladeanzeige`, `rundenstand`, `abschussliste`, `punktetabelle`, `kompass` und `minikarte`. Schriften und Farben kommen aus `anzeigestil.gd`, die Umrisse der Waffen aus `waffensymbole.gd`. `anzeige.gd` setzt sie nur zusammen. Rundenstand und Tabelle lesen Teams und Ziel aus der Spielart, neue Spielarten brauchen dort nichts.
 

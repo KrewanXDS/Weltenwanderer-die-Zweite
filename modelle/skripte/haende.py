@@ -1,13 +1,16 @@
 """Behandschuhte Hände, passend um P9 (stechling) und AR-556 (grenzer) gelegt.
 
-Aufruf:  python3 modelle/skripte/haende.py [stechling] [grenzer] [--textur=2048]
+Aufruf:  python3 modelle/skripte/haende.py [stechling] [grenzer] [dreischlag …] [--textur=2048]
+Waffen mit eigener Datei waffe_<kennung>.py bringen ihre Maße dort als HAND mit.
 Die Form entsteht aus einer Abstandsfunktion (Maße nach src/game/haende.js des alten Spiels, MIT).
 Die Finger schließen sich so weit, bis sie die Waffe berühren. Ergebnis je Waffe: haende_<kennung>.glb
-mit den Objekten `rechts` und `links` im Raum der Waffe (Lauf nach -Z).
+mit den Objekten `rechts` und `links` im Raum der Waffe (Lauf nach -Z). Mit patrone=True in HAND kommt `links_patrone`
+dazu: dieselbe Hand am selben Ort, die Finger halten aber eine lose Patrone.
 Mit --figur entstehen dieselben Hände gröber und ohne Ärmel für die Spielfigur: figurhaende_<kennung>.glb,
 dazu die Marken `gelenk_rechts` und `gelenk_links` (Handgelenk, -Z zeigt zu den Fingern).
 Gerechnet wird in Metern mit y oben und z nach hinten, wie in Godot.
 """
+import importlib
 import math
 import os
 import sys
@@ -32,6 +35,10 @@ FINGER = [
 ]
 DAUMEN = dict(o=(-0.021, -0.007, -0.018), l=(0.046, 0.034, 0.0255), r=(0.0155, 0.0128, 0.0114, 0.0092))
 RASTER = 0.0015
+ABSEITS = 3.0
+MIT_PATRONE = "links_patrone"
+# Fingerspitzen und Daumen treffen sich, wie beim Halten einer Patrone
+ZANGE = [[0.0, 0.55, 0.75, 0.3], [0, 0.62, 0.8, 0.35], [-0.02, 0.75, 0.9, 0.4], [-0.05, 0.85, 1.0, 0.5], [0, 0.45, 0.35, 0.4]]
 
 
 def richtung(finger, flaeche):
@@ -335,14 +342,32 @@ def netzbaum(K, ohne=()):
     return BVHTree.FromPolygons(P, F)
 
 
+def eigene(name):
+    """Datei waffe_<kennung>.py, wenn die Waffe eine hat."""
+    datei = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"waffe_{name}.py")
+    return importlib.import_module(f"waffe_{name}") if os.path.exists(datei) else None
+
+
+def handmasse(name):
+    """Lage der Hände: Neigung des Griffs, Fingergrundgelenk, Abzug, linke Hand am Vorderschaft.
+    kurz = Faustfeuerwaffe, die linke Hand liegt um die rechte."""
+    masse = {
+        "stechling": dict(kurz=True, neig=0.28, kn=0.004, hoch=-0.040, abzug=(0.002, -0.021, -0.053), ellbogen=((0.18, -0.45, 0.20), (-0.25, -0.45, 0.10)), bogen=0.18),
+        "grenzer": dict(neig=0.42),
+    }
+    lang = dict(kurz=False, patrone=False, kn=0.010, hoch=-0.043, abzug=(0.002, -0.014, -0.046), vorn=(-0.016, -0.004, -0.295),
+                ellbogen=((0.20, -0.26, 0.33), (-0.17, -0.34, 0.02)), bogen=0.35)
+    return lang | (masse[name] if name in masse else eigene(name).HAND)
+
+
 def haltungen(name, K):
+    m = handmasse(name)
     baum = netzbaum(K)
     ohne_abzug = netzbaum(K, ("abzug",))
     # Rechte Hand am Griff: Grundgelenk des Mittelfingers rechts vorn am Griff
-    neig = {"stechling": 0.28, "grenzer": 0.42}[name]
-    kn = {"stechling": 0.004, "grenzer": 0.010}[name]
+    neig, kn = m["neig"], m["kn"]
     R = richtung((0.36, -neig * 0.55 - 0.02, -0.93), (-0.93, 0.05, -0.36))
-    ort = Vector((0.038, {"stechling": -0.040, "grenzer": -0.043}[name], kn)) - R @ Vector((-0.0095, 0.003, -0.0955))
+    ort = Vector((0.038, m["hoch"], kn)) - R @ Vector((-0.0095, 0.003, -0.0955))
     r = Haltung(1, R, ort, [[0.06, 0.1, 0.1, 0.1], [0, 0.3, 0.3, 0.15], [-0.03, 0.3, 0.3, 0.15], [-0.07, 0.3, 0.3, 0.15], [-0.1, 0.0, 0.05, 0.05]])
     # So weit zur Waffe schieben, bis die Handfläche anliegt
     for _ in range(40):
@@ -351,10 +376,9 @@ def haltungen(name, K):
             break
         r.ort += R @ Vector((0, -0.001, 0))
     greife(r, ohne_abzug, (1, 2, 3, 4))
-    abzug = {"stechling": (0.002, -0.021, -0.053), "grenzer": (0.002, -0.014, -0.046)}[name]
-    zeige(r, 0, abzug)
+    zeige(r, 0, m["abzug"])
     # Linke Hand: Pistole um die rechte Hand, Gewehr unter den Handschutz
-    if name == "stechling":
+    if m["kurz"]:
         R = richtung((0.52, -0.42, -0.74), (0.8, 0.1, 0.5))
         l = Haltung(-1, R, Vector((-0.050, -0.062, kn)) - R @ Vector((0, 0, -0.055)), [[0.03, 0.4, 0.35, 0.15], [0, 0.4, 0.35, 0.15], [-0.03, 0.4, 0.35, 0.15], [-0.06, 0.4, 0.35, 0.15], [0.1, 0, 0.05, 0.05]])
         V, F = [], []
@@ -368,7 +392,7 @@ def haltungen(name, K):
         schub = Vector((1, 0, -0.15)).normalized()
     else:
         R = richtung((0.46, 0.20, -0.86), (0.55, 0.83, 0.05))
-        l = Haltung(-1, R, Vector((-0.016, -0.004, -0.295)) - R @ Vector((0, 0, -0.055)), [[0.03, 0.25, 0.3, 0.15], [0, 0.25, 0.3, 0.15], [-0.03, 0.25, 0.3, 0.15], [-0.07, 0.25, 0.3, 0.15], [0.15, 0, 0.05, 0.05]])
+        l = Haltung(-1, R, Vector(m["vorn"]) - R @ Vector((0, 0, -0.055)), [[0.03, 0.25, 0.3, 0.15], [0, 0.25, 0.3, 0.15], [-0.03, 0.25, 0.3, 0.15], [-0.07, 0.25, 0.3, 0.15], [0.15, 0, 0.05, 0.05]])
         ziel, schub = baum, Vector((0.25, 1, 0)).normalized()
     for _ in range(60):
         nah = min(ziel.find_nearest(l.welt(Vector((-p[0], p[1], p[2]))))[3] for p in ((-0.02, 0, -0.07), (0.0, 0, -0.06), (0.02, 0, -0.05), (-0.025, -0.006, -0.04), (0, 0, -0.03)))
@@ -379,46 +403,66 @@ def haltungen(name, K):
     return r, l
 
 
-def marke(name, h):
-    """Leeres Objekt am Handgelenk, umgerechnet aus den Achsen von Godot."""
+def marke(name, h, ort=None):
+    """Leeres Objekt am Handgelenk oder an ort, umgerechnet aus den Achsen von Godot."""
     A = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
     o = bpy.data.objects.new(name, None)
-    o.matrix_world = Matrix.Translation(A @ h.ort) @ (A @ h.R @ A.transposed()).to_4x4()
+    o.matrix_world = Matrix.Translation(A @ Vector(ort or h.ort)) @ (A @ h.R @ A.transposed()).to_4x4()
     bpy.context.scene.collection.objects.link(o)
 
 
 def baue(name, textur, proben, ziel, figur=False):
     leeren()
-    K = getattr(waffen, name)()
+    K = getattr(eigene(name) or waffen, name)()
     r, l = haltungen(name, K)
-    ellbogen = {"stechling": ((0.18, -0.45, 0.20), (-0.25, -0.45, 0.10)), "grenzer": ((0.20, -0.26, 0.33), (-0.17, -0.34, 0.02))}[name]
+    ellbogen, bogen = (handmasse(name)[k] for k in ("ellbogen", "bogen"))
     # Zu starker Bogen hebt den Ärmel beim Zielen ins Bild
-    bogen = {"stechling": 0.18, "grenzer": 0.35}[name]
-    if figur:
-        R, L = (objekt(n, [baue_hand(h)], 0.045) for n, h in (("rechts", r), ("links", l)))
-    else:
-        R = objekt("rechts", [baue_hand(r), baue_aermel(r, ellbogen[0], bogen)])
-        L = objekt("links", [baue_hand(l), baue_aermel(l, ellbogen[1], bogen)])
-    # Beide zusammen auf eine UV-Karte backen und danach wieder trennen
-    for o, w in ((R, 0), (L, 1)):
+    haende = {"rechts": (r, ellbogen[0]), "links": (l, ellbogen[1])}
+    if handmasse(name)["patrone"] and not figur:
+        haende[MIT_PATRONE] = (Haltung(-1, l.R, l.ort, ZANGE), ellbogen[1])
+    schreibe(name, haende, bogen, textur, proben, ziel, figur)
+
+
+def schreibe(name, haende, bogen, textur, proben, ziel, figur=False, lose=False):
+    """Hände formen, backen und ausgeben. haende: Name -> (Haltung, Ort des Ellbogens)
+
+    Mit lose wird der Ärmel ein eigenes Teil „aermel“ mit den Marken gelenk und ellbogen, damit sich das
+    Handgelenk bewegen kann. Das geht nur mit einer Hand.
+    """
+    objekte = []
+    for n, (h, ellbogen) in haende.items():
+        if lose:
+            objekte += [objekt(n, [baue_hand(h)]), objekt("aermel", [baue_aermel(h, ellbogen, bogen)])]
+            continue
+        objekte.append(objekt(n, [baue_hand(h)], 0.045) if figur else objekt(n, [baue_hand(h), baue_aermel(h, ellbogen, bogen)]))
+        if n == MIT_PATRONE:
+            # Zum Backen liegt sie abseits, sonst verschatten sich die beiden linken Hände
+            objekte[-1].data.transform(Matrix.Translation((ABSEITS, 0, 0)))
+    # Alle zusammen auf eine UV-Karte backen und danach wieder trennen
+    for w, o in enumerate(objekte):
         a = o.data.attributes.new("seite", "INT", "FACE")
         a.data.foreach_set("value", [w] * len(o.data.polygons))
     bpy.ops.object.select_all(action="DESELECT")
-    L.select_set(True)
-    R.select_set(True)
-    bpy.context.view_layer.objects.active = R
-    bpy.ops.object.join()
-    auspacken(R, winkel=60, rand=0.003)
+    for o in objekte:
+        o.select_set(True)
+    ganz = objekte[0]
+    bpy.context.view_layer.objects.active = ganz
+    if len(objekte) > 1:
+        bpy.ops.object.join()
+    auspacken(ganz, winkel=60, rand=0.003)
     datei = f"figurhaende_{name}" if figur else f"haende_{name}"
-    backen(R, datei, textur, proben)
+    backen(ganz, datei, textur, proben)
     import bmesh
-    seite = np.empty(len(R.data.polygons), np.int32)
-    R.data.attributes["seite"].data.foreach_get("value", seite)
-    links = R.copy()
-    links.data = R.data.copy()
-    links.name = "links"
-    bpy.context.scene.collection.objects.link(links)
-    for o, w in ((R, 0), (links, 1)):
+    seite = np.empty(len(ganz.data.polygons), np.int32)
+    ganz.data.attributes["seite"].data.foreach_get("value", seite)
+    teile = [ganz]
+    for n in ["aermel"] if lose else list(haende)[1:]:
+        o = ganz.copy()
+        o.data = ganz.data.copy()
+        o.name = n
+        bpy.context.scene.collection.objects.link(o)
+        teile.append(o)
+    for w, o in enumerate(teile):
         bm = bmesh.new()
         bm.from_mesh(o.data)
         bm.faces.ensure_lookup_table()
@@ -428,10 +472,16 @@ def baue(name, textur, proben, ziel, figur=False):
         bm.free()
         for a in ("farbe", "werte", "mehr", "seite"):
             o.data.attributes.remove(o.data.attributes[a])
+        if o.name == MIT_PATRONE:
+            o.data.transform(Matrix.Translation((-ABSEITS, 0, 0)))
         print(o.name, len(o.data.polygons), "Dreiecke")
     if figur:
-        marke("gelenk_rechts", r)
-        marke("gelenk_links", l)
+        for n, (h, _) in haende.items():
+            marke("gelenk_" + n, h)
+    if lose:
+        h, ellbogen = next(iter(haende.values()))
+        marke("gelenk", h)
+        marke("ellbogen", h, ellbogen)
     ausgeben(os.path.abspath(f"{ziel}/{datei}.glb"))
 
 

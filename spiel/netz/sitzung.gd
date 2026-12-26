@@ -246,7 +246,7 @@ func _starte_eigenen(port: int, karte: String, weitere: Array, schluessel: Strin
 func _suche(adresse: String, port: int, hoechstens: float, schluessel: String = "") -> void:
 	_adresse = adresse
 	_port = port
-	_angaben = {"name": Einstellungen.spielername, "waffe": Einstellungen.startwaffe}
+	_angaben = {"name": Einstellungen.spielername, "waffen": Ausruestung.nummern(), "waffe": Einstellungen.startwaffe}
 	if not schluessel.is_empty():
 		_angaben.schluessel = schluessel
 	_wartet = hoechstens

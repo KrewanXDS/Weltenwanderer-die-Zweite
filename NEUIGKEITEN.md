@@ -8,6 +8,43 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Kompass:** Oben in der Mitte stehen die Himmelsrichtungen und deine Blickrichtung in Grad. Blaue Rauten zeigen, in welcher Richtung deine Freunde sind.
 - **Testhalle:** Dort gibt es nur den Kompass.
 
+## 26.12.2026: Vier große Waffen und ein Shop
+
+- **BR-7:** Battle Rifle mit Feuerstoß. Ein Druck auf den Abzug gibt drei Schüsse ab.
+- **LMG-249:** Leichtes Maschinengewehr mit Gurtkasten. Beim Nachladen klappt der Deckel auf, und der ganze Kasten wird getauscht. Das dauert, dafür schießt es lange.
+- **AWR .300:** Scharfschützengewehr mit echtem Fernrohrbild. Nach jedem Schuss lädt die rechte Hand von Hand durch. In den Einstellungen gibt es dafür einen eigenen Regler für die Maus.
+- **XM-E1:** Energiegewehr mit Zelle statt Magazin.
+- **Shop:** Mit B öffnest du im Lager und in der Runde ein Fenster mit allen zehn Waffen, gebaut wie der Shop im Sprengsatz-Modus des alten Weltenwanderers. Du nimmst eine Hauptwaffe und eine Pistole, alles ist frei. In einer laufenden Runde gilt die Wahl ab dem nächsten Einstieg, in der Testhalle sofort.
+- **Bots:** tragen jetzt auch verschiedene Waffen.
+- **Klang:** Die vier Waffen klingen beim Schießen und Nachladen genau wie im alten Weltenwanderer.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
+## 26.12.2026: Vier Waffen für die Nähe
+
+- **MPK-9, Model 87 Pumpgun, .44 Magnum und SxS 12 Doppelflinte:** Die vier Waffen aus dem alten Weltenwanderer sind fertig gebaut, mit denselben Werten, neuen Modellen und den Klängen von damals beim Schießen und Nachladen. Aussuchen kannst du sie im neuen Shop.
+- **Schrot:** Pumpgun und Doppelflinte verschießen 9 und 12 Körner auf einmal. Aus der Nähe ist das verheerend, auf Entfernung kaum noch zu spüren. Ein Schuss kann auch mehrere Gegner treffen.
+- **Nachladen:** Die Pumpgun lädt Patrone für Patrone, und du kannst jederzeit schießen, statt zu warten, bis sie voll ist. Beim Revolver klappt die Trommel heraus, bei der Doppelflinte kippen die Läufe.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
+## 26.12.2026: Messer
+
+- **Messer auf Taste 3:** Jeder trägt es zusätzlich zu seinen Waffen. Das Mausrad blättert jetzt durch alle drei Plätze.
+- **Linksklick: Hieb.** Schnell und breit, 55 Schaden, alle halbe Sekunde. Gedrückt halten schlägt weiter, abwechselnd von rechts und links.
+- **Rechtsklick: Stich.** Langsamer und genau, 100 Schaden. Das reicht bei vollem Leben für einen Treffer.
+- **Von hinten** schaltet jeder Treffer sofort aus.
+- **Schneller unterwegs:** Mit dem Messer in der Hand läufst du 20 % schneller.
+- **Auch Bots ziehen das Messer:** wenn du ihnen nah bist und ihr Magazin leer ist, wenn du ihnen den Rücken zudrehst oder wenn sie keine Munition mehr haben. Stürmische trauen sich oft, Vorsichtige selten. Für sie gelten dieselben Regeln, sie schlagen nur etwas langsamer zu.
+- **Klänge:** Hieb, Stich, Treffer, Wand und Ziehen klingen genau wie im alten Weltenwanderer.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
+## 26.12.2026: Kluge Bots
+
+- **Deckung:** Bots suchen im Gefecht Mauern, Möbel und Ecken, ducken sich dahinter, tauchen zum Schießen auf und laden unten nach.
+- **Rückzug:** Wer schwer getroffen ist, läuft hinter etwas Festes, erholt sich und kommt wieder.
+- **Gehör:** Sie hören Schüsse und Schritte, aber nur ungefähr woher. Sprinten verrät dich am weitesten, Schleichen hört niemand.
+- **Drei Charaktere:** Stürmische rücken vor, Taktische kommen gern von der Seite, Vorsichtige lauern und bleiben auf Abstand. Der Charakter gehört zum Namen: Hai Herbert stürmt immer, Frau Raureif ist immer vorsichtig. Jedes Team ist gemischt.
+- **Teamspiel:** Sieht ein Bot einen Gegner, wissen Bots aus seinem Team in der Nähe Bescheid und helfen. Auch deine Schüsse holen Hilfe.
+
 ## 26.12.2026: Deine Runde in Zahlen
 
 - **Auswertung:** Neben der Tabelle am Rundenende steht jetzt, was du geschafft hast: Abschüsse, Schaden, Trefferquote, Kopftreffer, weitester Abschuss, Weg zu Fuß, stärkste Waffe, Lieblingsgegner und härtester Gegner.

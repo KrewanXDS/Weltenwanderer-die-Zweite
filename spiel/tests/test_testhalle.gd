@@ -63,6 +63,48 @@ func test_klappscheibe_faellt_nach_fuenf_treffern_und_steht_wieder_auf() -> void
 	pruefe(kopf.get("kopf", false) and kopf.schaden == 48, "Kopf zählt doppelt: %s" % kopf)
 
 
+func test_schrot_zaehlt_zusammen() -> void:
+	await _takte(2)
+	_spieler.waffen = Waffenregel.new([8, 1])
+	var ziel: Ziel = _karte.get_node("Ziele/Klapp10")
+	_spieler.setze_an(Transform3D(Basis.IDENTITY, ziel.global_position + Vector3(0, 0, 1.6)))
+	_spieler.bewegung.zustand.am_boden = true
+	_spieler.blick = Basis.looking_at(_mitte(ziel) - _spieler.auge())
+	var schuss: Dictionary = Trefferrechnung.schiesse(_spieler, 1)
+	pruefe(schuss.get("ziel", -1) == ziel.kennung and schuss.schaden >= 100 and not schuss.has("weitere"), "Alle Körner auf einem Ziel: %s" % schuss)
+	pruefe(schuss.has("umgefallen") and not ziel.steht, "Die Doppelflinte räumt es mit einem Schuss ab")
+
+
+func test_schrot_trifft_mehrere() -> void:
+	_spieler.waffen = Waffenregel.new([1, 0])
+	_spieler.setze_an(Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.05)))
+	_spieler.bewegung.zustand.am_boden = true
+	await _takte(2)
+	var gegner: Array[Lage] = []
+	for i: int in 2:
+		var lage: Lage = Lage.new()
+		lage.nr = i + 2
+		lage.ort = Vector3(-0.33 + 0.66 * i, 0, -8.0)
+		gegner.append(lage)
+	_spieler.blick = Basis.looking_at(Vector3(0, 1.0, -8.0) - _spieler.auge())
+	var opfer: Dictionary[int, int] = {}
+	var schaden: int = 0
+	for nummer: int in 5:
+		_spieler.waffen.schussnummer = nummer
+		var strahlen: Array[Dictionary] = Trefferrechnung.finde(_spieler, 7, gegner)
+		var schuss: Dictionary = Trefferrechnung.werte_aus(_spieler, strahlen)
+		pruefe(strahlen.size() == 9, "neun Körner")
+		for treffer: Dictionary in [schuss] + schuss.get("weitere", []):
+			if treffer.has("opfer"):
+				opfer[treffer.opfer] = opfer.get(treffer.opfer, 0) + treffer.schaden
+				pruefe(treffer.schaden <= schuss.schaden, "Der am schwersten Getroffene steht vorn")
+		for strahl: Dictionary in strahlen:
+			if strahl.has("gegner"):
+				schaden += 22 if strahl.kopf else 11
+	pruefe(opfer.size() == 2, "beide bekommen etwas ab: %s" % opfer)
+	pruefe(opfer.values().reduce(func(a: int, b: int) -> int: return a + b, 0) == schaden, "Kein Korn geht verloren: %s, %d" % [opfer, schaden])
+
+
 func test_unbekannte_karte() -> void:
 	pruefe(Karte.lade("../start/start") == null, "fremde Pfade sind keine Karten")
 

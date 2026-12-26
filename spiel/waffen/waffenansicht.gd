@@ -4,6 +4,8 @@ extends Node3D
 ## die Regeln stehen in waffenregel.gd.
 
 signal klang(name: StringName)
+## Beim Nachladen fallen leere Hülsen heraus.
+signal huelsen_fallen(anzahl: int)
 
 ## Eigener Bildwinkel der Waffe, damit sie bei jedem Sichtfeld gleich aussieht
 const BILDWINKEL: float = 54.0
@@ -19,6 +21,7 @@ var _stuecke: Array[Waffenmodell] = []
 var _gezeigt: int = 0
 var _wechsel: float = 1.0
 var _plan: Ladeplan
+var _im_fernrohr: bool = false
 var _plan_k: float = 0.0
 var _laden: float = 0.0
 var _letzte_haltung: Transform3D = Transform3D.IDENTITY
@@ -34,6 +37,9 @@ var _sprint: float = 0.0
 var _anschlag: float = 0.0
 var _duck: float = 0.0
 var _seit_schuss: float = 9.0
+## Laufende Bewegung des Messers, siehe Messerbahn
+var _bahn: int = 0
+var _seit_hieb: float = 9.0
 var _zeit: float = 0.0
 var _gier_alt: float = 0.0
 var _nick_alt: float = 0.0
@@ -65,6 +71,11 @@ func ruest_aus(traegt: Array[int], platz: int) -> void:
 		for nr: int in traegt:
 			_baue(nr)
 	setze(platz)
+
+
+## Der Blick geht durch das Fernrohr. Beim Absetzen bleibt es noch einen Moment vor dem Auge.
+func durchs_fernrohr() -> bool:
+	return _im_fernrohr
 
 
 ## Bauart der Waffe, die gerade zu sehen ist
@@ -119,6 +130,13 @@ func schiesse(zielen: float) -> void:
 	_feuerlicht.light_energy = randf_range(2.2, 3.2)
 
 
+## Das Messer holt aus. bahn = HIEB_1, HIEB_2 oder STICH
+func schlage(bahn: int) -> void:
+	_bahn = bahn
+	_seit_hieb = 0.0
+	_sprint *= 0.2
+
+
 ## Mündung und Auswurf dort in der Welt, wo man sie durch den eigenen Bildwinkel der Waffe sieht.
 func ort_in_der_welt(marke: StringName) -> Vector3:
 	var kamera: Camera3D = get_parent()
@@ -136,20 +154,28 @@ func bild(dt: float, wer: Steuerung, anteil: float) -> void:
 	var z: Bewegungszustand = wer.spieler.bewegung.zustand
 	_zeit += dt
 	_seit_schuss += dt
+	_seit_hieb += dt
 	_fuehre_wechsel(dt, waffen.platz)
 	var s: Waffenmodell = _stuecke[_gezeigt]
 	var leer: bool = waffen.magazine[_gezeigt] == 0 and waffen.platz == _gezeigt
 	_fuehre_nachladen(dt, s, waffen, anteil)
 	_lege_traeger(dt, s, wer, z)
 	s.bewege_teile(_plan, _plan_k, leer, _seit_schuss)
+	if _plan == null:
+		s.loese_hand(_laden)
 	_feuer.visible = _seit_schuss < BLITZDAUER
 	_feuerlicht.visible = _feuer.visible
 	_setze_leuchtpunkt(s)
+	_im_fernrohr = s.waffe.fernrohr and waffen.platz == _gezeigt and (waffen.zielt or (_im_fernrohr and wer.sicht.zielen > 0.04))
+	_traeger.visible = not _im_fernrohr
 
 
 func _fuehre_wechsel(dt: float, platz: int) -> void:
 	if platz != _gezeigt and _wechsel >= SENKEN:
 		_wechsel = 0.0 if _wechsel >= SENKEN + HEBEN else SENKEN - clampf(_wechsel - SENKEN, 0.0, SENKEN)
+		_seit_hieb = 9.0
+		if _stuecke[platz].waffe.ist_nahkampf():
+			klang.emit(&"messer_ziehen")
 	_wechsel += dt
 	if platz != _gezeigt and _wechsel >= SENKEN:
 		setze(platz)
@@ -161,12 +187,18 @@ func _fuehre_nachladen(dt: float, s: Waffenmodell, waffen: Waffenregel, anteil: 
 		var takt: float = 1.0 / Engine.physics_ticks_per_second
 		var k: float = clampf(1.0 - (waffen.laden_rest - anteil * takt) / waffen.laden_dauer, 0.0, 1.0)
 		if _plan == null or k < _plan_k - 0.2:
+			var folge: bool = _plan != null
 			_plan = Ladeplan.fuer(s.waffe, waffen.magazine[_gezeigt] > 0)
+			_plan.folge = folge
 			_plan_k = 0.0
 		var liste: Dictionary[float, StringName] = _plan.klaenge()
 		for punkt: float in liste:
 			if punkt > _plan_k and punkt <= k:
 				klang.emit(liste[punkt])
+		var huelsen: Dictionary[float, int] = _plan.auswurf()
+		for punkt: float in huelsen:
+			if punkt > _plan_k and punkt <= k:
+				huelsen_fallen.emit(huelsen[punkt])
 		_plan_k = maxf(k, _plan_k)
 		_letzte_haltung = _plan.haltung(_plan_k)
 	else:
@@ -224,15 +256,30 @@ func _lege_traeger(dt: float, s: Waffenmodell, wer: Steuerung, z: Bewegungszusta
 	ort += Vector3(-0.03, 0.02, 0.03) * _anschlag * frei * (1.0 if s.art.gewehr else 0.6)
 	ort.y -= wechsel * 0.16
 
+	if s.waffe.ist_nahkampf():
+		var hieb: PackedVector3Array = Messerbahn.bei(_bahn, _seit_hieb)
+		dreh += Messerbahn.RUHE + hieb[0]
+		ort += hieb[1]
+		var hand: float = maxf(dreh.x, Messerbahn.HAND_HOECHSTENS)
+		s.kippe_waffe(dreh.x - hand)
+		dreh.x = hand
+
 	var basis_neu: Basis = Basis.from_euler(dreh)
 	if _laden > 0.001:
 		basis_neu *= Basis.IDENTITY.slerp(_letzte_haltung.basis.orthonormalized(), _laden)
 		ort += _letzte_haltung.origin * _laden
+	if not s.art.nach.is_empty() and _plan == null:
+		var danach: Transform3D = s.art.nachhaltung(_seit_schuss)
+		basis_neu *= Basis.IDENTITY.slerp(danach.basis, frei)
+		ort += danach.origin * frei
 	# Im Visier liegt der Visierpunkt genau auf der Blickachse, auch während der Rückstoß dreht
 	var im_visier: Vector3 = Vector3(0.0, 0.0, -s.art.auge) - basis_neu * s.marke(&"visier")
 	ort = ort.lerp(im_visier, ziel)
 	ort += basis_neu.z * zurueck * lerpf(1.0, 0.55, ziel)
 	_traeger.transform = Transform3D(basis_neu, ort)
+	if s.aermel != null:
+		var ellbogen: Vector3 = Transform3D(Basis.from_euler(Messerbahn.HANDRUHE), s.art.huefte) * s.marke(&"ellbogen")
+		s.richte_aermel(_traeger.transform.affine_inverse() * ellbogen, Messerbahn.KNICK_HOECHSTENS)
 
 
 ## Der rote Punkt scheint weit vor der Waffe zu liegen: Er wandert auf dem Glas mit dem Auge.

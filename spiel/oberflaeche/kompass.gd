@@ -63,7 +63,8 @@ func _draw() -> void:
 		var ort: Vector2 = Vector2(mitte + clampf(weg, -rand, rand) * je_grad, 30.0)
 		draw_colored_polygon(raute(ort, 6.5), Color(RAND, RAND.a * alpha))
 		draw_colored_polygon(raute(ort, 5.0), Color(Mitspieler.FREUND, alpha))
-	_schreibe(str(roundi(_kurs) % 360), mitte, 18, 1.0)
+	# Mit Gradzeichen, sonst liest sich die 0 im Norden wie ein O für Osten
+	_schreibe("%d°" % (roundi(_kurs) % 360), mitte, 18, 1.0)
 	_strich(mitte, 22.0, 25.0, licht, 2.0, 1.0)
 
 

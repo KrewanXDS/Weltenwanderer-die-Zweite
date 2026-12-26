@@ -97,7 +97,7 @@ func _ready() -> void:
 	Netz.spieler_gegangen.connect(_entferne)
 	Netz.eingaben_erhalten.connect(_merke_eingaben)
 	Netz.bereit_gemeldet.connect(_merke_bereit)
-	Netz.waffe_gewaehlt.connect(_merke_waffe)
+	Netz.waffen_gewaehlt.connect(_merke_waffen)
 	Netz.team_gewaehlt.connect(_merke_team)
 	Netz.runde_verlassen.connect(_lass_hinaus)
 	Netz.raum_gewaehlt.connect(_waehle_raum)
@@ -172,6 +172,10 @@ func _lebende_gegner(t: Teilnehmer) -> Array[Teilnehmer]:
 	return _drinnen().filter(func(a: Teilnehmer) -> bool: return a.lebt() and sind_gegner(a, t))
 
 
+func _lebende_freunde(t: Teilnehmer) -> Array[Teilnehmer]:
+	return _drinnen().filter(func(a: Teilnehmer) -> bool: return a != t and a.lebt() and not sind_gegner(a, t))
+
+
 ## Vor dem Startsignal stehen alle still.
 func _laeuft() -> bool:
 	return _phase != Phase.RUNDE or (_start >= 0 and _takt >= _start)
@@ -182,7 +186,7 @@ func _rechne(t: Teilnehmer, dt: float) -> void:
 	if t.bot == null:
 		eingaben = t.naechste()
 	elif _phase == Phase.RUNDE and _laeuft():
-		eingaben = [t.bot.denke(_takt, dt, _lebende_gegner(t))]
+		eingaben = [t.bot.denke(_takt, dt, _lebende_gegner(t), _lebende_freunde(t))]
 	else:
 		eingaben = [_stillstand(t)]
 	for e: Eingabe in eingaben:
@@ -193,6 +197,8 @@ func _rechne(t: Teilnehmer, dt: float) -> void:
 			_bediene_tuer(t)
 		if t.spieler.rechne(e, dt):
 			_schiesse(t, e.gesehen)
+		elif t.spieler.waffen.klinge != Waffenregel.Klinge.NICHTS:
+			_schlage(t, e.gesehen)
 	if _phase == Phase.RUNDE:
 		t.werte.gehe(t.spieler.bewegung.zustand.ort)
 
@@ -222,27 +228,61 @@ func _bediene_tuer(t: Teilnehmer) -> void:
 ## Durch das eigene Team gehen Schüsse hindurch.
 func _schiesse(t: Teilnehmer, gesehen: float) -> void:
 	t.schutz_bis = 0
+	var strahlen: Array[Dictionary] = Trefferrechnung.finde(t.spieler, t.startwert, _damalige_gegner(t, gesehen))
+	var schuss: Dictionary = Trefferrechnung.werte_aus(t.spieler, strahlen)
+	var treffer: Array = ([schuss] + schuss.get("weitere", [])).filter(func(s: Dictionary) -> bool: return s.has("opfer"))
+	# Vor dem Schaden zählen: Der letzte Abschuss beendet die Runde und verschickt die Zahlen
+	if _phase == Phase.RUNDE:
+		var zaehlen: Array = treffer.filter(func(s: Dictionary) -> bool: return _takt >= _mit_nr(s.opfer).schutz_bis)
+		t.werte.zaehle_schuss(schuss.waffe, not zaehlen.is_empty(), zaehlen.any(func(s: Dictionary) -> bool: return s.get("kopf", false)))
+	for einer: Dictionary in treffer:
+		_verletze(_mit_nr(einer.opfer), t, einer)
+	if t.bot == null:
+		Netz.sende_schuss(t.kennung, schuss)
+	var orte: PackedVector3Array = []
+	var am_koerper: int = 0
+	for i: int in strahlen.size():
+		orte.append(strahlen[i].ort)
+		am_koerper |= int(strahlen[i].has("gegner")) << i
+	for a: Teilnehmer in _menschen_drinnen():
+		if a != t:
+			Netz.sende_fremdschuss(a.kennung, t.nr, _takt, schuss.waffe, orte, am_koerper)
+	for b: Teilnehmer in _bots:
+		if b != t and b.lebt():
+			b.bot.sinne.hoere_schuss(t, sind_gegner(b, t))
+
+
+func _damalige_gegner(t: Teilnehmer, gesehen: float) -> Array[Lage]:
 	var damals: float = clampf(gesehen, _takt - HOECHSTENS_ZURUECK, _takt)
 	var gegner: Array[Lage] = []
 	for a: Teilnehmer in _lebende_gegner(t):
 		var lage: Lage = a.verlauf.bei(damals)
 		if lage != null and lage.hat(Lage.Merkmal.LEBT):
 			gegner.append(lage)
-	var schuss: Dictionary = Trefferrechnung.schiesse(t.spieler, t.startwert, gegner)
-	var opfer: Teilnehmer = _mit_nr(schuss.get("opfer", 0))
-	# Vor dem Schaden zählen: Der letzte Abschuss beendet die Runde und verschickt die Zahlen
-	if _phase == Phase.RUNDE:
-		t.werte.zaehle_schuss(schuss.waffe, opfer != null and _takt >= opfer.schutz_bis, schuss.get("kopf", false))
-	if opfer != null:
-		_verletze(opfer, t, schuss)
-	if t.bot == null:
-		Netz.sende_schuss(t.kennung, schuss)
+	return gegner
+
+
+## Das Messer holt aus oder trifft. Bots hören es nicht.
+func _schlage(t: Teilnehmer, gesehen: float) -> void:
+	t.schutz_bis = 0
+	var waffen: Waffenregel = t.spieler.waffen
+	if waffen.klinge == Waffenregel.Klinge.HOLT_AUS:
+		_melde_hieb(t, Messerbahn.von(waffen), t.spieler.auge())
+		return
+	var strahl: Dictionary = Nahkampf.finde(t.spieler, waffen.sticht, _damalige_gegner(t, gesehen))
+	var hieb: Dictionary = Nahkampf.werte_aus(t.spieler, waffen.sticht, strahl)
+	if hieb.has("opfer"):
+		_verletze(_mit_nr(hieb.opfer), t, hieb)
+	if not hieb.is_empty() and t.bot == null:
+		Netz.sende_schuss(t.kennung, hieb)
+	if strahl.has("normale"):
+		_melde_hieb(t, Messerbahn.TREFFER if strahl.has("gegner") else Messerbahn.WAND, strahl.ort)
+
+
+func _melde_hieb(t: Teilnehmer, was: int, ort: Vector3) -> void:
 	for a: Teilnehmer in _menschen_drinnen():
 		if a != t:
-			Netz.sende_fremdschuss(a.kennung, t.nr, _takt, schuss.waffe, schuss.ort, opfer != null)
-	for b: Teilnehmer in _bots:
-		if b.lebt() and sind_gegner(b, t):
-			b.bot.hoere(t.spieler.bewegung.zustand.ort)
+			Netz.sende_fremdhieb(a.kennung, t.nr, _takt, was, ort)
 
 
 ## Zieht den Schaden ab und ergänzt den Schuss um umgefallen, falls das Opfer ausscheidet.
@@ -263,7 +303,7 @@ func _verletze(opfer: Teilnehmer, taeter: Teilnehmer, schuss: Dictionary) -> voi
 	if opfer.bot == null:
 		Netz.sende_schaden(opfer.kennung, ceili(opfer.leben), schuss.schaden, taeter.spieler.auge())
 	else:
-		opfer.bot.spuere(taeter)
+		opfer.bot.sinne.spuere(taeter)
 	if opfer.lebt():
 		return
 	schuss.umgefallen = true
@@ -352,7 +392,9 @@ func _nimm_auf(kennung: int, angaben: Dictionary) -> void:
 	t.kennung = kennung
 	t.nr = _freie_nr()
 	t.name = _freier_name(Teilnehmer.saeubere_namen(angaben.get("name")))
-	t.waehle_waffe(angaben.get("waffe"))
+	var waffen: Variant = angaben.get("waffen")
+	if waffen is Array and waffen.size() == 2:
+		t.waehle_waffen(waffen[0], waffen[1], angaben.get("waffe"))
 	t.gastgeber = _allein or (not _schluessel.is_empty() and angaben.get("schluessel") is String and angaben.schluessel == _schluessel)
 	_teilnehmer[kennung] = t
 	Netz.sende_angenommen(kennung, t.nr, _raum())
@@ -432,8 +474,13 @@ func _pruefe_ob_alle_zurueck_wollen() -> void:
 		_kehre_ins_lager_zurueck()
 
 
-func _merke_waffe(kennung: int, platz: int) -> void:
-	_teilnehmer[kennung].waehle_waffe(platz)
+func _merke_waffen(kennung: int, haupt: int, pistole: int, platz: int) -> void:
+	var t: Teilnehmer = _teilnehmer[kennung]
+	var vorher: Array[int] = t.traegt
+	t.waehle_waffen(haupt, pistole, platz)
+	# Wo der Vorrat endlos ist, wird geübt. Da scheidet man nicht aus, also gibt es die Waffen sofort.
+	if t.traegt != vorher and t.ist_drin() and t.lebt() and _karte.vorrat_endlos:
+		_steige_ein(t)
 	_sende_leute()
 
 
@@ -545,11 +592,14 @@ func _fuelle_auf() -> void:
 func _hole_bot(team: int) -> void:
 	var b: Teilnehmer = Teilnehmer.new()
 	b.nr = _freie_nr()
-	b.name = _freier_name(Bot.NAMEN.pick_random())
+	var name_bot: String = Bot.neuer_name(_bots.filter(func(a: Teilnehmer) -> bool: return a.team == team))
+	b.name = _freier_name(name_bot)
 	b.team = team
+	var waffen: Array = Warenliste.FUER_BOTS.pick_random()
+	b.waehle_waffen(Waffenregel.nummer_von(waffen[0]), Waffenregel.nummer_von(waffen[1]), 0)
 	b.spieler = SPIELER.instantiate()
 	add_child(b.spieler)
-	b.bot = Bot.new(b, _karte)
+	b.bot = Bot.new(b, _karte, Bot.art_von(name_bot))
 	_bots.append(b)
 	_steige_ein(b)
 

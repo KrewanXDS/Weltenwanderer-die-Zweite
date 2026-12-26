@@ -14,11 +14,12 @@ const LAUT: Dictionary[StringName, float] = {
 	&"stechling": 0.5, &"flintbuechse": 0.9, &"wespe": 0.35, &"grenzer": 0.55, &"dreischlag": 0.62, &"donnerhahn": 0.8,
 	&"hornisse": 0.55, &"falkenauge": 1.0, &"doppelzorn": 0.95, &"sternbrecher": 0.4,
 	&"treffer_leben": 0.48 * EIGENES, &"treffer_kopf": 0.5 * EIGENES, &"treffer_kill": 0.85 * EIGENES,
-	&"schritt": EIGENES, &"landung": EIGENES, &"schaden": EIGENES, &"stahl": 0.85, &"tuer_auf": 0.14, &"tuer_zu": 0.14,
+	&"schritt": EIGENES, &"landung": EIGENES, &"schaden": EIGENES, &"stahl": 0.85, &"messer_treffer": EIGENES, &"messer_wand": EIGENES, &"tuer_auf": 0.14, &"tuer_zu": 0.14,
 }
-## So weit weg ist ein Klang halb so laut. Wie im alten Spiel: Schüsse 25 m, Nachladen 6 m, Türen 9 m, Schritte 8 m im Lauf.
+## So weit weg ist ein Klang halb so laut. Wie im alten Spiel: Schüsse 25 m, Nachladen 6 m, Messer 5 m, Türen 9 m, Schritte 8 m im Lauf.
 const WEITE_SCHUSS: float = 25.0
 const WEITE_LADEN: float = 6.0
+const WEITE_MESSER: float = 5.0
 const WEITE_TUER: float = 9.0
 const WEITE_SCHRITT: float = 8.0
 ## Nur die Richtung zählt, nicht die Entfernung
