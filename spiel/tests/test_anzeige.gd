@@ -96,3 +96,32 @@ func test_zeigt_die_getragenen_waffen() -> void:
 	pruefe(anzeige.get_child(0).visible and not anzeige.get_child(1).visible, "die Waffe in der Hand steht nur groß da")
 	pruefe(anzeige.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == Waffenregel.WAFFEN[5].anzeigename), "mit ihrem Namen")
 	anzeige.free()
+
+
+func test_kompass_rechnet_richtungen() -> void:
+	pruefe(is_equal_approx(Kompass.kurs(Basis.IDENTITY), 0.0), "ohne Drehung geht der Blick nach Norden")
+	pruefe(is_equal_approx(Kompass.kurs(Basis(Vector3.UP, -PI * 0.5)), 90.0), "rechts davon liegt Osten")
+	pruefe(is_equal_approx(Kompass.kurs(Basis(Vector3.UP, -PI * 0.5) * Basis(Vector3.RIGHT, -1.5)), 90.0), "auch beim Blick nach unten")
+	pruefe(is_equal_approx(Kompass.peilung(Vector3.ZERO, Vector3(5, 3, 0)), 90.0) and is_equal_approx(Kompass.peilung(Vector3.ZERO, Vector3(0, 0, 5)), 180.0), "Osten ist +X, Süden +Z")
+	pruefe(is_equal_approx(Kompass.drehung(350.0, 10.0), 20.0) and is_equal_approx(Kompass.drehung(10.0, 350.0), -20.0), "über Norden hinweg")
+
+
+func test_minikarte_dreht_mit_dem_blick() -> void:
+	var osten: float = -deg_to_rad(90.0)
+	pruefe(Minikarte.auf_karte(Vector2(10, 0), Vector2.ZERO, osten, 2.0).is_equal_approx(Vector2(0, -20)), "wohin man schaut, ist oben")
+	pruefe(Minikarte.auf_karte(Vector2(3, 7), Vector2(3, 17), 0.0, 1.0).is_equal_approx(Vector2(0, -10)), "beim Blick nach Norden ist Norden oben")
+	pruefe(Minikarte.am_rand(Vector2(200, 50), 100.0).is_equal_approx(Vector2(100, 25)) and Minikarte.am_rand(Vector2(20, 5), 100.0) == Vector2(20, 5), "Ferne bleiben am Rand")
+
+
+func test_luftbild_und_ortsnamen() -> void:
+	var karte: Karte = Karte.lade("calvarienberg")
+	pruefe(karte.luftbild != null and karte.luftbild_breite == 400.0, "der Calvarienberg hat ein Luftbild")
+	pruefe(karte.ortsname(Vector3(2, 9, 0)) == "Kreuzgang" and karte.ortsname(Vector3(5, 9, 60)) == "Weinberg", "der nächste Ort zählt")
+	pruefe(karte.ortsname(Vector3(150, 0, 150)).is_empty(), "weit draußen steht nichts")
+	karte.free()
+	karte = Karte.lade("testhalle")
+	var mini: Minikarte = Minikarte.new()
+	mini.richte_ein(karte)
+	pruefe(not mini.visible, "ohne Luftbild keine Minikarte")
+	mini.free()
+	karte.free()

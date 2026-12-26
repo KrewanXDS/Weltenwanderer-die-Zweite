@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://oberflaeche/anzeige.gd" id="1"]
 [ext_resource type="Script" path="res://oberflaeche/fadenkreuz.gd" id="2"]
@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://oberflaeche/lebensanzeige.gd" id="7"]
 [ext_resource type="Script" path="res://oberflaeche/abschussliste.gd" id="8"]
 [ext_resource type="Script" path="res://oberflaeche/punktetabelle.gd" id="9"]
+[ext_resource type="Script" path="res://oberflaeche/minikarte.gd" id="10"]
+[ext_resource type="Script" path="res://oberflaeche/kompass.gd" id="11"]
 
 [sub_resource type="Gradient" id="randfarbe"]
 offsets = PackedFloat32Array(0.55, 0.8, 1)
@@ -190,22 +192,55 @@ grow_vertical = 1
 mouse_filter = 2
 script = ExtResource("5")
 
-[node name="Verlauf" type="VBoxContainer" parent="Spielfeld"]
+[node name="RechtsOben" type="VBoxContainer" parent="Spielfeld"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 1.0
-anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 0.0
 offset_left = -640.0
 offset_top = 26.0
 offset_right = -32.0
-offset_bottom = 200.0
+offset_bottom = 460.0
 grow_horizontal = 0
-grow_vertical = 1
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Minikarte" type="Control" parent="Spielfeld/RechtsOben"]
+unique_name_in_owner = true
+texture_filter = 4
+clip_contents = true
+custom_minimum_size = Vector2(218, 218)
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+script = ExtResource("10")
+
+[node name="Ortsname" type="Label" parent="Spielfeld/RechtsOben"]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("klein")
+horizontal_alignment = 2
+
+[node name="Verlauf" type="VBoxContainer" parent="Spielfeld/RechtsOben"]
+unique_name_in_owner = true
+layout_mode = 2
 mouse_filter = 2
 script = ExtResource("8")
+
+[node name="Kompass" type="Control" parent="Spielfeld"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -250.0
+offset_top = 14.0
+offset_right = 250.0
+offset_bottom = 52.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("11")
 
 [node name="Stand" type="VBoxContainer" parent="Spielfeld"]
 unique_name_in_owner = true
@@ -216,9 +251,9 @@ anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 0.0
 offset_left = 0.0
-offset_top = 18.0
+offset_top = 56.0
 offset_right = 0.0
-offset_bottom = 110.0
+offset_bottom = 148.0
 grow_horizontal = 1
 grow_vertical = 1
 mouse_filter = 2

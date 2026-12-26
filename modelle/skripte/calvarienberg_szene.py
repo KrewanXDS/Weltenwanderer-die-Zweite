@@ -19,6 +19,7 @@ KOPF = """[gd_scene format=3]
 [ext_resource type="PackedScene" path="res://karten/calvarienberg/gelaende.glb" id="gelaende"]
 [ext_resource type="PackedScene" path="res://karten/calvarienberg/kollision.glb" id="kollision"]
 [ext_resource type="PackedScene" path="res://karten/tuer.tscn" id="tuer"]
+[ext_resource type="Texture2D" path="res://karten/calvarienberg/luftbild.webp" id="luftbild"]
 [ext_resource type="Script" path="res://karten/pflanzen.gd" id="pflanzen"]
 [ext_resource type="PackedScene" path="res://karten/calvarienberg/pflanzen.glb" id="pflanzenmodelle"]
 [ext_resource type="Resource" path="res://karten/calvarienberg/pflanzen_orte.tres" id="pflanzenorte"]
@@ -72,6 +73,9 @@ material = ExtResource("wasser")
 script = ExtResource("karte")
 grenze = 66.0
 hoechstens = 17.9
+luftbild = ExtResource("luftbild")
+luftbild_breite = 400.0
+ortsnamen = Dictionary[String, Vector2]({"Klosterkirche": Vector2(-14, 26), "Kreuzgang": Vector2(1.5, -2), "Refektorium": Vector2(-23, -23), "Bibliotheksturm": Vector2(26, -26), "Kreuzweg": Vector2(21, -48), "Weinberg": Vector2(0, 57), "Ahrufer": Vector2(-54, 0)})
 
 [node name="Umgebung" type="WorldEnvironment" parent="."]
 environment = SubResource("umgebung")

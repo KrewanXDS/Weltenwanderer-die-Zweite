@@ -2,6 +2,12 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Kompass und Minikarte
+
+- **Minikarte:** Rechts oben siehst du wie im alten Weltenwanderer deine Umgebung von oben. Sie dreht sich mit deinem Blick, blaue Pfeile zeigen deine Freunde. Gegner siehst du dort nicht. Darunter steht, wo du bist, zum Beispiel „Kreuzgang“.
+- **Kompass:** Oben in der Mitte stehen die Himmelsrichtungen und deine Blickrichtung in Grad. Blaue Rauten zeigen, in welcher Richtung deine Freunde sind.
+- **Testhalle:** Dort gibt es nur den Kompass.
+
 ## 26.12.2026: Vier große Waffen und ein Shop
 
 - **BR-7:** Battle Rifle mit Feuerstoß. Ein Druck auf den Abzug gibt drei Schüsse ab.

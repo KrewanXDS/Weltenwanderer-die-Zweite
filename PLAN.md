@@ -168,6 +168,7 @@ Eine Karte aus dem alten Spiel neu bauen (Beispiel Calvarienberg, braucht das al
 1. `werkzeuge/alte_karte/auslesen.mjs` liest Netze, Farben, Möbel, Türen, Startplätze und Himmel aus dem laufenden alten Spiel.
 2. `modelle/skripte/calvarienberg.py`, `calvarienberg_stoffe.py`, `calvarienberg_licht.py` und `calvarienberg_szene.py` bauen daraus Modelle, Oberflächen, Licht und die Szene. Die Aufrufe stehen oben in den Dateien.
 3. `godot --headless --path spiel -s res://werkzeug/wege_backen.gd -- calvarienberg` rechnet das Wegenetz der Bots.
+4. `werkzeuge/alte_karte/luftbild.mjs` zeichnet das Bild für die Minikarte. Bild, Breite in Metern und Ortsnamen stehen als Eigenschaften an der Karte. Ohne Luftbild bleibt die Minikarte weg.
 
 ## 7. Waffen
 
@@ -222,7 +223,7 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 
 **Hauptmenü und Lobby:** Vorlage ist das Lager aus Version 3.0 (`src/ui/basislager.js`, `lagerKamera.js`, `spielarten.js`, `lobby.js`). Die Figur steht in der Mitte, dahinter das Portal mit dem Bild der gewählten Karte. Zu jedem Reiter fährt die Kamera an einen Ort: Spielen (Portal), Ausrüstung (Werkbank), Karriere (Tisch am Feuer). Der Shop liegt als Fenster darüber und lässt sich mit B auch in der Runde öffnen. Freunde stehen mit im Lager. Der Rundenstart führt durch das Portal, das zugleich Ladebildschirm ist.
 
-**Anzeige in der Runde:** Vorlage ist `src/ui/hud.js`, `hud.css` und `modusHud.js` aus Version 3.0. Jeder Teil hat in `oberflaeche/` eine eigene Datei: `lebensanzeige`, `waffenanzeige`, `ladeanzeige`, `rundenstand`, `abschussliste` und `punktetabelle`. Schriften und Farben kommen aus `anzeigestil.gd`, die Umrisse der Waffen aus `waffensymbole.gd`. `anzeige.gd` setzt sie nur zusammen. Rundenstand und Tabelle lesen Teams und Ziel aus der Spielart, neue Spielarten brauchen dort nichts.
+**Anzeige in der Runde:** Vorlage ist `src/ui/hud.js`, `hud.css` und `modusHud.js` aus Version 3.0. Jeder Teil hat in `oberflaeche/` eine eigene Datei: `lebensanzeige`, `waffenanzeige`, `ladeanzeige`, `rundenstand`, `abschussliste`, `punktetabelle`, `kompass` und `minikarte`. Schriften und Farben kommen aus `anzeigestil.gd`, die Umrisse der Waffen aus `waffensymbole.gd`. `anzeige.gd` setzt sie nur zusammen. Rundenstand und Tabelle lesen Teams und Ziel aus der Spielart, neue Spielarten brauchen dort nichts.
 
 **Neue Karte im Menü:** in `karten/kartenliste.gd` eintragen und ein Bild `bild.jpg` (1280 × 720) in ihren Ordner legen. Ab zwei Karten erscheinen die Pfeile zum Blättern von selbst.
 

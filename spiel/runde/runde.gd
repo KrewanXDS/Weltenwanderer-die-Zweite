@@ -76,6 +76,7 @@ func _ready() -> void:
 		_beende("Diese Karte gibt es hier nicht. Bitte das Spiel aktualisieren.")
 		return
 	add_child(karte)
+	anzeige.richte_ein(karte)
 	if not Netz.ist_verbunden():
 		_beende("Die Verbindung ist abgebrochen.")
 	elif Sitzung.phase() == Spielserver.Phase.LAGER:
@@ -130,6 +131,15 @@ func sichtbare_lagen() -> Array[Lage]:
 	var lagen: Array[Lage] = []
 	for m: Mitspieler in mitspieler.values():
 		if m.lage != null and m.lage.hat(Lage.Merkmal.LEBT) and not Sitzung.ist_freund(m.nr):
+			lagen.append(m.lage)
+	return lagen
+
+
+## Für Kompass und Minikarte. Wem man gerade zusieht, der steht dort selbst in der Mitte.
+func lagen_der_freunde() -> Array[Lage]:
+	var lagen: Array[Lage] = []
+	for m: Mitspieler in mitspieler.values():
+		if not m.aus_den_augen and m.lage != null and m.lage.hat(Lage.Merkmal.LEBT) and Sitzung.ist_freund(m.nr):
 			lagen.append(m.lage)
 	return lagen
 
