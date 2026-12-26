@@ -12,9 +12,7 @@ from scipy.signal import lfilter, resample_poly
 SR = 44100
 UEBER = 8  # Oszillatoren feiner rechnen, sonst klirren Rechteck und Säge
 ZIEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spiel", "assets", "klaenge")
-# Das Spiel spielt Schüsse mit -3 dB und Ladegeräusche mit -6 dB. So bleibt ihr Verhältnis zur AR-556 wie im alten Spiel.
-LAUT_LADEN = 2.5
-LAUT_SCHUSS = 1.8
+# Ladetöne behalten die rohe Lautstärke aus reloadStep. Schüsse sind auf Lautstärke 1 gerechnet, je Waffe dämpft kern/klang.gd.
 
 
 def huelle(n, sr, a, dauer, v):
@@ -63,8 +61,7 @@ def mische(*teile):
     return summe
 
 
-def schreibe(name, y, laut):
-    y = y * laut
+def schreibe(name, y):
     spitze = np.abs(y).max()
     assert spitze < 1, f"{name} übersteuert: {spitze:.2f}"
     with wave.open(os.path.join(ZIEL, name + ".wav"), "wb") as datei:
@@ -92,10 +89,10 @@ def main():
         "energie": (beep(260, 0.32, "sine", 0.1, 1, a=0.02, ende=1500),),
     }
     for name, teile in laden.items():
-        schreibe("laden_" + name, mische(*teile), LAUT_LADEN)
+        schreibe("laden_" + name, mische(*teile))
     for i in (1, 2, 3):
-        schuss = mische(click(rauschen(i), 600, 0.16, 0.4, q=6, a=0.003), beep(1400, 0.16, "sawtooth", 0.28, 1, a=0.002, ende=180))
-        schreibe(f"sternbrecher_{i}", schuss, LAUT_SCHUSS)
+        schuss = mische(click(rauschen(i), 600, 0.16, 1.0, q=6, a=0.003), beep(1400, 0.16, "sawtooth", 0.7, 1, a=0.002, ende=180))
+        schreibe(f"sternbrecher_{i}", schuss)
 
 
 if __name__ == "__main__":
