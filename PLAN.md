@@ -219,6 +219,8 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 
 **Hauptmenü und Lobby:** Vorlage ist das Lager aus Version 3.0 (`src/ui/basislager.js`, `lagerKamera.js`, `spielarten.js`, `lobby.js`). Die Figur steht in der Mitte, dahinter das Portal mit dem Bild der gewählten Karte. Zu jedem Reiter fährt die Kamera an einen Ort: Spielen (Portal), Ausrüstung (Werkbank), Karriere (Tisch am Feuer). Einen Shop gibt es nicht. Freunde stehen mit im Lager. Der Rundenstart führt durch das Portal, das zugleich Ladebildschirm ist.
 
+**Anzeige in der Runde:** Vorlage ist `src/ui/hud.js`, `hud.css` und `modusHud.js` aus Version 3.0. Jeder Teil hat in `oberflaeche/` eine eigene Datei: `lebensanzeige`, `waffenanzeige`, `ladeanzeige`, `rundenstand`, `abschussliste` und `punktetabelle`. Schriften und Farben kommen aus `anzeigestil.gd`, die Umrisse der Waffen aus `waffensymbole.gd`. `anzeige.gd` setzt sie nur zusammen. Rundenstand und Tabelle lesen Teams und Ziel aus der Spielart, neue Spielarten brauchen dort nichts.
+
 **Neue Karte im Menü:** in `karten/kartenliste.gd` eintragen und ein Bild `bild.jpg` (1280 × 720) in ihren Ordner legen. Ab zwei Karten erscheinen die Pfeile zum Blättern von selbst.
 
 Das Battle Royale kommt spät, weil es die größte Karte, die meisten Bots und die meiste Beute braucht.
