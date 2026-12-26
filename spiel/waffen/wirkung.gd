@@ -77,7 +77,7 @@ func zeige_hieb(strahl: Dictionary) -> void:
 	elif strahl.get("koerper") != null:
 		stoff = STOFFE.get(StringName((strahl.koerper as Node).get_meta(&"stoff", &"")), Stoff.BETON)
 	_zeige_splitter(strahl.ort, strahl.normale, stoff)
-	Klang.spiele_am_ort(&"messer_treffer" if strahl.has("gegner") else &"messer_wand", strahl.ort, self, -3.0)
+	Klang.spiele_am_ort(&"messer_treffer" if strahl.has("gegner") else &"messer_wand", strahl.ort, self)
 
 
 func wirf_huelse(ort: Vector3, basis_kamera: Basis, tempo: Vector3, laenge: float) -> void:

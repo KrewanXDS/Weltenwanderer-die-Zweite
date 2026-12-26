@@ -177,7 +177,7 @@ func test_bot_greift_zum_messer() -> void:
 	var ich: Teilnehmer = _teilnehmer(1, Vector3.ZERO)
 	var gegner: Teilnehmer = _teilnehmer(2, Vector3(0, 0, -4))
 	var werte: Botwerte = Bot.ARTEN[0].duplicate()
-	werte.druck = 1.5
+	werte.druck = 2.0
 	werte.mut = 2.0
 	# Magazine, Vorräte, Blick des Gegners, Abstand, Höhe, zieht er?
 	for fall: Array in [

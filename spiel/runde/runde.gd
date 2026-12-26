@@ -200,7 +200,7 @@ func _zeige_hieb(strahl: Dictionary) -> void:
 		return
 	var bahn: int = Messerbahn.von(spieler.waffen)
 	steuerung.ansicht.schlage(bahn)
-	Klang.spiele(&"messer_stich" if bahn == Messerbahn.STICH else &"messer_hieb", self, -4.0, 0.06)
+	Klang.spiele(&"messer_stich" if bahn == Messerbahn.STICH else &"messer_hieb", self, 0.0, 0.0)
 
 
 func _merke_fremdhieb(nr: int, takt: int, was: int, ort: Vector3) -> void:
@@ -210,7 +210,7 @@ func _merke_fremdhieb(nr: int, takt: int, was: int, ort: Vector3) -> void:
 
 func _zeige_fremdhieb(wer: Mitspieler, hieb: Dictionary) -> void:
 	if hieb.hieb <= Messerbahn.STICH:
-		Klang.spiele_am_ort(&"messer_stich" if hieb.hieb == Messerbahn.STICH else &"messer_hieb", hieb.ort, self, -5.0)
+		Klang.spiele_am_ort(&"messer_stich" if hieb.hieb == Messerbahn.STICH else &"messer_hieb", hieb.ort, self)
 	else:
 		wirkung.zeige_hieb(_finde_einschlag(wer.lage, {"ort": hieb.ort, "am_koerper": hieb.hieb == Messerbahn.TREFFER}))
 
