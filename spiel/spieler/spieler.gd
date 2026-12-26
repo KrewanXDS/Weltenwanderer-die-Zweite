@@ -18,7 +18,7 @@ func _ready() -> void:
 ## Ein Takt. Wahr, wenn dabei ein Schuss gefallen ist.
 func rechne(e: Eingabe, dt: float) -> bool:
 	waffen.bereite_vor(e, bewegung.zustand)
-	bewegung.schritt(e, waffen.zielt, waffen.laedt(), dt)
+	bewegung.schritt(e, waffen.zielt, waffen.laedt(), dt, waffen.tempo(bewegung.zustand))
 	blick = e.blick()
 	gier = e.gier
 	nick = e.nick

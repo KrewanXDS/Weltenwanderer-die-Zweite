@@ -173,6 +173,7 @@ Eine Karte aus dem alten Spiel neu bauen (Beispiel Calvarienberg, braucht das al
 
 - Jede Waffe ist eine Datei in `regeln/waffen/`, zum Beispiel `grenzer.tres` für das AR-556. Die Kennungen bleiben wie im alten Spiel.
 - `Waffenregel.WAFFEN` listet alle Waffen. Ihre Nummer dort steht in Lagen und Nachrichten, neue kommen deshalb ans Ende. Jeder trägt zwei davon (`traegt`), Magazin und Vorrat zählen je Platz.
+- Das Messer liegt bei jedem zusätzlich auf Platz 3. Es schießt nicht: `Waffenregel.klinge` sagt je Takt, ob es ausholt oder trifft, `server/nahkampf.gd` rechnet den Treffer. Die Zahlen von Hieb und Stich stehen in `messer.tres`.
 - Eine Waffe erscheint im Spiel, sobald es ihr Modell gibt. Dazu gehören: `assets/modelle/waffen/<kennung>.glb` mit Händen (auch die der Figur), `waffen/bauarten/<kennung>.tres` (wie sie in der Hand liegt), mehrere Schussklänge `<kennung>_1.wav` und so weiter und ein Ablauf zum Nachladen in `waffen/ladeplaene/<ladeart>.gd`.
 - **Drei getrennte Teile:** Die *Regel* (Pause, Magazin, Nachladen, Streuung) läuft auf Server und Client. Der *Treffer* läuft nur auf dem Server. Die *Ansicht* (Hände, Mündungsfeuer, Hülsen, Klang) läuft nur beim Spieler.
 - Modelle entstehen in Blender im echten Maß. Magazin, Schlitten und Abzug sind eigene Teile, damit das Nachladen glaubwürdig aussieht.

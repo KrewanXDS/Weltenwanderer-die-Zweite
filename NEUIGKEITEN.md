@@ -2,6 +2,17 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Messer
+
+- **Messer auf Taste 3:** Jeder trägt es zusätzlich zu seinen Waffen. Das Mausrad blättert jetzt durch alle drei Plätze.
+- **Linksklick: Hieb.** Schnell und breit, 55 Schaden, alle halbe Sekunde. Gedrückt halten schlägt weiter, abwechselnd von rechts und links.
+- **Rechtsklick: Stich.** Langsamer und genau, 100 Schaden. Das reicht bei vollem Leben für einen Treffer.
+- **Von hinten** schaltet jeder Treffer sofort aus.
+- **Schneller unterwegs:** Mit dem Messer in der Hand läufst du 20 % schneller.
+- **Auch Bots ziehen das Messer:** wenn du ihnen nah bist und ihr Magazin leer ist, wenn du ihnen den Rücken zudrehst oder wenn sie keine Munition mehr haben. Stürmische trauen sich oft, Vorsichtige selten. Für sie gelten dieselben Regeln, sie schlagen nur etwas langsamer zu.
+- **Klänge:** Hieb, Stich, Treffer, Wand und Ziehen klingen genau wie im alten Weltenwanderer.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
 ## 26.12.2026: Kluge Bots
 
 - **Deckung:** Bots suchen im Gefecht Mauern, Möbel und Ecken, ducken sich dahinter, tauchen zum Schießen auf und laden unten nach.

@@ -197,6 +197,8 @@ func _rechne(t: Teilnehmer, dt: float) -> void:
 			_bediene_tuer(t)
 		if t.spieler.rechne(e, dt):
 			_schiesse(t, e.gesehen)
+		elif t.spieler.waffen.klinge != Waffenregel.Klinge.NICHTS:
+			_schlage(t, e.gesehen)
 	if _phase == Phase.RUNDE:
 		t.werte.gehe(t.spieler.bewegung.zustand.ort)
 
@@ -226,12 +228,7 @@ func _bediene_tuer(t: Teilnehmer) -> void:
 ## Durch das eigene Team gehen Schüsse hindurch.
 func _schiesse(t: Teilnehmer, gesehen: float) -> void:
 	t.schutz_bis = 0
-	var damals: float = clampf(gesehen, _takt - HOECHSTENS_ZURUECK, _takt)
-	var gegner: Array[Lage] = []
-	for a: Teilnehmer in _lebende_gegner(t):
-		var lage: Lage = a.verlauf.bei(damals)
-		if lage != null and lage.hat(Lage.Merkmal.LEBT):
-			gegner.append(lage)
+	var gegner: Array[Lage] = _damalige_gegner(t, gesehen)
 	var schuss: Dictionary = Trefferrechnung.schiesse(t.spieler, t.startwert, gegner)
 	var opfer: Teilnehmer = _mit_nr(schuss.get("opfer", 0))
 	# Vor dem Schaden zählen: Der letzte Abschuss beendet die Runde und verschickt die Zahlen
@@ -247,6 +244,39 @@ func _schiesse(t: Teilnehmer, gesehen: float) -> void:
 	for b: Teilnehmer in _bots:
 		if b != t and b.lebt():
 			b.bot.sinne.hoere_schuss(t, sind_gegner(b, t))
+
+
+func _damalige_gegner(t: Teilnehmer, gesehen: float) -> Array[Lage]:
+	var damals: float = clampf(gesehen, _takt - HOECHSTENS_ZURUECK, _takt)
+	var gegner: Array[Lage] = []
+	for a: Teilnehmer in _lebende_gegner(t):
+		var lage: Lage = a.verlauf.bei(damals)
+		if lage != null and lage.hat(Lage.Merkmal.LEBT):
+			gegner.append(lage)
+	return gegner
+
+
+## Das Messer holt aus oder trifft. Bots hören es nicht.
+func _schlage(t: Teilnehmer, gesehen: float) -> void:
+	t.schutz_bis = 0
+	var waffen: Waffenregel = t.spieler.waffen
+	if waffen.klinge == Waffenregel.Klinge.HOLT_AUS:
+		_melde_hieb(t, Messerbahn.von(waffen), t.spieler.auge())
+		return
+	var strahl: Dictionary = Nahkampf.finde(t.spieler, waffen.sticht, _damalige_gegner(t, gesehen))
+	var hieb: Dictionary = Nahkampf.werte_aus(t.spieler, waffen.sticht, strahl)
+	if hieb.has("opfer"):
+		_verletze(_mit_nr(hieb.opfer), t, hieb)
+	if not hieb.is_empty() and t.bot == null:
+		Netz.sende_schuss(t.kennung, hieb)
+	if strahl.has("normale"):
+		_melde_hieb(t, Messerbahn.TREFFER if strahl.has("gegner") else Messerbahn.WAND, strahl.ort)
+
+
+func _melde_hieb(t: Teilnehmer, was: int, ort: Vector3) -> void:
+	for a: Teilnehmer in _menschen_drinnen():
+		if a != t:
+			Netz.sende_fremdhieb(a.kennung, t.nr, _takt, was, ort)
 
 
 ## Zieht den Schaden ab und ergänzt den Schuss um umgefallen, falls das Opfer ausscheidet.

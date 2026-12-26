@@ -30,6 +30,7 @@ const WIEDER_FIT: float = 85.0
 var weg: Botweg
 var sinne: Botsinne
 var taktik: Bottaktik = Bottaktik.new()
+var messer: Botmesser
 var werte: Botwerte
 ## Gegner, den er gerade sieht, sonst null
 var ziel: Teilnehmer:
@@ -75,6 +76,7 @@ func _init(ich: Teilnehmer, karte: Karte, art: int = 0) -> void:
 	werte = ARTEN[art].abgewandelt()
 	weg = Botweg.new(karte)
 	sinne = Botsinne.new(ich, karte, werte)
+	messer = Botmesser.new(ich, werte)
 
 
 ## Ein Name, dessen Charakter im Team noch am seltensten ist
@@ -101,6 +103,7 @@ func beginne() -> void:
 	_nick = 0.0
 	sinne.vergiss()
 	taktik.ende()
+	messer.vergiss()
 	_plant_ab = 0
 	_pause_bis = 0
 	_stoss = 0
@@ -120,16 +123,25 @@ func denke(takt: int, dt: float, gegner: Array[Teilnehmer], freunde: Array[Teiln
 	sinne.nimm_wahr(takt, _gier, gegner, freunde)
 	if ziel != null and ziel != sah:
 		_stoss = Botwerte.stoss(_ort().distance_to(ziel.spieler.position))
+	if sinne.kaempft() and not _rennt_weg() and messer.will(takt, ziel):
+		_greife_mit_messer_an(e, dt)
+		return _schliesse_ab(e)
 	_entscheide(gegner, freunde)
 	_laufe(e, dt)
+	if _ich.spieler.waffen.platz == Waffenregel.PLATZ_MESSER and not messer.will(takt, null):
+		_stecke_messer_weg(e)
 	if sinne.kaempft() and not _rennt_weg():
 		_kaempfe(e, dt)
 	else:
 		_drehe_zu(_blick_ohne_ziel(), dt)
 		_lade_nach(e)
+	return _schliesse_ab(e)
+
+
+func _schliesse_ab(e: Eingabe) -> Eingabe:
 	e.gier = _gier
 	e.nick = _nick
-	e.gesehen = takt
+	e.gesehen = _takt
 	e.runde()
 	return e
 
@@ -316,6 +328,37 @@ func _kaempfe(e: Eingabe, dt: float) -> void:
 	_drueckte = not _drueckte or waffen.waffe().dauerfeuer
 
 
+# ---------- Messer ----------
+## Hinlaufen, den Gegner ansehen, zuschlagen
+func _greife_mit_messer_an(e: Eingabe, dt: float) -> void:
+	taktik.ende()
+	_sah_gegner = true
+	_lauert_bis = 0
+	_duckt = false
+	_drueckte = false
+	var ort: Vector3 = _ort()
+	var hin: Vector3 = _flach(ziel.spieler.bewegung.zustand.ort - ort)
+	var tief: float = _ich.spieler.auge().y - (ziel.spieler.bewegung.zustand.ort + sinne.sichtpunkt).y
+	var blick: Vector2 = Vector2(atan2(-hin.x, -hin.z), -atan2(tief, maxf(hin.length(), 0.5)))
+	_drehe_zu(blick, dt)
+	var wohin: Vector3 = hin.normalized() if hin.length() > Botmesser.NAH else Vector3.ZERO
+	if wohin != Vector3.ZERO and not weg.ist_frei(ort, wohin):
+		if weg.fertig():
+			weg.plane(ort, ziel.spieler.bewegung.zustand.ort)
+		wohin = weg.richtung(ort)
+	_folge_haltung(e)
+	_gehe(e, ort, wohin, dt)
+	if e.weg.y > 0.7:
+		e.tasten |= Eingabe.Taste.SPRINTEN
+	e.tasten |= messer.tasten(_takt, absf(angle_difference(_gier, blick.x)) < 0.2)
+
+
+func _stecke_messer_weg(e: Eingabe) -> void:
+	e.tasten |= Waffenregel.TASTEN[_ich.waffe]
+	_pause_bis = _takt + roundi(Botmesser.WEGSTECKEN * TAKTE)
+	_plant_ab = 0
+
+
 ## Ruhige Minute oder in Deckung: zurück zur ersten Waffe, Magazin füllen
 func _lade_nach(e: Eingabe) -> void:
 	_drueckte = false
@@ -351,6 +394,13 @@ func _laufe(e: Eingabe, dt: float) -> void:
 		_duckt = false
 		wohin = weg.richtung(ort)
 	_folge_haltung(e)
+	_gehe(e, ort, wohin, dt)
+	if e.weg.y > 0.7 and (_rennt_weg() or _hat_es_eilig(ort)):
+		e.tasten |= Eingabe.Taste.SPRINTEN
+
+
+## Einen Schritt in diese Richtung, durch Türen und über kleine Hindernisse
+func _gehe(e: Eingabe, ort: Vector3, wohin: Vector3, dt: float) -> void:
 	match weg.pruefe(ort, wohin, dt):
 		Botweg.Ausweg.SPRINGEN:
 			e.tasten |= Eingabe.Taste.SPRINGEN
@@ -368,8 +418,6 @@ func _laufe(e: Eingabe, dt: float) -> void:
 	# In Blickrichtung umrechnen: x = rechts, y = vorn
 	var vorn: Vector3 = Vector3(-sin(_gier), 0.0, -cos(_gier))
 	e.weg = Vector2(wohin.dot(Vector3(-vorn.z, 0.0, vorn.x)), wohin.dot(vorn)).limit_length(1.0)
-	if e.weg.y > 0.7 and (_rennt_weg() or _hat_es_eilig(ort)):
-		e.tasten |= Eingabe.Taste.SPRINTEN
 
 
 ## Auf langen Wegen ohne Gegner. Wer gerade nach einem Geräusch schaut, geht langsamer.

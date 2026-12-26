@@ -87,7 +87,10 @@ func zeige(takt: float, dt: float) -> void:
 		_spiele_geraeusche(alt, phase)
 	while not _schuesse.is_empty() and _schuesse[0].takt <= takt:
 		var schuss: Dictionary = _schuesse.pop_front()
-		figur.schiesse()
+		if not schuss.has("hieb"):
+			figur.schiesse()
+		elif schuss.hieb <= Messerbahn.STICH:
+			figur.schlage(schuss.hieb)
 		hat_geschossen.emit(self, schuss)
 
 

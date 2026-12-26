@@ -38,7 +38,8 @@ func setze(werte: Array) -> void:
 	_koerper.global_position = zustand.ort
 
 
-func schritt(e: Eingabe, zielt: bool, laedt: bool, dt: float) -> void:
+## waffentempo = so viel schneller läuft man mit der Waffe in der Hand
+func schritt(e: Eingabe, zielt: bool, laedt: bool, dt: float, waffentempo: float = 1.0) -> void:
 	var z: Bewegungszustand = zustand
 	_koerper.global_position = z.ort
 	var vorn: Vector3 = Vector3(-sin(e.gier), 0.0, -cos(e.gier))
@@ -67,7 +68,7 @@ func schritt(e: Eingabe, zielt: bool, laedt: bool, dt: float) -> void:
 	if z.rutscht:
 		_rutsche(wunsch, dt)
 	elif z.am_boden and not springt:
-		_laufe(wunsch, WERTE.faktor_zielen if zielt else 1.0, dt)
+		_laufe(wunsch, WERTE.faktor_zielen if zielt else waffentempo, dt)
 	else:
 		_steuere_in_der_luft(wunsch, dt)
 
