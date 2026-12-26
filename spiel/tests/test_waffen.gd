@@ -128,13 +128,14 @@ func test_eingabe_uebersteht_den_draht() -> void:
 	e.gier = 2.345678901
 	e.nick = -0.123456789
 	e.tasten = Eingabe.Taste.FEUER | Eingabe.Taste.PLATZ_2
+	e.gesehen = 4711.625
 	e.runde()
 	var puffer: StreamPeerBuffer = StreamPeerBuffer.new()
 	e.schreibe(puffer)
 	pruefe(puffer.data_array.size() == Eingabe.LAENGE, "Länge %d" % puffer.data_array.size())
 	puffer.seek(0)
 	var n: Eingabe = Eingabe.lies(puffer)
-	pruefe(n.nummer == e.nummer and n.weg == e.weg and n.gier == e.gier and n.nick == e.nick and n.tasten == e.tasten, "kommt genau gleich an")
+	pruefe(n.nummer == e.nummer and n.weg == e.weg and n.gier == e.gier and n.nick == e.nick and n.tasten == e.tasten and n.gesehen == e.gesehen, "kommt genau gleich an")
 	e.gier = NAN
 	puffer = StreamPeerBuffer.new()
 	e.schreibe(puffer)

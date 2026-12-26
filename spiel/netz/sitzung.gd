@@ -11,8 +11,10 @@ signal leute_geaendert
 enum Zustand { AUS, SUCHT, VERBUNDEN }
 
 const WARTEN: float = 20.0
-const WARTEN_FREMD: float = 8.0
+const WARTEN_FREMD: float = 10.0
+## Danach wird neu angeklopft. Der eigene Server braucht einen Moment, bis er zuhört.
 const VERSUCH: float = 2.0
+const VERSUCH_FREMD: float = 4.5
 ## So lange darf der eigene Server brauchen, um sich zu verabschieden.
 const ABSCHIED_MS: int = 900
 
@@ -143,6 +145,20 @@ static func eigene_adressen() -> Array:
 	return gefunden
 
 
+## Der übliche Port muss nicht dabeistehen.
+static func mit_port(adresse: String, port: int) -> String:
+	return adresse if port == Netz.PORT else "%s:%d" % [adresse, port]
+
+
+## Was der Gastgeber seinen Freunden schickt, je Netz eine Adresse. Leer, wenn die Runde nicht von hier kommt.
+func einladung() -> PackedStringArray:
+	var zeilen: PackedStringArray = []
+	if ist_gastgeber:
+		for eintrag: Array in eigene_adressen():
+			zeilen.append("%s  %s" % [eintrag[0], mit_port(eintrag[1], _port)])
+	return zeilen
+
+
 ## Heimnetz, Tailscale oder leer, wenn Freunde mit der Adresse nichts anfangen können.
 static func art_der_adresse(adresse: String, karte: String) -> String:
 	var teile: PackedStringArray = adresse.split(".")
@@ -175,7 +191,7 @@ func _suche(adresse: String, port: int, hoechstens: float, schluessel: String = 
 	if not schluessel.is_empty():
 		_angaben.schluessel = schluessel
 	_wartet = hoechstens
-	_versuch = VERSUCH
+	_versuch = VERSUCH if server_pid > 0 else VERSUCH_FREMD
 	zustand = Zustand.SUCHT
 	Netz.verbinde(_adresse, _port, _angaben)
 	set_process(true)
@@ -190,8 +206,7 @@ func _process(dt: float) -> void:
 	elif _wartet <= 0.0:
 		_falle_aus("Unter %s, Port %d antwortet niemand." % [_adresse, _port])
 	elif _versuch <= 0.0 and not Netz.ist_verbunden():
-		# Der eigene Server braucht einen Moment, bis er zuhört
-		_versuch = VERSUCH
+		_versuch = VERSUCH if server_pid > 0 else VERSUCH_FREMD
 		Netz.verbinde(_adresse, _port, _angaben)
 
 

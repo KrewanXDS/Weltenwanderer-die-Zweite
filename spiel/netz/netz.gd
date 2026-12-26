@@ -33,6 +33,10 @@ const KANAL_EINGABE: int = 1
 const KANAL_STAND: int = 2
 const KANAL_FREMDSCHUSS: int = 3
 const HOECHSTENS_EINGABEN: int = 8
+## So lange darf eine Seite schweigen. Auf langsamen Rechnern steht das Spiel beim Laden der Karte still.
+const LADEZEIT_MS: int = 12000
+## Danach gilt die Anmeldung als gescheitert, und die Sitzung versucht es neu.
+const PRUEFZEIT: float = 6.0
 const FALSCHE_VERSION: String = "Spiel und Server haben verschiedene Versionen. Bitte beide neu starten, dann holen sie das Update."
 
 var _angemeldet: Dictionary[int, bool] = {}
@@ -41,11 +45,12 @@ var _angaben: Dictionary = {}
 
 func _ready() -> void:
 	var netz: SceneMultiplayer = multiplayer as SceneMultiplayer
-	# Die Versionen werden verglichen, bevor irgendeine andere Nachricht fließt. Das klappt auch dann
+	# Spieler erreichen nur den Server, nie einander. Die Versionen werden verglichen, bevor irgendeine andere Nachricht fließt. Das klappt auch dann
 	# noch, wenn sich die Nachrichten selbst geändert haben.
+	netz.server_relay = false
 	netz.auth_callback = _pruefe_version
 	netz.peer_authenticating.connect(_beginne_pruefung)
-	netz.peer_authentication_failed.connect(_pruefung_gescheitert)
+	netz.auth_timeout = PRUEFZEIT
 	multiplayer.peer_disconnected.connect(_peer_getrennt)
 	multiplayer.peer_connected.connect(_verwirf_nichts)
 	multiplayer.connected_to_server.connect(func() -> void: _anmelden.rpc_id(1, _angaben))
@@ -106,11 +111,6 @@ func _pruefe_version(kennung: int, daten: PackedByteArray) -> void:
 	if passt:
 		netz.complete_auth(kennung)
 	elif not multiplayer.is_server():
-		_beende(FALSCHE_VERSION)
-
-
-func _pruefung_gescheitert(_kennung: int) -> void:
-	if not multiplayer.is_server():
 		_beende(FALSCHE_VERSION)
 
 
@@ -285,6 +285,7 @@ func _verwirf_nichts(kennung: int) -> void:
 	var peer: ENetPacketPeer = _enet(kennung)
 	if peer != null:
 		peer.throttle_configure(5000, 32, 0)
+		peer.set_timeout(32, LADEZEIT_MS, LADEZEIT_MS * 2)
 
 
 func _peer_getrennt(kennung: int) -> void:

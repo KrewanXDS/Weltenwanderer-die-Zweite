@@ -21,8 +21,9 @@ const LEUTE_ALLE_TAKTE: int = 60
 const SPIELART: String = "frei"
 const SPIELER: PackedScene = preload("res://spieler/spieler.tscn")
 const HOECHSTENS_SPIELER: int = 16
-## Weiter als 250 ms wird nicht zurückgerechnet, sonst trifft man Leute hinter der Deckung.
-const HOECHSTENS_ZURUECK: float = 15.0
+## Weiter als 350 ms wird nicht zurückgerechnet, sonst trifft man Leute hinter der Deckung. Darin stecken
+## 100 ms Zwischenbilder, die Laufzeit hin und zurück und der Eingabepuffer. Das reicht bis etwa 200 ms Ping.
+const HOECHSTENS_ZURUECK: float = 21.0
 ## SPIELREGELN.md, Abschnitt 6, in Takten zu 1/60 s
 const WIEDEREINSTIEG: int = 240
 const SCHUTZ: int = 150

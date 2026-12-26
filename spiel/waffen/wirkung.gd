@@ -120,4 +120,5 @@ func _zeige_splitter(ort: Vector3, normale: Vector3, stoff: Stoff) -> void:
 	(splitter.get_node("Brocken") as GPUParticles3D).emitting = stoff == Stoff.BETON
 	(splitter.get_node("Funken") as GPUParticles3D).emitting = stoff == Stoff.STAHL
 	(splitter.get_node("Blut") as GPUParticles3D).emitting = stoff == Stoff.KOERPER
+	(splitter.get_node("Tropfen") as GPUParticles3D).emitting = stoff == Stoff.KOERPER
 	get_tree().create_timer(1.6).timeout.connect(splitter.queue_free)

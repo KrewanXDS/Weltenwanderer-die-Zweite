@@ -17,7 +17,9 @@ python3 werkzeuge/bauen.py 0.0.1 bau/a                       # Windows-Exe bauen
 python werkzeuge/test_update.py bau/a bau/b                  # Update von A auf B testen, nur unter Windows
 ```
 
-Zum Ausprobieren ohne Hintergrund-Server: `godot --headless --path spiel -- --server` in einem Fenster und `godot --path spiel -- --verbinde=127.0.0.1` im anderen.
+Zum Ausprobieren zu zweit auf einem Rechner: `godot --headless --path spiel -- --server` in einem Fenster und zweimal `godot --path spiel -- --verbinde=127.0.0.1`.
+
+Argumente hinter `--`: `--verbinde=Adresse[:Port]` tritt gleich bei. Für den Server: `--server`, dazu `--port=27420` (UDP), `--karte=testhalle` und `--dauerhaft`, damit er auch leer weiterläuft.
 
 Modelle, Klänge und Einschussbilder entstehen aus Skripten in `modelle/skripte/` (Python 3.13, `pip install bpy==5.3.1`) und `werkzeuge/`. Die Klänge schneidet `werkzeuge/klaenge_schneiden.py` aus den Aufnahmen in `QUELLEN.md`. Die Ergebnisse sind eingecheckt, zum Spielen und Bauen braucht man die Skripte nicht.
 

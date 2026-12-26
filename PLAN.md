@@ -72,7 +72,9 @@ spiel/                  Godot-Projekt
   regeln/               Werte als .tres: waffen/, haltungen, modi/, bots/
   netz/                 Verbindung, Nachrichten, Snapshots, Vorhersage, Zurückspulen
   server/               Ablauf einer Runde auf dem Server
-  spieler/              spieler.tscn, Bewegung, Kamera
+  runde/                die laufende Runde beim Spieler
+  spieler/              spieler.tscn, Bewegung, Trefferkörper, Kamera, Mitspieler
+  figur/                sichtbarer Körper der anderen, Haltungen aus der Lage berechnet
   waffen/               Schusslogik, Ansicht in der Hand, Nahkampf
   bots/                 Wahrnehmen, Entscheiden, Zielen
   modi/                 je Spielart ein Skript
@@ -103,12 +105,10 @@ start.tscn
 
 ```
 Spieler (CharacterBody3D)
-├─ Koerper        Kapsel, Höhe folgt der Haltung
-├─ Trefferkopf    Kugel, nur für Schüsse
-├─ Trefferkoerper Kapsel, nur für Schüsse
-├─ Auge           Kamera und Waffe in der Hand, nur beim eigenen Spieler
-└─ Figur          sichtbares Modell, nur bei anderen Spielern
+└─ Koerper        Kapsel, Höhe folgt der Haltung
 ```
+
+Dazu kommen beim Spieler `steuerung.tscn` mit Kamera und Waffe in der Hand und je anderem Teilnehmer ein `Mitspieler` mit der sichtbaren `Figur`. Der Trefferkörper ist kein Knoten: `trefferkoerper.gd` berechnet Kopf und Rumpf aus der Lage. So kann der Server jeden früheren Takt prüfen, ohne Körper zu verschieben.
 
 Kollisionsebenen: 1 Welt, 2 Spieler, 3 Trefferkörper, 4 Türen, 5 Gegenstände.
 
@@ -127,10 +127,11 @@ Die Bewegung ist ein eigener Baustein: aus Zustand, Eingabe und Zeitschritt wird
 - **Übertragung:** ENet über UDP. Eingaben und Snapshots dürfen verloren gehen, Ereignisse nicht.
 - **Eigener Spieler:** bewegt sich sofort (Vorhersage). Weicht der Server mehr als wenige Zentimeter ab, wird ab dessen Stand neu gerechnet und das Bild weich angeglichen. Exakt gleich rechnen beide nie, das hat ein Probelauf gezeigt.
 - **Andere Spieler:** werden 100 ms verzögert und dazwischen weich gezeichnet.
-- **Treffer:** Der Server stellt die anderen dorthin zurück, wo der Schütze sie gesehen hat, höchstens 250 ms. Dann rechnet er Streuung, Strahl, Entfernung und Schaden.
+- **Treffer:** Der Server stellt die anderen dorthin zurück, wo der Schütze sie gesehen hat, höchstens 350 ms. Dann rechnet er Streuung, Strahl, Entfernung und Schaden.
 - **Streuung:** kommt aus einem gemeinsamen Startwert und der Schussnummer. Die Leuchtspur beim Schützen stimmt dadurch mit dem echten Schuss überein.
 - **Prüfungen:** Schusspause, Munition, Nachladen und Haltung führt der Server. Ungültige Eingaben verwirft er.
-- **Beitreten:** Client und Server vergleichen die Protokollnummer. Passt sie nicht, erscheint eine verständliche Meldung.
+- **Beitreten:** Client und Server vergleichen zuerst die Protokollnummer. Passt sie nicht, erscheint eine verständliche Meldung. Danach: anmelden mit Namen, Raum annehmen (Karte, Spielart, Phase), Karte laden, Runde betreten. Zwischen Annehmen und Betreten setzt später die Lobby an.
+- **Sitzung:** Der Autoload `Sitzung` hält Verbindung und Hintergrund-Server, unabhängig von der offenen Szene. Wer eine Runde eröffnet, ist Gastgeber, mit ihm endet sie. Mit `--dauerhaft` läuft ein Server ohne Gastgeber weiter.
 - **Freunde:** Ziel ist ein Server bei Kai, als zweites Programm mit eigenem UDP-Port neben dem alten Spiel. Kai muss zustimmen. Bis dahin und als Ersatz: im gleichen Netz oder über Tailscale per Adresse.
 
 ## 6. Karten
@@ -188,7 +189,7 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 |---|---|---|
 | 1 | Grundprojekt, Testkarte, Exe, Selbst-Update | erledigt |
 | 2 | Bewegung, Kamera, AR-556, P9, Testhalle | erledigt |
-| 3 | Netzwerk mit Vorhersage und Zurückspulen, Figuren, Leben, Beitreten | zwei Spieler sich bei 100 ms Verzögerung sauber treffen |
+| 3 | Netzwerk mit Vorhersage und Zurückspulen, Figuren, Leben, Beitreten | erledigt, `tests/test_zu_zweit.gd` prüft es bei 100 ms Verzögerung |
 | 4 | Hauptmenü und Lobby als Lager, angelehnt an das alte Spiel | jemand Neues ohne Erklärung in eine Runde mit Freunden findet |
 | 5 | erste echte Karte, Team-Deathmatch 5 gegen 5, einfache Bots | eine ganze Runde läuft und kein Bot hängen bleibt |
 | 6 | kluge Bots, Rundenanzeige, Auswertung, Zuschauen | eine Runde allein gegen Bots Spaß macht |

@@ -1,7 +1,7 @@
 extends Control
-## Erste Szene des Spiels: sucht ein Update und öffnet danach die Testhalle. Mit --server wird daraus der Server.
+## Erste Szene des Spiels: sucht ein Update und öffnet danach das Hauptmenü. Mit --server wird daraus der Server.
 
-const RUNDE: String = "res://runde/runde.tscn"
+const MENUE: String = "res://oberflaeche/hauptmenue.tscn"
 const SERVER: String = "res://server/spielserver.tscn"
 ## Schreibt Version, Szene und Update-Ergebnis in eine Datei und beendet das Spiel. Nur für Tests.
 const ARG_PROTOKOLL: String = "--startprotokoll"
@@ -31,9 +31,11 @@ func _ready() -> void:
 		bericht = "%s %s" % [Aktualisierer.Ergebnis.find_key(ergebnis), _aktualisierer.fehlertext]
 	else:
 		Aktualisierer.raeume_im_hintergrund_auf(get_tree())
-	_status.text = "Lade Karte …"
+	Einstellungen.lade()
+	Einstellungen.wende_an()
+	_status.text = ""
 	await get_tree().process_frame
-	_oeffne_runde(get_tree(), bericht)
+	_oeffne_menue(get_tree(), bericht)
 
 
 func _aktualisiere() -> Aktualisierer.Ergebnis:
@@ -56,10 +58,10 @@ func _zeige_fortschritt(anteil: float) -> void:
 
 
 ## Statisch, weil diese Szene beim Wechsel verschwindet und das Protokoll danach entsteht.
-static func _oeffne_runde(baum: SceneTree, bericht: String) -> void:
-	var fehler: Error = baum.change_scene_to_file(RUNDE)
+static func _oeffne_menue(baum: SceneTree, bericht: String) -> void:
+	var fehler: Error = baum.change_scene_to_file(MENUE)
 	if fehler != OK:
-		push_error("Die Runde lässt sich nicht laden.")
+		push_error("Das Menü lässt sich nicht laden.")
 		baum.quit(1)
 		return
 	var protokoll: String = Startargumente.wert(ARG_PROTOKOLL)
