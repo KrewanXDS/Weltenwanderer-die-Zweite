@@ -171,3 +171,33 @@ func _lage(ort: Vector3, gier: float) -> Lage:
 
 func _schlage(wer: Spieler, gegner: Lage, stich: bool) -> Dictionary:
 	return Nahkampf.werte_aus(wer, stich, Nahkampf.finde(wer, stich, [gegner]))
+
+
+func test_bot_greift_zum_messer() -> void:
+	var ich: Teilnehmer = _teilnehmer(1, Vector3.ZERO)
+	var gegner: Teilnehmer = _teilnehmer(2, Vector3(0, 0, -4))
+	var werte: Botwerte = Bot.ARTEN[0].duplicate()
+	werte.druck = 1.5
+	werte.mut = 2.0
+	# Magazine, Vorräte, Blick des Gegners, Abstand, Höhe, zieht er?
+	for fall: Array in [
+		[30, 180, PI, 4.0, 0.0, false], [30, 180, 0.0, 4.0, 0.0, true], [30, 180, 0.0, 7.0, 0.0, false],
+		[0, 180, PI, 4.0, 0.0, true], [0, 180, PI, 6.0, 0.0, false], [0, 0, PI, 10.0, 0.0, true], [0, 0, PI, 10.0, 2.0, false],
+	]:
+		var messer: Botmesser = Botmesser.new(ich, werte)
+		ich.spieler.waffen.magazine.assign([fall[0], fall[0], 0])
+		ich.spieler.waffen.vorraete.assign([fall[1], fall[1], 0])
+		gegner.spieler.gier = fall[2]
+		gegner.spieler.bewegung.zustand.ort = Vector3(0, fall[4], -fall[3])
+		pruefe(messer.will(100, gegner) == fall[5], "Magazin %d, Vorrat %d, Blick %.1f, %.0f m, %.0f m höher: %s" % [fall[0], fall[1], fall[2], fall[3], fall[4], not fall[5]])
+	pruefe(Botmesser.lust(Botmesser.Anlass.LADEN, Bot.ARTEN[0]) > Botmesser.lust(Botmesser.Anlass.LADEN, Bot.ARTEN[2]) * 2.0, "Stürmische ziehen viel öfter als Vorsichtige")
+
+
+func _teilnehmer(nr: int, ort: Vector3) -> Teilnehmer:
+	var t: Teilnehmer = Teilnehmer.new()
+	t.nr = nr
+	t.leben = Teilnehmer.LEBEN
+	t.spieler = (load("res://spieler/spieler.tscn") as PackedScene).instantiate()
+	add_child(t.spieler)
+	t.spieler.setze_an(Transform3D(Basis.IDENTITY, ort))
+	return t

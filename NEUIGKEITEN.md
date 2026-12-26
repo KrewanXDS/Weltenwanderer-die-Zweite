@@ -2,6 +2,11 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Bots mit Messer
+
+- **Bots ziehen das Messer:** wenn du ihnen nah bist und ihr Magazin leer ist, wenn du ihnen den Rücken zudrehst oder wenn sie keine Munition mehr haben. Stürmische trauen sich oft, Vorsichtige selten.
+- **Es gelten dieselben Regeln:** Schaden, Reichweite und Tempo sind für sie wie für dich. Sie schlagen etwas langsamer zu.
+
 ## 26.12.2026: Messer
 
 - **Messer auf Taste 3:** Jeder trägt es zusätzlich zu seinen Waffen. Das Mausrad blättert jetzt durch alle drei Plätze.
@@ -9,7 +14,7 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Rechtsklick: Stich.** Langsamer und genau, 100 Schaden. Das reicht bei vollem Leben für einen Treffer.
 - **Von hinten** schaltet jeder Treffer sofort aus.
 - **Schneller unterwegs:** Mit dem Messer in der Hand läufst du 20 % schneller.
-- **Echte Klänge:** Luftzug, Treffer und Klinge an der Wand stammen aus freien Aufnahmen. Bots ziehen das Messer noch nicht, das kommt als Nächstes.
+- **Echte Klänge:** Luftzug, Treffer und Klinge an der Wand stammen aus freien Aufnahmen.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
 ## 26.12.2026: Deathmatch
