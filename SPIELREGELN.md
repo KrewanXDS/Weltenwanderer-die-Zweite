@@ -2,7 +2,7 @@
 
 Diese Datei legt fest, wie sich das Spiel verhält. Code und `.tres`-Dateien in `spiel/regeln/` richten sich nach ihr, nicht umgekehrt. Wer einen Wert ändert, ändert ihn hier, in den Spieldaten und im Test, und schreibt es in `NEUIGKEITEN.md`.
 
-Alle Werte stammen aus dem alten Spiel (`DerSigi/weltenwanderer-spiel`, Stand `a295fc4` vom 25.12.2026). Die Quelle steht jeweils dabei. Wo der Neubau bewusst abweicht, steht **Neu**. Die Stufen beziehen sich auf den Fahrplan in `PLAN.md`.
+Alle Werte stammen aus dem alten Spiel (`DerSigi/weltenwanderer-spiel`, veröffentlichter Stand `a295fc4` vom 25.12.2026). Was die unveröffentlichte Version 3.0 anders macht, steht in `PLAN.md`, Abschnitt 11. Die Quelle steht jeweils dabei. Wo der Neubau bewusst abweicht, steht **Neu**. Die Stufen beziehen sich auf den Fahrplan in `PLAN.md`.
 
 Einheiten: Meter, Sekunden, Grad, wenn nichts anderes dasteht. Vorn ist −Z, oben +Y, wie in Godot.
 
@@ -63,11 +63,12 @@ Hang im Gelände (Steigung = Höhe je Meter): bergauf × (1 − 0,95 · Steigung
 ### Springen, Rutschen, Klettern
 - Schwerkraft 20 m/s², Absprung 6,6 m/s. Das ergibt rund 1,09 m Höhe und 0,66 s in der Luft.
 - Ein Tastendruck gilt bis 0,15 s vor der Landung, springen kann man bis 0,1 s nach Verlassen einer Kante.
-- Aus dem Liegen richtet die Sprungtaste nur auf.
+- Aus dem Liegen richtet die Sprungtaste nur auf, bis in die Hocke. Aus der Hocke springt man direkt.
 - In der Luft: Beschleunigung 14, höchstens 0,9 m/s Zugewinn in Wunschrichtung. Unter 4,8 m/s etwas mehr Kontrolle (Beschleunigung 4). Über 7 m/s kostet jeder Sprung 2 % Tempo.
 - **Rutschen:** Ducken im Sprint, ab 3 m/s und 20 % Anlauf. Aus vollem Anlauf startet es mit dem 1,3-Fachen, mindestens 9,5 m/s, aus halbem Anlauf entsprechend weniger (Faktor 1,12). Es bremst mit 6,5 m/s², Gefälle beschleunigt mit 14 · Gefälle, höchstens 22 m/s. Ende unter 2,5 m/s oder nach 1,3 s, wenn es nicht bergab geht. Danach ist man geduckt. Ein Sprung aus der Rutsche behält das Tempo.
 - **Stufen** bis 0,45 m nimmt man ohne Sprung, bergab bleibt man bis 0,55 m am Boden.
 - **Klettern:** Springen vor einer Kante zwischen 0,45 und 1,95 m Höhe, höchstens 1 m entfernt. Dauer 0,22 s + 0,12 s je Meter. Oben läuft man mit 3 m/s weiter. An geschlossenen Türen geht es nicht. Ist oben kein Platz zum Stehen, duckt man sich.
+- **Schwimmen:** 2,6 m/s, gebraucht ab Stufe 7.
 - Fallschaden gibt es nicht.
 
 ## 2. Kamera
@@ -137,7 +138,9 @@ Rückstoß: Jeder Schuss hebt den Blick dauerhaft, er sinkt nicht von selbst zur
 ### Nachladen
 - Ist noch Munition im Magazin, dauert es nur 82 % der Zeit: AR-556 1,89 statt 2,3 s, P9 1,15 statt 1,4 s. Gilt nicht für Revolver, Doppelflinte und Pumpgun.
 - Die Pumpgun lädt Patrone für Patrone. Ein Schuss bricht das ab.
-- Waffenwechsel bricht das Nachladen ab. Im Sprint, beim Klettern, Schwimmen und Behandeln geht Schießen oder Nachladen nur, wenn die andere Handlung endet: Nachladen beendet den Sprint, Behandeln und Klettern sperren den Schuss.
+- Waffenwechsel und Behandeln brechen das Nachladen ab. Nachladen beendet den Sprint.
+- Schießen geht auch im Sprint, aber nicht beim Nachladen, Behandeln, Klettern, Schwimmen, Aufhelfen und am Boden liegend nach dem Niederschlagen.
+- Zielen geht nicht beim Rutschen, Klettern, Schwimmen, Nachladen und Behandeln.
 - Restmunition im Magazin geht nie verloren.
 
 ### Munition
@@ -206,7 +209,7 @@ Quelle: `src/game/nahkampf.js`, `src/net/gamelogic.js`.
 ## 6. Runden-Modi auf kleinen Karten
 Quelle: `src/net/modi.js`.
 
-Gemeinsam: 5 s Vorlauf, Wiedereinstieg nach 4 s, danach 2,5 s Schutz, der mit dem ersten eigenen Schuss endet. 5 s nach dem letzten Treffer heilt man 20 Leben je Sekunde. Keine Blutung, kein Niederschlagen, keine Beute, kein Schild. Bots füllen auf. Menschen kommen zusammen in ein Team, wenn sie nichts anderes wählen.
+Gemeinsam: 5 s Vorlauf, Wiedereinstieg nach 4 s, danach 2,5 s Schutz, der mit dem ersten eigenen Schuss endet. 5 s nach dem letzten Treffer heilt man 20 Leben je Sekunde. Keine Blutung, kein Niederschlagen, keine Beute, kein Schild. **Neu:** Es spielen immer zehn mit, in Teams 5 gegen 5, Bots füllen auf. Im veröffentlichten alten Spiel war die Zahl der Bots frei wählbar, Version 3.0 macht es wie hier. Menschen kommen zusammen in ein Team, wenn sie nichts anderes wählen.
 
 | Modus | Teams | Sieg | Zeit | Stufe |
 |---|---|---|---|---|
@@ -249,7 +252,7 @@ Quelle: `src/net/botTypen.js`, `botZielen.js`, `botKampf.js`, `botsArena.js`, `b
 - Bemerken: Reaktionszeit aus der Tabelle × 0,7 bis 1,2 auf kleinen Karten. Unter Beschuss oder im laufenden Gefecht × 0,7.
 - Anlegen: danach (280 ms + 8 ms je Meter, höchstens 60 m) / Können × 0,8 bis 1,3, mit Fernrohr × 1,35.
 - Drehen: höchstens 5,2 rad/s × Können. Sie schießen erst, wenn der Gegner weniger als 0,14 rad neben der Blickrichtung ist.
-- Zielfehler (Grad): (1,15 + 2,4 · exp(−1,5 · Sekunden seit dem Anlegen) + 0,3 · Streuung der Waffe) / Können. Im Lauf × 1,7, im Gehen × 1,15, geduckt oder liegend × 0,85. Rennt das Ziel, × 1,35.
+- Zielfehler (Grad): (1,15 + 2,4 · exp(−1,5 · Sekunden seit dem Anlegen) + 0,3 · Streuung der Waffe) / Können. Im Lauf × 1,7, im Gehen × 1,15, geduckt oder liegend × 0,85. Rennt das Ziel, × 1,35. Mit Fernrohr ist der Grundfehler 0,5 statt 1,15, und die Streuung der Waffe zählt nicht.
 - Feuerstöße: unter 12 m 7 bis 13 Schuss, unter 38 m 4 bis 7, sonst 2 bis 4.
 
 Acht Persönlichkeiten, je Bot leicht abgewandelt. Werte von 0 bis 1, außer `flucht` (Leben + Schild), `weite` und `koennen` (Faktor) und `reaktion` (ms):
@@ -381,7 +384,7 @@ Quelle: `src/game/gear.js`. Je ein Platz für Füße, Rücken und Spezial (Taste
 
 `v` = Tempo in m/s, `jumps` = Zusatzsprünge, `push` = Schub nach vorn in m/s, `speed` und `cap` = Faktor, `heal` = Faktor auf die Heildauer, `n` = Ladungen (Pulsorter: Akku in Sekunden), `range` und `radius` in m, `time` bei der Drohne in ms, beim Tarnumhang in s, `hps` = Leben je Sekunde, `shells` = Einschläge.
 
-- Glutregen: bis 250 m, 3,5 s Vorlauf, alle 0,26 s ein Einschlag mit 110 Schaden und 7 m Radius.
+- Glutregen: bis 250 m, 3,5 s Vorlauf, alle 0,26 s ein Einschlag mit 110 Schaden in der Mitte, am Rand 30 %, und 7 m Radius.
 - Rauch 18 s, Wurfweite 35 m. Sprungplatte 90 s. Heilquelle 12 s in 6 m Umkreis. Getarnte sieht man ab 5 m.
 
 Kombinationen:
