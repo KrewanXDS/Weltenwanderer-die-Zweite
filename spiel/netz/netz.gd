@@ -14,7 +14,7 @@ signal eingestiegen(einstieg: int, stand: Array, gier: float)
 signal stand_erhalten(takt: int, nummer: int, einstieg: int, leben: int, stand: Array, andere: PackedByteArray)
 signal schuss_erhalten(schuss: Dictionary)
 ## waffe ist hier und bei ausgeschaltet die Nummer nach Waffenregel.WAFFEN
-signal fremdschuss_erhalten(nr: int, takt: int, waffe: int, ort: Vector3, am_koerper: bool)
+signal fremdschuss_erhalten(nr: int, takt: int, waffe: int, orte: PackedVector3Array, am_koerper: int)
 signal schaden_erhalten(leben: int, schaden: int, von: Vector3)
 signal ausgeschaltet(taeter: int, opfer: int, kopf: bool, waffe: int)
 signal ziel_erhalten(kennung: int, steht: bool)
@@ -36,7 +36,7 @@ signal runde_gestartet(kennung: int)
 signal runde_beendet(kennung: int)
 
 ## Bei jeder Änderung an den Nachrichten erhöhen.
-const PROTOKOLL: int = 5
+const PROTOKOLL: int = 6
 const NUR_HIER: String = "127.0.0.1"
 const PORT: int = 27420
 const KANAL_EINGABE: int = 1
@@ -287,8 +287,8 @@ func sende_schuss(kennung: int, schuss: Dictionary) -> void:
 	_schuss.rpc_id(kennung, schuss)
 
 
-func sende_fremdschuss(kennung: int, nr: int, takt: int, waffe: int, ort: Vector3, am_koerper: bool) -> void:
-	_fremdschuss.rpc_id(kennung, nr, takt, waffe, ort, am_koerper)
+func sende_fremdschuss(kennung: int, nr: int, takt: int, waffe: int, orte: PackedVector3Array, am_koerper: int) -> void:
+	_fremdschuss.rpc_id(kennung, nr, takt, waffe, orte, am_koerper)
 
 
 func sende_schaden(kennung: int, leben: int, schaden: int, von: Vector3) -> void:
@@ -347,8 +347,8 @@ func _schuss(schuss: Dictionary) -> void:
 
 
 @rpc("authority", "call_remote", "unreliable", KANAL_FREMDSCHUSS)
-func _fremdschuss(nr: int, takt: int, waffe: int, ort: Vector3, am_koerper: bool) -> void:
-	fremdschuss_erhalten.emit(nr, takt, waffe, ort, am_koerper)
+func _fremdschuss(nr: int, takt: int, waffe: int, orte: PackedVector3Array, am_koerper: int) -> void:
+	fremdschuss_erhalten.emit(nr, takt, waffe, orte, am_koerper)
 
 
 @rpc("authority", "call_remote", "reliable")

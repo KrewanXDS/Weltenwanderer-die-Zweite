@@ -44,6 +44,8 @@ var _rutsch: float = 0.0
 var _zielen: float = 0.0
 var _anschlag: float = 0.0
 var _laden: float = 0.0
+var _laden_k: float = Lage.NICHT
+var _laden_folge: bool = false
 var _haltung_laden: Transform3D = Transform3D.IDENTITY
 var _huefte: float = 0.0
 var _richtung: Vector3 = Vector3.FORWARD
@@ -126,6 +128,10 @@ func schiesse() -> void:
 ## von = Ort des Schützen in der Welt. Danach fällt die Figur, statt nur zu verschwinden.
 func falle(von: Vector3) -> void:
 	_faellt_nach_hinten = to_local(von).z < 0.0
+
+
+func bauart() -> Bauart:
+	return _gezeigt.art
 
 
 ## Mündung in der Welt
@@ -270,8 +276,14 @@ func _fuehre_waffe(dt: float, lage: Lage) -> void:
 	var plan: Ladeplan = null
 	if lage.laden >= 0.0:
 		plan = Ladeplan.fuer(w.waffe, lage.hat(Lage.Merkmal.PATRONEN))
+		# Fängt es von vorn an, ohne aufzuhören, kommt die nächste einzelne Patrone
+		_laden_folge = _laden_k >= 0.0 and (_laden_folge or lage.laden < _laden_k - 0.2)
+		plan.folge = _laden_folge
 		_haltung_laden = plan.haltung(lage.laden)
+	_laden_k = lage.laden
 	w.bewege_teile(plan, lage.laden, not lage.hat(Lage.Merkmal.PATRONEN), _seit_schuss)
+	if plan == null:
+		w.loese_hand(_laden)
 	if lage.hat(Lage.Merkmal.LEBT):
 		_waffe = _waffenlage(w, lage)
 	else:

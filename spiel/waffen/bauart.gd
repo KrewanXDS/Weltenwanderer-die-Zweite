@@ -15,6 +15,10 @@ extends Resource
 @export var blitz: float = 0.2
 ## Länge der ausgeworfenen Hülse, 0 = beim Schuss fällt keine
 @export var huelse: float = 0.045
+## Länge der Hülsen, die beim Nachladen herausfallen (Revolver, Doppelflinte)
+@export var huelse_laden: float = 0.0
+## Rote Schrothülse statt Messing
+@export var huelse_schrot: bool = false
 ## Mitte der linken Hand, wie sie am Modell liegt
 @export var hand: Vector3 = Vector3.ZERO
 ## Wohin die linke Hand beim Nachladen greift: Name -> Ort, Drehung (rad)
@@ -23,6 +27,12 @@ extends Resource
 @export var verschluss: StringName = &""
 @export var verschluss_weg: float = 0.0
 @export var verschluss_dauer: float = 0.09
+## Wird nach dem Schuss von Hand durchgeladen: so viel später läuft der Verschluss (Sekunden), 0 = selbsttätig
+@export var verschluss_nach: float = 0.0
+## Klang beim Durchladen von Hand
+@export var verschluss_klang: StringName = &""
+## Teil, das die linke Hand vorn festhält und mitnimmt, zum Beispiel pumpe oder laeufe
+@export var hand_teil: StringName = &""
 ## Bleibt der Verschluss nach dem letzten Schuss offen stehen?
 @export var faengt: bool = true
 

@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Mit Patronen im Magazin entfällt das Durchladen.
 var taktisch: bool
+## Schließt an das Laden der vorigen Patrone an (Ladeart einzeln)
+var folge: bool = false
 ## Endung der Klänge
 var klangart: String
 
@@ -25,6 +27,11 @@ static func fuer(waffe: Waffendaten, ist_taktisch: bool) -> Ladeplan:
 @abstract func klaenge() -> Dictionary[float, StringName]
 
 
+## Leere Hülsen, die beim Laden herausfallen, als Zeitpunkt -> Zahl
+func auswurf() -> Dictionary[float, int]:
+	return {}
+
+
 ## Drehung und Versatz der Waffe gegenüber der Hüfthaltung
 @abstract func haltung(k: float) -> Transform3D
 
@@ -42,6 +49,30 @@ static func magazinweg(f: float) -> Transform3D:
 		Basis.from_euler(Vector3(0.55 * weg, 0.0, -0.5 * weg)),
 		Vector3(-0.13 * weg, -0.11 * gerade - 0.2 * weg, 0.02 * gerade + 0.1 * weg)
 	)
+
+
+## Weg der Hand mit losen Patronen: 1 = an der Tasche, 0 = Patrone steckt, zu den Zeiten in steckt.
+static func ladeweg(k: float, steckt: Array[float], anlauf: float) -> float:
+	if k <= steckt[0]:
+		return 1.0 - smoothstep(steckt[0] - anlauf, steckt[0], k)
+	for i: int in range(1, steckt.size()):
+		if k <= steckt[i]:
+			return 0.55 * sin((k - steckt[i - 1]) / (steckt[i] - steckt[i - 1]) * PI)
+	return smoothstep(steckt[-1], steckt[-1] + 0.1, k)
+
+
+## Ort der losen Patrone vor dem Patronenlager: das letzte Stück gerade hinein, vorher von links unten.
+static func einschub(weit: float) -> Vector3:
+	var quer: float = smoothstep(0.2, 1.0, weit)
+	return Vector3(-0.09 * quer, -0.16 * quer, 0.05 * minf(1.0, weit / 0.25) + 0.08 * quer)
+
+
+## Auf dem Rückweg zur Tasche ist die Hand leer.
+static func haelt_patrone(k: float, steckt: Array[float]) -> bool:
+	for i: int in steckt.size():
+		if k < steckt[i]:
+			return i == 0 or k > (steckt[i - 1] + steckt[i]) * 0.5
+	return false
 
 
 static func _halten(k: float, da: float, weg: float) -> float:

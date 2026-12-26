@@ -36,6 +36,11 @@ STOFFE = {
     "visier": (0x1A2024, 0.10, 0.0, 0, 0.0, 0.1),
     "gewebe": (0x55543F, 0.95, 0.0, 0, 0.15, 1.0),
     "farbe": (0xB8372A, 0.50, 0.0, 0, 0.8, 0.8),
+    "brueniert": (0x33363E, 0.27, 0.9, 0, 0.7, 0.4),
+    "edel": (0x8F8D88, 0.30, 1.0, 0, 0.35, 0.5),
+    "kupfer": (0xA85C34, 0.33, 1.0, 0, 0.1, 0.4),
+    "nuss": (0x573520, 0.36, 0.0, 0, 0.12, 0.7),
+    "fisch": (0x40271A, 0.55, 0.0, 1.7, 0.1, 0.5),
 }
 NAMEN = list(STOFFE)
 
@@ -258,8 +263,10 @@ class Werkbank:
             else:
                 self.lage(lambda: self.kasten("loch", 0, 0, 0, r * 0.3, 0.3, r * 1.5, fase=0), x=x, y=y + d, v=v, ry=w)
 
-    def huelle(self, s, schnitte, n=28, fase=0.8, weich=0, **o):
-        """Körper aus Querschnitten: dict(v, y, x, b Breite, t Tiefe, w Neigung in Grad, e Rundung 2 Ellipse .. 8 Kasten)."""
+    def huelle(self, s, schnitte, n=28, fase=0.8, weich=0, form=None, **o):
+        """Körper aus Querschnitten: dict(v, y, x, b Breite, t Tiefe, w Neigung in Grad, e Rundung 2 Ellipse .. 8 Kasten).
+
+        form = Funktion (x, y, v) -> (x, y, v), die jede Ecke noch verschiebt."""
         q = [(c["v"], c["y"], c.get("x", 0), c["b"], c["t"], c.get("w", 0), c.get("e", 3)) for c in schnitte]
         q = linie(q, weich) if weich else q
 
@@ -278,7 +285,7 @@ class Werkbank:
             return ring(c, fase, dv / l * fase, dy / l * fase)
 
         R = [rand(q[0], q[1])] + [ring(c) for c in q] + [rand(q[-1], q[-2])]
-        P = [p for r in R for p in r]
+        P = [form(*p) if form else p for r in R for p in r]
         F = [(l * n + i, l * n + (i + 1) % n, (l + 1) * n + (i + 1) % n, (l + 1) * n + i) for l in range(len(R) - 1) for i in range(n)]
         F += [tuple(reversed(range(n))), tuple(range((len(R) - 1) * n, len(R) * n))]
         self.teil(s, P, F, **o)
@@ -294,6 +301,19 @@ class Werkbank:
             l.append((c[0] - y / m * h, c[1] + x / m * h))
             r.append((c[0] + y / m * h, c[1] - x / m * h))
         self.platte(s, l + r[::-1], b, **{"fase": min(0.6, d * 0.3), **o})
+
+    def draht(self, s, p, r, k=6, seg=12, **o):
+        """Rundstab mit Halbmesser r entlang der Punkte (x, y, v)."""
+        q = [Vector(a) for a in linie(p, k)]
+        P, u = [], None
+        for i, c in enumerate(q):
+            t = (q[min(len(q) - 1, i + 1)] - q[max(0, i - 1)]).normalized()
+            u = (t.orthogonal() if u is None else u - t * u.dot(t)).normalized()
+            w = t.cross(u)
+            P += [tuple(c + (u * math.cos(j / seg * math.tau) + w * math.sin(j / seg * math.tau)) * r) for j in range(seg)]
+        F = [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(len(q) - 1) for j in range(seg)]
+        F += [tuple(reversed(range(seg))), tuple(range((len(q) - 1) * seg, len(q) * seg))]
+        self.teil(s, P, F, **o)
 
     def mantel(self, s, q, v0, v1, d, loecher=None, fase=0.45, **o):
         """Rohrmantel aus einem Querschnitt, je Seite eine Platte mit Löchern [(v0, v1, s0, s1, r)]."""

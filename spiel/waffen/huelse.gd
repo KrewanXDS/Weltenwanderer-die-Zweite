@@ -10,10 +10,16 @@ var _liegt: bool = false
 var _alter: float = 0.0
 
 
-func wirf(ort: Vector3, kamera: Basis, grundtempo: Vector3, laenge: float) -> void:
+## faellt = sie rutscht beim Nachladen heraus, statt zur Seite wegzufliegen
+func wirf(ort: Vector3, kamera: Basis, grundtempo: Vector3, laenge: float, schrot: bool = false, faellt: bool = false) -> void:
 	global_transform = Transform3D(kamera, ort)
-	($Form as Node3D).scale = Vector3(1.0, laenge / 0.02, 1.0)
-	_tempo = grundtempo + kamera * Vector3(randf_range(2.0, 2.9), randf_range(1.1, 1.9), randf_range(0.1, 0.7))
+	var form: Node3D = $Schrot if schrot else $Form
+	form.show()
+	form.scale = Vector3(1.0, laenge / 0.02, 1.0)
+	if faellt:
+		_tempo = grundtempo + kamera * Vector3(randf_range(-0.35, 0.35), randf_range(-0.5, 0.1), randf_range(0.3, 0.9))
+	else:
+		_tempo = grundtempo + kamera * Vector3(randf_range(2.0, 2.9), randf_range(1.1, 1.9), randf_range(0.1, 0.7))
 	_drall = Vector3(randf_range(-9, 9), randf_range(14, 26), randf_range(-9, 9))
 
 

@@ -4,6 +4,8 @@ extends Node3D
 
 const LOECHER: int = 160
 const HUELSEN: int = 24
+const SPUREN: int = 3
+const SPLITTER_JE_STOFF: int = 4
 const SPUR_TEMPO: float = 420.0
 const SPUR_LAENGE: float = 7.0
 const HUELSE: PackedScene = preload("res://waffen/huelse.tscn")
@@ -26,6 +28,7 @@ const RELIEFS: Dictionary[Stoff, Texture2D] = {
 }
 const GROESSEN: Dictionary[Stoff, float] = {Stoff.BETON: 0.15, Stoff.PAPIER: 0.024, Stoff.STAHL: 0.09, Stoff.HOLZ: 0.05}
 const KLAENGE: Dictionary[Stoff, StringName] = {Stoff.BETON: &"beton", Stoff.PAPIER: &"papier", Stoff.STAHL: &"stahl", Stoff.KOERPER: &"koerper", Stoff.HOLZ: &"papier", Stoff.ERDE: &"koerper"}
+const LAUTSTAERKEN: Dictionary[Stoff, float] = {Stoff.STAHL: 0.0, Stoff.KOERPER: -3.0}
 
 var _loecher: Array[Decal] = []
 var _huelsen: Array[Huelse] = []
@@ -43,15 +46,29 @@ func _ready() -> void:
 		add_child(probe)
 
 
-## strahl kommt aus Trefferrechnung.finde(), muendung ist der sichtbare Ort der Mündung.
-func zeige_schuss(strahl: Dictionary, muendung: Vector3) -> void:
-	_zeige_spur(muendung, strahl.ort)
-	if not strahl.has("normale"):
-		return
+## strahlen kommen aus Trefferrechnung.finde(), muendung ist der sichtbare Ort der Mündung.
+## Bei Schrot hinterlässt jedes Korn ein Loch, Leuchtspuren und Splitter aber nur die ersten.
+func zeige_schuss(strahlen: Array[Dictionary], muendung: Vector3) -> void:
+	var stoffe: Dictionary[Stoff, int] = {}
+	for i: int in strahlen.size():
+		var strahl: Dictionary = strahlen[i]
+		if i < SPUREN:
+			_zeige_spur(muendung, strahl.ort)
+		if not strahl.has("normale"):
+			continue
+		var stoff: Stoff = _zeige_einschlag(strahl)
+		var bisher: int = stoffe.get(stoff, 0)
+		stoffe[stoff] = bisher + 1
+		if bisher < SPLITTER_JE_STOFF:
+			_zeige_splitter(strahl.ort, strahl.normale, stoff)
+		if bisher == 0:
+			Klang.spiele_am_ort(KLAENGE[stoff], strahl.ort, self, LAUTSTAERKEN.get(stoff, -4.0))
+
+
+## Loch und Bewegung des Getroffenen
+func _zeige_einschlag(strahl: Dictionary) -> Stoff:
 	if strahl.has("gegner"):
-		_zeige_splitter(strahl.ort, strahl.normale, Stoff.KOERPER)
-		Klang.spiele_am_ort(KLAENGE[Stoff.KOERPER], strahl.ort, self, -3.0)
-		return
+		return Stoff.KOERPER
 	var ziel: Ziel = Ziel.von_koerper(strahl.get("koerper"))
 	var stoff: Stoff = Stoff.BETON
 	if ziel != null:
@@ -61,14 +78,13 @@ func zeige_schuss(strahl: Dictionary, muendung: Vector3) -> void:
 		stoff = STOFFE.get(StringName((strahl.koerper as Node).get_meta(&"stoff", &"")), Stoff.BETON)
 	if BILDER.has(stoff):
 		_setze_loch(strahl.ort, strahl.normale, stoff, ziel.teil if ziel != null else strahl.koerper if stoff == Stoff.HOLZ and (strahl.koerper as Node).is_in_group(&"tuer") else self)
-	_zeige_splitter(strahl.ort, strahl.normale, stoff)
-	Klang.spiele_am_ort(KLAENGE[stoff], strahl.ort, self, 0.0 if stoff == Stoff.STAHL else -4.0)
+	return stoff
 
 
-func wirf_huelse(ort: Vector3, basis_kamera: Basis, tempo: Vector3, laenge: float) -> void:
+func wirf_huelse(ort: Vector3, basis_kamera: Basis, tempo: Vector3, laenge: float, schrot: bool = false, faellt: bool = false) -> void:
 	var huelse: Huelse = HUELSE.instantiate()
 	add_child(huelse)
-	huelse.wirf(ort, basis_kamera, tempo, laenge)
+	huelse.wirf(ort, basis_kamera, tempo, laenge, schrot, faellt)
 	_huelsen.append(huelse)
 	if _huelsen.size() > HUELSEN:
 		_huelsen.pop_front().queue_free()
