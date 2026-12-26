@@ -246,8 +246,11 @@ Ausrüstungen zur Wahl, sie gelten ab dem nächsten Einstieg:
 | Türöffner | Model 87, MPK-9 |
 | Schütze | BR-7, P9 |
 | Feuerschutz | LMG-249, P9 |
+| Scharfschütze | AWR .300, P9 |
+| Jäger | SxS 12, .44 Magnum |
+| Prototyp | XM-E1, P9 |
 
-Bis Stufe 7 gibt es nur „Sturm“, weil die anderen Waffen noch fehlen.
+**Neu:** Die letzten drei gab es im alten Spiel nicht. Dort waren AWR, SxS 12 und XM-E1 nur als Beute oder im Gungame zu haben. Bots tragen nur die ersten fünf.
 
 ## 7. Bots
 Quelle: `src/net/botTypen.js`, `botZielen.js`, `botKampf.js`, `botsArena.js`, `botWege.js`.

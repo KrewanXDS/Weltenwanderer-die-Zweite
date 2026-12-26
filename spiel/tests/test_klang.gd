@@ -4,6 +4,7 @@ extends Testfall
 const NAMEN: Array[StringName] = [
 	&"grenzer", &"stechling", &"leer", &"waffe_ziehen", &"schritt", &"landung", &"beton", &"papier", &"stahl", &"koerper",
 	&"klapp_faellt", &"klapp_steht", &"treffer_leben", &"treffer_kopf", &"treffer_kill", &"knopf", &"knopf_gross", &"knopf_drauf",
+	&"kammer_repetiert",
 ]
 ## Klänge, die sich schnell wiederholen, brauchen mehrere Fassungen
 const WECHSELND: Array[StringName] = [&"grenzer", &"stechling", &"schritt", &"beton", &"papier", &"stahl", &"treffer_leben"]

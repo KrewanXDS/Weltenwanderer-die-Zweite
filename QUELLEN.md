@@ -9,6 +9,7 @@ Neues Material kommt erst ins Spiel, wenn es hier eingetragen ist.
 | Symbol `spiel/icon.svg` | selbst gemacht | gehört zum Projekt |
 | Bodenraster `spiel/karten/testkarte/boden.gdshader` | selbst gemacht | gehört zum Projekt |
 | Schüsse `spiel/assets/klaenge/grenzer_*.wav` (AR-15) und `stechling_*.wav` (Walther PPQ) | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) von Ben Jaszczak, Brian Nelson, Kevin Heras und Matthew Nanney, geschnitten mit `werkzeuge/klaenge_schneiden.py` | CC0 1.0 |
+| Schüsse `dreischlag_*.wav` (Mosin-Nagant), `hornisse_*.wav` (AK-47), `falkenauge_*.wav` (Tikka T3) und der Druck in `sternbrecher_*.wav` (AR-15) | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library), geschnitten mit `werkzeuge/klaenge_lange_waffen.py` | CC0 1.0 |
 | Eigene Treffer `spiel/assets/klaenge/treffer_*.mp3` | Sammlungen von [rubberduck](https://opengameart.org/users/rubberduck): [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx), [75 CC0 breaking / falling / hit SFX](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx), [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx), [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2), gemischt für das alte Weltenwanderer | CC0 1.0 |
 | Übrige Klänge in `spiel/assets/klaenge` | Aufnahmen von Freesound, Liste unter „Klänge von Freesound“, geschnitten und gemischt mit `werkzeuge/klaenge_schneiden.py` | CC0 1.0 |
 | Schriften `spiel/assets/schriften` | [Barlow Condensed](https://github.com/jpt/barlow) von Jeremy Tribby und [Archivo](https://github.com/Omnibus-Type/Archivo) von Omnibus-Type, übernommen aus dem alten Weltenwanderer | SIL OFL 1.1, Texte liegen daneben |
@@ -38,6 +39,12 @@ Alle Aufnahmen stehen unter CC0 1.0 (gemeinfrei). Die Nennung ist freiwillig.
 | `magazin_*_pistole` (Glock 17) | [Glock17_Magazine](https://freesound.org/s/842729/) | Stoniac |
 | `schlitten_pistole` (Glock 17) | [Glock17_Slide](https://freesound.org/s/842731/) | Stoniac |
 | `schlitten_pistole` (Sig Sauer P229) | [Sig Sauer P229 Handgun slide rack](https://freesound.org/s/442560/) | nikkolaus |
+| `deckel_*`, `kasten_*`, `durchladen_kasten` (M60) | [An M60 machine gun being fully reloaded with the chain being replaced and top clamped shut](https://freesound.org/s/881369/) | serøutōnin//deprivəd |
+| `kammer_auf`, `kammer_zu`, `kammer_repetiert` (Mosin-Nagant) | [Mosin Nagant Bolt (fast).wav](https://freesound.org/s/267895/) | rammbostein |
+| `kammer_magazin_*`, `zelle_raus`, `zelle_rein` | [AR15 Various Sounds](https://freesound.org/s/263513/) | wadaltmon |
+| `zelle_raus`, `zelle_rein` | [Camera SD Card and Battery Inserting and Removing](https://freesound.org/s/840869/) | justamudkip |
+| `sternbrecher_*`, `zelle_laedt` | [Civilian Stun Gun 1/2 second zap](https://freesound.org/s/265247/) | AnthonyChan0 |
+| `sternbrecher_*`, `zelle_laedt` | [Electrical Discharge of the Capacitor of the Amplifier when Turned Off](https://freesound.org/s/831913/) | bassimat |
 | `leer` | [Glock 17 Trigger Pull](https://freesound.org/s/842748/) | qubodup |
 | `leer` | [A rifle being dry fired once](https://freesound.org/s/725402/) | serøutōnin//deprivəd |
 | `waffe_ziehen` | [A rifle being moved around and handled w/ magazine removals](https://freesound.org/s/725403/) | serøutōnin//deprivəd |

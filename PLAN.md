@@ -212,7 +212,7 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 | 5 | Calvarienberg, Team-Deathmatch 5 gegen 5, einfache Bots | erledigt, `tests/test_bots.gd` spielt eine ganze Runde im Zeitraffer |
 | 6 | kluge Bots, Rundenanzeige, Auswertung, Zuschauen | eine Runde allein gegen Bots Spaß macht |
 | 7 | MPK-9, Model 87, .44 Magnum, Messer, Deathmatch | jede Waffe Modell, Klang, Animation und Test hat |
-| 8 | übrige fünf Waffen, Ausrüstungen, Gungame | alle zehn Waffen gleich gut sind |
+| 8 | übrige fünf Waffen und Ausrüstungen (fertig), Gungame | alle zehn Waffen gleich gut sind |
 | 9 | Sprengsatz mit Kaufphase, Rauch und Markierungen | eine ganze Partie bis sieben Siege läuft |
 | 10 | Fortschritt, Reisepass, zweite kleine Karte, Abstimmung | es sich lohnt, noch eine Runde zu spielen |
 | 11 | Battle Royale mit Absprung, Beute und Zone | eine Runde flüssig läuft |
