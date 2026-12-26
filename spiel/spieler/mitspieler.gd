@@ -101,13 +101,11 @@ func _spiele_geraeusche(alt: Lage, phase: float) -> void:
 	# Ein Fuß setzt auf, wenn die Schrittlage 0 oder PI überschreitet
 	if tempo > 0.8 and lage.hat(Lage.Merkmal.AM_BODEN) and floori(phase / PI) != floori(figur.schrittphase / PI):
 		var staerke: float = clampf(tempo / 7.7, 0.15, 1.0) * (1.0 if lage.hoehe > 1.5 else 0.45)
-		Klang.spiele_am_ort(&"schritt", lage.ort, self, linear_to_db(staerke) - 2.0)
-	if lage.hat(Lage.Merkmal.AM_BODEN) and not alt.hat(Lage.Merkmal.AM_BODEN) and alt.tempo.y < -2.0:
-		Klang.spiele_am_ort(&"landung", lage.ort, self, -4.0)
+		Klang.spiele_am_ort(&"schritt_fremd", lage.ort, self, linear_to_db(staerke), Klang.WEITE_SCHRITT * staerke)
 	if lage.laden >= 0.0:
 		var plan: Ladeplan = Ladeplan.fuer(Waffenregel.WAFFEN[lage.waffe], lage.hat(Lage.Merkmal.PATRONEN))
 		var liste: Dictionary[float, StringName] = plan.klaenge()
 		for punkt: float in liste:
 			if punkt > _lade_k and punkt <= lage.laden:
-				Klang.spiele_am_ort(liste[punkt], lage.ort + Vector3.UP * 1.2, self, -6.0)
+				Klang.spiele_am_ort(liste[punkt], lage.ort + Vector3.UP * 1.2, self, linear_to_db(0.9), Klang.WEITE_LADEN)
 	_lade_k = lage.laden

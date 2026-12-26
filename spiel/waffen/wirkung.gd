@@ -25,7 +25,8 @@ const RELIEFS: Dictionary[Stoff, Texture2D] = {
 	Stoff.STAHL: preload("res://assets/texturen/einschuss_stahl_normal.png"),
 }
 const GROESSEN: Dictionary[Stoff, float] = {Stoff.BETON: 0.15, Stoff.PAPIER: 0.024, Stoff.STAHL: 0.09, Stoff.HOLZ: 0.05}
-const KLAENGE: Dictionary[Stoff, StringName] = {Stoff.BETON: &"beton", Stoff.PAPIER: &"papier", Stoff.STAHL: &"stahl", Stoff.KOERPER: &"koerper", Stoff.HOLZ: &"papier", Stoff.ERDE: &"koerper"}
+## Wie im alten Spiel klingen nur die festen Ziele am Schießstand. Papier, Wände und Körper bleiben stumm.
+const KLAENGE: Dictionary[Ziel.Art, StringName] = {Ziel.Art.STAHL: &"stahl", Ziel.Art.KLAPP: &"klapp_treffer"}
 
 var _loecher: Array[Decal] = []
 var _huelsen: Array[Huelse] = []
@@ -50,7 +51,6 @@ func zeige_schuss(strahl: Dictionary, muendung: Vector3) -> void:
 		return
 	if strahl.has("gegner"):
 		_zeige_splitter(strahl.ort, strahl.normale, Stoff.KOERPER)
-		Klang.spiele_am_ort(KLAENGE[Stoff.KOERPER], strahl.ort, self, -3.0)
 		return
 	var ziel: Ziel = Ziel.von_koerper(strahl.get("koerper"))
 	var stoff: Stoff = Stoff.BETON
@@ -62,11 +62,12 @@ func zeige_schuss(strahl: Dictionary, muendung: Vector3) -> void:
 	if BILDER.has(stoff):
 		_setze_loch(strahl.ort, strahl.normale, stoff, ziel.teil if ziel != null else strahl.koerper if stoff == Stoff.HOLZ and (strahl.koerper as Node).is_in_group(&"tuer") else self)
 	_zeige_splitter(strahl.ort, strahl.normale, stoff)
-	Klang.spiele_am_ort(KLAENGE[stoff], strahl.ort, self, 0.0 if stoff == Stoff.STAHL else -4.0)
+	if ziel != null and KLAENGE.has(ziel.art):
+		Klang.spiele_am_ort(KLAENGE[ziel.art], strahl.ort, self, 0.0, Klang.WEITE_ENDLOS)
 
 
 ## Die Klinge trifft. strahl kommt aus Nahkampf.finde().
-func zeige_hieb(strahl: Dictionary) -> void:
+func zeige_hieb(strahl: Dictionary, weite: float = Klang.WEITE_ENDLOS) -> void:
 	if not strahl.has("normale"):
 		return
 	var ziel: Ziel = Ziel.von_koerper(strahl.get("koerper"))
@@ -77,7 +78,7 @@ func zeige_hieb(strahl: Dictionary) -> void:
 	elif strahl.get("koerper") != null:
 		stoff = STOFFE.get(StringName((strahl.koerper as Node).get_meta(&"stoff", &"")), Stoff.BETON)
 	_zeige_splitter(strahl.ort, strahl.normale, stoff)
-	Klang.spiele_am_ort(&"messer_treffer" if strahl.has("gegner") else &"messer_wand", strahl.ort, self)
+	Klang.spiele_am_ort(&"messer_treffer" if strahl.has("gegner") else &"messer_wand", strahl.ort, self, 0.0, weite)
 
 
 func wirf_huelse(ort: Vector3, basis_kamera: Basis, tempo: Vector3, laenge: float) -> void:

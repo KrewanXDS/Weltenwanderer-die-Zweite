@@ -2,11 +2,12 @@ extends Testfall
 ## Prüft, dass jeder Klang vorhanden ist, den das Spiel abspielt.
 
 const NAMEN: Array[StringName] = [
-	&"grenzer", &"stechling", &"leer", &"waffe_ziehen", &"schritt", &"landung", &"beton", &"papier", &"stahl", &"koerper",
-	&"messer_hieb", &"messer_stich", &"messer_treffer", &"messer_wand", &"messer_ziehen", &"klapp_faellt", &"klapp_steht", &"treffer_leben", &"treffer_kopf", &"treffer_kill", &"knopf", &"knopf_gross", &"knopf_drauf",
+	&"grenzer", &"stechling", &"schritt", &"schritt_fremd", &"landung", &"schaden", &"stahl", &"klapp_treffer", &"klapp_faellt", &"klapp_steht",
+	&"treffer_leben", &"treffer_kopf", &"treffer_kill", &"tuer_auf", &"tuer_zu", &"knopf", &"knopf_gross", &"knopf_drauf",
+	&"messer_hieb", &"messer_stich", &"messer_treffer", &"messer_wand", &"messer_ziehen",
 ]
 ## Klänge, die sich schnell wiederholen, brauchen mehrere Fassungen
-const WECHSELND: Array[StringName] = [&"grenzer", &"stechling", &"schritt", &"beton", &"papier", &"stahl", &"treffer_leben"]
+const WECHSELND: Array[StringName] = [&"grenzer", &"stechling", &"schritt", &"schritt_fremd", &"schaden", &"treffer_leben"]
 
 
 func test_alle_klaenge_sind_da() -> void:
@@ -27,7 +28,7 @@ func test_nachladen_klingt_je_waffe_eigen() -> void:
 			for punkt: float in liste:
 				pruefe(not Klang._suche(liste[punkt]).is_empty(), "%s: %s fehlt" % [waffe.anzeigename, liste[punkt]])
 		pruefe(Klang._suche(waffe.kennung).size() >= 2, "%s braucht mehrere Schussklänge" % waffe.anzeigename)
-	pruefe(Ladeplan.fuer(Waffenregel.WAFFEN[0], true).klaenge().values() != Ladeplan.fuer(Waffenregel.WAFFEN[3], true).klaenge().values(), "P9 und AR-556 klingen verschieden")
+	pruefe(Ladeplan.fuer(Waffenregel.WAFFEN[0], false).klaenge().values() != Ladeplan.fuer(Waffenregel.WAFFEN[3], false).klaenge().values(), "P9 und AR-556 klingen verschieden")
 
 
 func test_huelsen_fallen_lautlos() -> void:
@@ -51,3 +52,34 @@ func test_trefferklang() -> void:
 	pruefe(Anzeige.trefferklang({"kopf": false}) == &"treffer_leben", "Körper")
 	pruefe(Anzeige.trefferklang({"kopf": true}) == &"treffer_kopf", "Kopf")
 	pruefe(Anzeige.trefferklang({"kopf": true, "umgefallen": true}) == &"treffer_kill", "ausgeschaltet")
+
+
+func test_nur_stahl_und_klappscheibe_klingen_beim_einschlag() -> void:
+	var kamera: Camera3D = Camera3D.new()
+	add_child(kamera)
+	var wirkung: Wirkung = Wirkung.new()
+	add_child(wirkung)
+	var karte: Karte = Karte.lade("testhalle")
+	add_child(karte)
+	for fall: Array in [["Papier10", 0], ["Stahl15", 1], ["Klapp10", 1]]:
+		var ziel: Ziel = karte.get_node("Ziele/" + str(fall[0]))
+		wirkung.zeige_schuss({"ort": Vector3(0, 0, -5), "normale": Vector3.BACK, "koerper": ziel.koerper[0]}, Vector3.ZERO)
+		var klaenge: Array[Node] = wirkung.find_children("*", "AudioStreamPlayer3D", true, false)
+		pruefe(klaenge.size() == fall[1], "%s: %d Klänge" % [fall[0], klaenge.size()])
+		for k: Node in klaenge:
+			k.free()
+
+
+func test_entfernung_wie_im_alten_spiel() -> void:
+	pruefe(is_equal_approx(Klang.abfall(25.0, Klang.WEITE_SCHUSS), 0.5), "Schuss in 25 m halb so laut")
+	pruefe(Klang.abfall(500.0, Klang.WEITE_ENDLOS) == 1.0, "ohne Abfall")
+	add_child(Camera3D.new())
+	for fall: Array in [[10.0, 1], [80.0, 2], [150.0, 1]]:
+		var ort: Node3D = Node3D.new()
+		add_child(ort)
+		Klang.spiele_am_ort(&"grenzer", Vector3(0, 0, -fall[0]), ort)
+		pruefe(ort.get_child_count() == fall[1], "%d m: %d Aufnahmen" % [fall[0], ort.get_child_count()])
+
+
+func test_kein_nachhall() -> void:
+	pruefe(AudioServer.get_bus_effect_count(AudioServer.get_bus_index(Klang.BUS)) == 0, "Klänge laufen ohne Hall")

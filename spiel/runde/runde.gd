@@ -8,6 +8,8 @@ signal zu_ende(grund: String)
 
 const SPIELER: PackedScene = preload("res://spieler/spieler.tscn")
 const RUCK: float = 0.034
+## Erst ab diesem Falltempo in m/s ist die Landung zu hören
+const LANDUNG_AB: float = 3.0
 
 var laeuft: bool = false
 var karte: Karte
@@ -43,8 +45,10 @@ func _ready() -> void:
 	Sitzung.leute_geaendert.connect(_merke_leute)
 	steuerung.geschossen.connect(_zeige_schuss)
 	steuerung.geschlagen.connect(_zeige_hieb)
-	steuerung.schritt_getan.connect(func(staerke: float) -> void: Klang.spiele(&"schritt", self, linear_to_db(staerke) - 6.0, 0.08))
-	steuerung.gelandet.connect(func(tempo: float) -> void: Klang.spiele(&"landung", self, linear_to_db(clampf(tempo / 7.0, 0.2, 1.0)) - 5.0))
+	steuerung.schritt_getan.connect(func(staerke: float) -> void: Klang.spiele(&"schritt", self, linear_to_db(staerke), 0.0))
+	steuerung.gelandet.connect(func(tempo: float) -> void:
+		if tempo > LANDUNG_AB:
+			Klang.spiele(&"landung", self, 0.0, 0.0))
 	steuerung.ansicht.klang.connect(_spiele_waffenklang)
 	_pause.geschlossen.connect(func() -> void: steuerung.bedienbar = true)
 	_pause.verlassen.connect(verlasse)
@@ -184,13 +188,11 @@ func _zeige_schuss(strahl: Dictionary) -> void:
 	var ansicht: Waffenansicht = steuerung.ansicht
 	var waffe: Waffendaten = spieler.waffen.waffe()
 	ansicht.schiesse(steuerung.sicht.zielen)
-	Klang.spiele(waffe.kennung, self, -3.0, 0.03)
+	Klang.spiele(waffe.kennung, self)
 	wirkung.zeige_schuss(strahl, ansicht.ort_in_der_welt(&"muendung"))
 	var tempo: Vector3 = spieler.bewegung.zustand.tempo
 	if ansicht.art().huelse > 0.0:
 		wirkung.wirf_huelse(ansicht.ort_in_der_welt(&"auswurf"), steuerung.kamera.global_basis, tempo, ansicht.art().huelse)
-	if spieler.waffen.magazine[spieler.waffen.platz] == 0:
-		Klang.spiele(&"leer", self, -8.0)
 
 
 ## Das eigene Messer holt aus (strahl ist leer) oder trifft.
@@ -210,9 +212,9 @@ func _merke_fremdhieb(nr: int, takt: int, was: int, ort: Vector3) -> void:
 
 func _zeige_fremdhieb(wer: Mitspieler, hieb: Dictionary) -> void:
 	if hieb.hieb <= Messerbahn.STICH:
-		Klang.spiele_am_ort(&"messer_stich" if hieb.hieb == Messerbahn.STICH else &"messer_hieb", hieb.ort, self)
+		Klang.spiele_am_ort(&"messer_stich" if hieb.hieb == Messerbahn.STICH else &"messer_hieb", hieb.ort, self, 0.0, Klang.WEITE_MESSER)
 	else:
-		wirkung.zeige_hieb(_finde_einschlag(wer.lage, {"ort": hieb.ort, "am_koerper": hieb.hieb == Messerbahn.TREFFER}))
+		wirkung.zeige_hieb(_finde_einschlag(wer.lage, {"ort": hieb.ort, "am_koerper": hieb.hieb == Messerbahn.TREFFER}), Klang.WEITE_MESSER)
 
 
 func _melde_schuss(schuss: Dictionary) -> void:
@@ -236,7 +238,7 @@ func _zeige_fremdschuss(wer: Mitspieler, schuss: Dictionary) -> void:
 		return
 	var muendung: Vector3 = wer.figur.muendung()
 	var waffe: Waffendaten = Waffenregel.WAFFEN[clampi(schuss.waffe, 0, Waffenregel.WAFFEN.size() - 1)]
-	Klang.spiele_am_ort(waffe.kennung, muendung, self, 4.0)
+	Klang.spiele_am_ort(waffe.kennung, muendung, self)
 	wirkung.zeige_schuss(_finde_einschlag(wer.lage, schuss), muendung)
 
 
@@ -264,7 +266,9 @@ func _finde_einschlag(lage: Lage, schuss: Dictionary) -> Dictionary:
 func _nimm_schaden(neues_leben: int, schaden: int, von: Vector3) -> void:
 	leben = neues_leben
 	anzeige.zeige_schaden(schaden, von)
-	Klang.spiele(&"koerper", self, -2.0)
+	# Aus der Richtung des Schützen, gleich laut aus jeder Entfernung
+	var ohr: Vector3 = steuerung.kamera.global_position
+	Klang.spiele_am_ort(&"schaden", ohr + ohr.direction_to(von) * 2.0, self, linear_to_db(0.6 + 0.4 * minf(1.0, schaden / 40.0)), Klang.WEITE_ENDLOS)
 	var seite: float = signf(steuerung.kamera.global_basis.x.dot(von - steuerung.kamera.global_position))
 	steuerung.rucke(-seite * RUCK * clampf(0.35 + schaden / 55.0, 0.0, 1.0))
 
@@ -285,7 +289,7 @@ func _melde_ausgeschaltet(taeter: int, opfer: int, kopf: bool, waffe: int) -> vo
 
 
 func _spiele_waffenklang(name: StringName) -> void:
-	Klang.spiele(name, self, -6.0)
+	Klang.spiele(name, self, linear_to_db(Klang.EIGENES), 0.0)
 
 
 func _stelle_ziel(kennung: int, steht: bool) -> void:
@@ -293,7 +297,7 @@ func _stelle_ziel(kennung: int, steht: bool) -> void:
 		return
 	var ziel: Ziel = karte.ziele[kennung]
 	if ziel.steht != steht:
-		Klang.spiele_am_ort(&"klapp_steht" if steht else &"klapp_faellt", ziel.global_position + Vector3.UP, self, -2.0)
+		Klang.spiele_am_ort(&"klapp_steht" if steht else &"klapp_faellt", ziel.global_position + Vector3.UP * 0.3, self, 0.0, Klang.WEITE_ENDLOS)
 	ziel.setze_stand(steht)
 
 
@@ -301,7 +305,7 @@ func _stelle_tuer(kennung: int, zustand: int) -> void:
 	if kennung < 0 or kennung >= karte.tueren.size():
 		return
 	var tuer: Tuer = karte.tueren[kennung]
-	Klang.spiele_am_ort(&"tuer_zu" if zustand == 0 else &"tuer_auf", tuer.global_position + Vector3.UP, self, -6.0)
+	Klang.spiele_am_ort(&"tuer_zu" if zustand == 0 else &"tuer_auf", tuer.global_position + Vector3.UP, self, 0.0, Klang.WEITE_TUER)
 	tuer.setze_zustand(clampi(zustand, -1, 1))
 
 
