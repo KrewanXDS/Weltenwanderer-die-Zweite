@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="Bewegungswerte" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://spieler/bewegungswerte.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+radius = 0.35
+hoehen = PackedFloat32Array(0.6, 0.9, 1.2, 1.8)
+augen = PackedFloat32Array(0.42, 0.8, 1.1, 1.65)
+tempi = PackedFloat32Array(1, 0, 2.4, 4.8)
+wechsel_ducken = 0.36
+wechsel_rutschen = 0.2
+wechsel_liegen_fest = 0.12
+wechsel_liegen_je_meter = 0.6
+wechsel_mindestens = 0.12
+sprintfaktor = 1.6
+anlauf_gehen = 16.0
+anlauf_sprint_dauer = 0.8
+anlauf_bremse = 14.0
+reibung = 6.0
+reibung_mindesttempo = 1.6
+beschleunigung = 11.0
+hoechsttempo = 16.0
+faktor_zielen = 0.6
+schwerkraft = 20.0
+absprung = 6.6
+sprung_puffer = 0.15
+sprung_nachfrist = 0.1
+luft_beschleunigung = 14.0
+luft_zugewinn = 0.9
+luft_beschleunigung_langsam = 4.0
+sprung_verlust_ab = 7.0
+sprung_verlust = 0.02
+rutsch_ab_tempo = 3.0
+rutsch_ab_anlauf = 0.2
+rutsch_faktor_voll = 1.3
+rutsch_start_mindestens = 9.5
+rutsch_faktor_halb = 1.12
+rutsch_bremse = 6.5
+rutsch_gefaelle = 14.0
+rutsch_hoechsttempo = 22.0
+rutsch_ende_tempo = 2.5
+rutsch_ende_dauer = 1.3
+stufe_hoch = 0.45
+stufe_runter = 0.55
+kante_min = 0.45
+kante_max = 1.95
+kante_weite = 1.0
+klettern_fest = 0.22
+klettern_je_meter = 0.12
+klettern_tempo_danach = 3.0
+untergruende = Dictionary[StringName, Vector2]({
+&"boden": Vector2(1.05, 1),
+&"fels": Vector2(0.94, 1),
+&"sand": Vector2(0.82, 1.3),
+&"schnee": Vector2(0.7, 0.7),
+&"seicht": Vector2(0.55, 1.6),
+&"wasser": Vector2(0.45, 1),
+&"weg": Vector2(1.1, 1),
+&"wiese": Vector2(1, 1)
+})

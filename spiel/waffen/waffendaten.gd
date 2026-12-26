@@ -1,0 +1,38 @@
+class_name Waffendaten
+extends Resource
+## Zahlen einer Waffe aus SPIELREGELN.md, Abschnitt 3 und 4. Je Waffe eine Datei in regeln/waffen/.
+
+@export var kennung: StringName
+@export var anzeigename: String
+@export var munition: String
+@export var schaden: int
+@export var schuss_je_sekunde: float
+@export var dauerfeuer: bool
+@export var magazin: int
+## Vorrat beim Start: sechs Magazine
+@export var vorrat: int
+@export var nachladen: float
+## Halber Kegelwinkel aus der Hüfte in Grad
+@export var streuung: float
+@export var reichweite: float
+@export var zoom: float
+@export var kopf_faktor: float
+## Der Blick hebt sich je Schuss um so viel rad.
+@export var rueckstoss: float
+
+
+func pause() -> float:
+	return 1.0 / schuss_je_sekunde
+
+
+## Voller Schaden bis zur halben Reichweite, dann linear bis 50 %. Außerhalb der Reichweite 0.
+func schaden_bei(entfernung: float, kopf: bool) -> int:
+	if entfernung > reichweite:
+		return 0
+	var halb: float = reichweite * 0.5
+	var anteil: float = 1.0 - 0.5 * clampf((entfernung - halb) / halb, 0.0, 1.0)
+	return maxi(1, roundi(schaden * anteil * (kopf_faktor if kopf else 1.0)))
+
+
+func bildwinkel(grundwinkel: float) -> float:
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(grundwinkel) * 0.5) / zoom))

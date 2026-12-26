@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Waffendaten" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://waffen/waffendaten.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kennung = &"stechling"
+anzeigename = "P9 Dienstpistole"
+munition = "9 mm"
+schaden = 22
+schuss_je_sekunde = 4.5
+dauerfeuer = false
+magazin = 15
+vorrat = 90
+nachladen = 1.4
+streuung = 1.4
+reichweite = 110.0
+zoom = 1.2
+kopf_faktor = 2.0
+rueckstoss = 0.012
