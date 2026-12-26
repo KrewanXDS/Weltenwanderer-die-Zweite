@@ -13,6 +13,7 @@ Neues Material kommt erst ins Spiel, wenn es hier eingetragen ist.
 | Übrige Klänge in `spiel/assets/klaenge` | Aufnahmen von Freesound, Liste unter „Klänge von Freesound“, geschnitten und gemischt mit `werkzeuge/klaenge_schneiden.py` | CC0 1.0 |
 | Schriften `spiel/assets/schriften` | [Barlow Condensed](https://github.com/jpt/barlow) von Jeremy Tribby und [Archivo](https://github.com/Omnibus-Type/Archivo) von Omnibus-Type, übernommen aus dem alten Weltenwanderer | SIL OFL 1.1, Texte liegen daneben |
 | Zeichen und Symbole in `spiel/oberflaeche/symbole.gd` | altes Weltenwanderer, `src/ui/logo.js` und `symbole.js` | MIT |
+| Umrisse der Waffen in `spiel/oberflaeche/waffensymbole.gd` | altes Weltenwanderer, `src/ui/waffenSymbole.js` | MIT |
 | Lager `spiel/lager` | selbst gebaut mit `modelle/skripte/lager.py`, Aufbau und Kamerafahrt nach dem Basislager im alten Weltenwanderer | gehört zum Projekt, Aufbau MIT |
 | Boden und Laub im Lager `spiel/assets/texturen` (`erde_*`, `gras_*`, `laub.png`) | altes Weltenwanderer, Ordner `texturen/` | MIT |
 | Karte Calvarienberg `spiel/karten/calvarienberg` | altes Weltenwanderer, Stand `5257757`: Maße, Grundrisse, Möbel, Pflanzen, Farben und Himmel, ausgelesen mit `werkzeuge/alte_karte/`, neu gebaut mit `modelle/skripte/calvarienberg*.py` | MIT, Copyright (c) 2026 Kai, Text unten |

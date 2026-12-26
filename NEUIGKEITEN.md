@@ -2,11 +2,29 @@
 
 Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 
+## 26.12.2026: Messer
+
+- **Messer auf Taste 3:** Jeder trägt es zusätzlich zu seinen Waffen. Das Mausrad blättert jetzt durch alle drei Plätze.
+- **Linksklick: Hieb.** Schnell und breit, 55 Schaden, alle halbe Sekunde. Gedrückt halten schlägt weiter, abwechselnd von rechts und links.
+- **Rechtsklick: Stich.** Langsamer und genau, 100 Schaden. Das reicht bei vollem Leben für einen Treffer.
+- **Von hinten** schaltet jeder Treffer sofort aus.
+- **Schneller unterwegs:** Mit dem Messer in der Hand läufst du 20 % schneller.
+- **Echte Klänge:** Luftzug, Treffer und Klinge an der Wand stammen aus freien Aufnahmen. Bots ziehen das Messer noch nicht, das kommt als Nächstes.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
 ## 26.12.2026: Deathmatch
 
 - **Deathmatch:** Jeder gegen jeden auf dem Calvarienberg, zu zehnt. Wer zuerst 25 Abschüsse hat, gewinnt, spätestens nach 10 Minuten ist Schluss. Freunde können mitspielen, Bots füllen die freien Plätze auf.
 - **Auch allein:** Die neue Spielart steht im Menü neben Team-Deathmatch.
 - **Duell:** bleibt das Spiel nur unter Freunden, ohne Bots.
+
+## 26.12.2026: Neue Anzeige in der Runde
+
+- **Leben und Munition groß unten:** wie in Version 3.0 des alten Weltenwanderers. Links steht dein Leben mit Balken, rechts die Waffe in der Hand als Umriss mit Magazin und Vorrat, darüber klein die andere. Wird es knapp, färbt sich die Zahl gelb, dann rot.
+- **Bildmitte frei:** Unter dem Fadenkreuz erscheint nur noch etwas, wenn du es brauchst: ein Balken beim Nachladen oder ein Hinweis, wenn das Magazin fast leer ist. Meldungen stehen weiter unten.
+- **Punktestand oben:** Dein Team links in Blau, die Gegner rechts in Rot, mit Balken bis zum Ziel. Dazwischen Uhr und Spielart. Im Duell siehst du deinen Platz und wer vorn liegt oder dich verfolgt.
+- **Wer wen ausschaltet:** steht oben rechts mit Umriss der Waffe und einem Zeichen für Kopftreffer. Deine eigenen Zeilen sind markiert.
+- **Punktetabelle:** Tabulator zeigt beide Teams nebeneinander mit Abschüssen, Toden und Ping. Deine Zeile ist hervorgehoben.
 
 ## 26.12.2026: Platz für neue Waffen
 
