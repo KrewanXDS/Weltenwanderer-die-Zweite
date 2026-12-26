@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://waffen/huelse.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="messing"]
+albedo_color = Color(0.83, 0.62, 0.27, 1)
+metallic = 1.0
+roughness = 0.28
+
+[sub_resource type="CylinderMesh" id="form"]
+material = SubResource("messing")
+top_radius = 0.0044
+bottom_radius = 0.0048
+height = 0.02
+radial_segments = 12
+rings = 1
+
+[node name="Huelse" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+
+[node name="Form" type="MeshInstance3D" parent="."]
+mesh = SubResource("form")

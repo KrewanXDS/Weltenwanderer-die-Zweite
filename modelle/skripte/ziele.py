@@ -64,7 +64,7 @@ def papier():
     K.kasten("holz", 0, 1460, 14, 610, 610, 8, fase=1)  # Rückwand
     for x in (-260, 260):
         for y in (1200, 1720):
-            K.schraube(x, y, 8, 4, "-y") if False else K.bolzen("blank", x, y, 8.6, 5, 3, "v")
+            K.bolzen("blank", x, y, 8.6, 5, 3, "v")
     return K
 
 

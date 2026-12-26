@@ -264,7 +264,7 @@ def baue_hand(h):
     return P @ W.T + np.array(h.ort), Q, farben, stoff
 
 
-def baue_aermel(h, ellbogen, farbe=0x4B4E3E):
+def baue_aermel(h, ellbogen, bogen, farbe=0x4B4E3E):
     """Ärmel vom Bund zum Ellbogen mit Falten."""
     start = np.array(h.welt(Vector((0, 0, 0.040))))
     weg = np.array(h.R @ Vector((0, 0, 1)))
@@ -275,7 +275,7 @@ def baue_aermel(h, ellbogen, farbe=0x4B4E3E):
     for i in range(m):
         t = i / (m - 1)
         # Bogen: erst in Verlängerung der Hand, dann zum Ellbogen
-        p0, p1, p2 = start, start + weg * L * 0.35, ende
+        p0, p1, p2 = start, start + weg * L * bogen, ende
         mitte = (1 - t) ** 2 * p0 + 2 * t * (1 - t) * p1 + t * t * p2
         tang = 2 * (1 - t) * (p1 - p0) + 2 * t * (p2 - p1)
         tang /= np.linalg.norm(tang)
@@ -381,9 +381,11 @@ def baue(name, textur, proben, ziel):
     leeren()
     K = getattr(waffen, name)()
     r, l = haltungen(name, K)
-    ellbogen = {"stechling": ((0.17, -0.27, 0.36), (-0.24, -0.27, 0.30)), "grenzer": ((0.20, -0.26, 0.33), (-0.17, -0.34, 0.02))}[name]
-    R = objekt("rechts", [baue_hand(r), baue_aermel(r, ellbogen[0])])
-    L = objekt("links", [baue_hand(l), baue_aermel(l, ellbogen[1])])
+    ellbogen = {"stechling": ((0.18, -0.45, 0.20), (-0.25, -0.45, 0.10)), "grenzer": ((0.20, -0.26, 0.33), (-0.17, -0.34, 0.02))}[name]
+    # Zu starker Bogen hebt den Ärmel beim Zielen ins Bild
+    bogen = {"stechling": 0.18, "grenzer": 0.35}[name]
+    R = objekt("rechts", [baue_hand(r), baue_aermel(r, ellbogen[0], bogen)])
+    L = objekt("links", [baue_hand(l), baue_aermel(l, ellbogen[1], bogen)])
     # Beide zusammen auf eine UV-Karte backen und danach wieder trennen
     for o, w in ((R, 0), (L, 1)):
         a = o.data.attributes.new("seite", "INT", "FACE")

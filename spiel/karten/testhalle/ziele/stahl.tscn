@@ -13,7 +13,7 @@ radius = 0.2
 [node name="Stahl" type="Node3D" node_paths=PackedStringArray("teil", "koerper")]
 script = ExtResource("1")
 art = 1
-teil = NodePath("Modell/platte")
+teil = NodePath("Modell/stahl_001/platte")
 koerper = [NodePath("Platte")]
 
 [node name="Modell" parent="." instance=ExtResource("2")]

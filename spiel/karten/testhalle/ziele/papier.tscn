@@ -12,7 +12,7 @@ size = Vector3(0.61, 0.61, 0.016)
 [node name="Papier" type="Node3D" node_paths=PackedStringArray("teil", "koerper")]
 script = ExtResource("1")
 art = 0
-teil = NodePath("Modell/scheibe")
+teil = NodePath("Modell/papier_001/scheibe")
 koerper = [NodePath("Scheibe")]
 
 [node name="Modell" parent="." instance=ExtResource("2")]

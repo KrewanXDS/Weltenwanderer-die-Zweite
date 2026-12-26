@@ -35,8 +35,12 @@ func blick() -> Basis:
 	return Basis.from_euler(Vector3(nick, gier, 0.0))
 
 
-## Auf dem Draht ist der Weg gerundet. Beide Seiten müssen mit demselben Wert rechnen.
+## Auf dem Draht ist der Weg gerundet und der Blick 32 Bit genau. Beide Seiten müssen mit demselben
+## Wert rechnen.
 func runde() -> void:
+	var genau: PackedFloat32Array = [gier, nick]
+	gier = genau[0]
+	nick = genau[1]
 	weg = Vector2(roundf(weg.x * 127.0), roundf(weg.y * 127.0)) / 127.0
 
 
