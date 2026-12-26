@@ -20,6 +20,25 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release.
 - **Nachladen:** Die Pumpgun lädt Patrone für Patrone, und du kannst jederzeit schießen, statt zu warten, bis sie voll ist. Beim Revolver klappt die Trommel heraus, bei der Doppelflinte kippen die Läufe.
 - **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
 
+## 26.12.2026: Messer
+
+- **Messer auf Taste 3:** Jeder trägt es zusätzlich zu seinen Waffen. Das Mausrad blättert jetzt durch alle drei Plätze.
+- **Linksklick: Hieb.** Schnell und breit, 55 Schaden, alle halbe Sekunde. Gedrückt halten schlägt weiter, abwechselnd von rechts und links.
+- **Rechtsklick: Stich.** Langsamer und genau, 100 Schaden. Das reicht bei vollem Leben für einen Treffer.
+- **Von hinten** schaltet jeder Treffer sofort aus.
+- **Schneller unterwegs:** Mit dem Messer in der Hand läufst du 20 % schneller.
+- **Auch Bots ziehen das Messer:** wenn du ihnen nah bist und ihr Magazin leer ist, wenn du ihnen den Rücken zudrehst oder wenn sie keine Munition mehr haben. Stürmische trauen sich oft, Vorsichtige selten. Für sie gelten dieselben Regeln, sie schlagen nur etwas langsamer zu.
+- **Klänge:** Hieb, Stich, Treffer, Wand und Ziehen klingen genau wie im alten Weltenwanderer.
+- **Wichtig:** Alle, die zusammen spielen, brauchen diese Version.
+
+## 26.12.2026: Kluge Bots
+
+- **Deckung:** Bots suchen im Gefecht Mauern, Möbel und Ecken, ducken sich dahinter, tauchen zum Schießen auf und laden unten nach.
+- **Rückzug:** Wer schwer getroffen ist, läuft hinter etwas Festes, erholt sich und kommt wieder.
+- **Gehör:** Sie hören Schüsse und Schritte, aber nur ungefähr woher. Sprinten verrät dich am weitesten, Schleichen hört niemand.
+- **Drei Charaktere:** Stürmische rücken vor, Taktische kommen gern von der Seite, Vorsichtige lauern und bleiben auf Abstand. Der Charakter gehört zum Namen: Hai Herbert stürmt immer, Frau Raureif ist immer vorsichtig. Jedes Team ist gemischt.
+- **Teamspiel:** Sieht ein Bot einen Gegner, wissen Bots aus seinem Team in der Nähe Bescheid und helfen. Auch deine Schüsse holen Hilfe.
+
 ## 26.12.2026: Deine Runde in Zahlen
 
 - **Auswertung:** Neben der Tabelle am Rundenende steht jetzt, was du geschafft hast: Abschüsse, Schaden, Trefferquote, Kopftreffer, weitester Abschuss, Weg zu Fuß, stärkste Waffe, Lieblingsgegner und härtester Gegner.

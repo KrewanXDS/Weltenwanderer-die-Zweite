@@ -32,6 +32,19 @@ extends Resource
 @export var kopf_faktor: float
 ## Der Blick hebt sich je Schuss um so viel rad.
 @export var rueckstoss: float
+## Mit dieser Waffe in der Hand läuft man so viel schneller.
+@export var tempo: float = 1.0
+## Nur bei Nahkampfwaffen: Angriff mit der linken und der rechten Maustaste. Sie schießen nicht.
+@export var hieb: Schlag
+@export var stich: Schlag
+
+
+func ist_nahkampf() -> bool:
+	return hieb != null
+
+
+func schlag(ist_stich: bool) -> Schlag:
+	return stich if ist_stich else hieb
 
 
 func pause() -> float:

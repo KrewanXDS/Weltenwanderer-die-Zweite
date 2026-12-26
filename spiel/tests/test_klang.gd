@@ -4,6 +4,7 @@ extends Testfall
 const NAMEN: Array[StringName] = [
 	&"grenzer", &"stechling", &"schritt", &"schritt_fremd", &"landung", &"schaden", &"stahl", &"klapp_treffer", &"klapp_faellt", &"klapp_steht",
 	&"treffer_leben", &"treffer_kopf", &"treffer_kill", &"tuer_auf", &"tuer_zu", &"knopf", &"knopf_gross", &"knopf_drauf",
+	&"messer_hieb", &"messer_stich", &"messer_treffer", &"messer_wand", &"messer_ziehen",
 ]
 ## Klänge, die sich schnell wiederholen, brauchen mehrere Fassungen
 const WECHSELND: Array[StringName] = [&"grenzer", &"stechling", &"schritt", &"schritt_fremd", &"schaden", &"treffer_leben"]
@@ -19,6 +20,8 @@ func test_alle_klaenge_sind_da() -> void:
 func test_nachladen_klingt_je_waffe_eigen() -> void:
 	for nr: int in range(Waffenregel.WAFFEN.size()).filter(Waffenmodell.gibt_es):
 		var waffe: Waffendaten = Waffenregel.WAFFEN[nr]
+		if waffe.ist_nahkampf():
+			continue
 		for taktisch: bool in [true, false]:
 			var liste: Dictionary[float, StringName] = Ladeplan.fuer(waffe, taktisch).klaenge()
 			pruefe(not liste.is_empty(), "%s lädt lautlos" % waffe.anzeigename)

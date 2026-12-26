@@ -29,7 +29,7 @@ func test_training_und_zurueck() -> void:
 	var offen: Runde = baum.current_scene as Runde
 	if offen != null:
 		pruefe(offen.leben == 100 and offen.karte.name == "Calvarienberg", "mit 100 Leben auf der ersten Karte")
-		pruefe(offen.spieler.waffen.platz == 1 and offen.spieler.waffen.traegt == [4, 5], "mit den Waffen aus dem Shop, die Pistole in der Hand")
+		pruefe(offen.spieler.waffen.platz == 1 and offen.spieler.waffen.traegt == [4, 5, Waffenregel.MESSER], "mit den Waffen aus dem Shop, die Pistole in der Hand")
 		pruefe(await warte_bis(func() -> bool: return not Weltensprung.visible, 300), "der Ladebildschirm öffnet sich")
 		druecke(&"ui_cancel", true)
 		await takte(3)

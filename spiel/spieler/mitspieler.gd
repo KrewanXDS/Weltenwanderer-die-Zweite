@@ -93,8 +93,11 @@ func zeige(takt: float, dt: float) -> void:
 			Klang.spiele_am_ort(figur.bauart().verschluss_klang, lage.ort + Vector3.UP * 1.2, self, linear_to_db(0.9), Klang.WEITE_LADEN)
 	while not _schuesse.is_empty() and _schuesse[0].takt <= takt:
 		var schuss: Dictionary = _schuesse.pop_front()
-		figur.schiesse()
-		_durchladen_in = figur.bauart().verschluss_nach
+		if not schuss.has("hieb"):
+			figur.schiesse()
+			_durchladen_in = figur.bauart().verschluss_nach
+		elif schuss.hieb <= Messerbahn.STICH:
+			figur.schlage(schuss.hieb)
 		hat_geschossen.emit(self, schuss)
 
 

@@ -35,8 +35,8 @@ func test_andere_ausruestung_reist_mit() -> void:
 	_schritt(regel, Eingabe.Taste.FEUER_NEU)
 	var drueben: Waffenregel = Waffenregel.new()
 	drueben.entpacke(regel.packe())
-	pruefe(drueben.waffe().kennung == &"donnerhahn" and drueben.magazine == [30, 5], "Waffen und Magazine: %s %s" % [drueben.traegt, drueben.magazine])
-	pruefe(drueben.vorraete == [180, 48], "Vorrat je Platz: %s" % [drueben.vorraete])
+	pruefe(drueben.waffe().kennung == &"donnerhahn" and drueben.magazine == [30, 5, 0], "Waffen und Magazine: %s %s" % [drueben.traegt, drueben.magazine])
+	pruefe(drueben.vorraete == [180, 48, 0], "Vorrat je Platz: %s" % [drueben.vorraete])
 
 
 func test_treffer_bis_zum_ausschalten() -> void:
@@ -198,9 +198,12 @@ func test_fernrohr_ist_genau() -> void:
 
 func test_jede_waffe_steht_im_shop() -> void:
 	for w: Waffendaten in Waffenregel.WAFFEN:
+		if w.ist_nahkampf():
+			pruefe(Warenliste.platz_von(w.kennung) < 0, "das Messer hat jeder, es steht nicht im Shop")
+			continue
 		pruefe(Warenliste.platz_von(w.kennung) >= 0, "%s gibt es im Shop" % w.anzeigename)
 		pruefe(ResourceLoader.exists(Shopfenster.BILD % w.kennung), "%s hat ein Bild" % w.anzeigename)
-	pruefe(Warenliste.GRUPPEN.values().reduce(func(summe: int, g: Dictionary) -> int: return summe + g.size(), 0) == Waffenregel.WAFFEN.size(), "und keine doppelt")
+	pruefe(Warenliste.GRUPPEN.values().reduce(func(summe: int, g: Dictionary) -> int: return summe + g.size(), 0) == Waffenregel.WAFFEN.size() - 1, "und keine doppelt")
 	pruefe(Warenliste.ist_erlaubt(Waffenregel.STANDARD[0], Waffenregel.STANDARD[1]), "auch die übliche Ausrüstung")
 	for paar: Array in Warenliste.FUER_BOTS:
 		pruefe(Warenliste.ist_erlaubt(Waffenregel.nummer_von(paar[0]), Waffenregel.nummer_von(paar[1])), "Bots halten sich daran: %s" % [paar])
@@ -210,7 +213,7 @@ func test_server_nimmt_nur_erlaubte_waffen() -> void:
 	var t: Teilnehmer = Teilnehmer.new()
 	t.waehle_waffen(6, 5, 1)
 	pruefe(t.traegt == [6, 5] and t.waffe == 1, "LMG-249 mit dem Magnum in der Hand: %s" % [t.traegt])
-	for unsinn: Array in [[0, 0], [6, 3], [5, 6], [-1, 0], [99, 0], ["hornisse", "stechling"], [null, null], [2.5, 0]]:
+	for unsinn: Array in [[0, 0], [6, 3], [Waffenregel.MESSER, 0], [5, 6], [-1, 0], [99, 0], ["hornisse", "stechling"], [null, null], [2.5, 0]]:
 		t.waehle_waffen(unsinn[0], unsinn[1], 7)
 		pruefe(t.traegt == [6, 5] and t.waffe == 1, "%s ändert nichts: %s" % [unsinn, t.traegt])
 

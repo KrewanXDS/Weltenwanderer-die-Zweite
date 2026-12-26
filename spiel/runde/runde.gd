@@ -40,6 +40,7 @@ func _ready() -> void:
 	Netz.stand_erhalten.connect(_merke_stand)
 	Netz.schuss_erhalten.connect(_melde_schuss)
 	Netz.fremdschuss_erhalten.connect(_merke_fremdschuss)
+	Netz.fremdhieb_erhalten.connect(_merke_fremdhieb)
 	Netz.schaden_erhalten.connect(_nimm_schaden)
 	Netz.ausgeschaltet.connect(_melde_ausgeschaltet)
 	Netz.ziel_erhalten.connect(_stelle_ziel)
@@ -50,6 +51,7 @@ func _ready() -> void:
 	Sitzung.leute_geaendert.connect(_merke_leute)
 	steuerung.geschossen.connect(_zeige_schuss)
 	steuerung.ansicht.huelsen_fallen.connect(_lass_huelsen_fallen)
+	steuerung.geschlagen.connect(_zeige_hieb)
 	steuerung.schritt_getan.connect(func(staerke: float) -> void: Klang.spiele(&"schritt", self, linear_to_db(staerke), 0.0))
 	steuerung.gelandet.connect(func(tempo: float) -> void:
 		if tempo > LANDUNG_AB:
@@ -260,6 +262,30 @@ func _lass_huelsen_fallen(anzahl: int) -> void:
 		_wirf_huelse(steuerung.ansicht.art().huelse_laden, true)
 
 
+## Das eigene Messer holt aus (strahl ist leer) oder trifft.
+func _zeige_hieb(strahl: Dictionary) -> void:
+	if not strahl.is_empty():
+		wirkung.zeige_hieb(strahl)
+		return
+	var bahn: int = Messerbahn.von(spieler.waffen)
+	steuerung.ansicht.schlage(bahn)
+	Klang.spiele(&"messer_stich" if bahn == Messerbahn.STICH else &"messer_hieb", self, 0.0, 0.0)
+
+
+func _merke_fremdhieb(nr: int, takt: int, was: int, ort: Vector3) -> void:
+	if mitspieler.has(nr):
+		mitspieler[nr].merke_schuss({"takt": takt, "hieb": was, "ort": ort})
+
+
+func _zeige_fremdhieb(wer: Mitspieler, hieb: Dictionary) -> void:
+	if hieb.hieb <= Messerbahn.STICH:
+		if wer.aus_den_augen:
+			steuerung.ansicht.schlage(hieb.hieb)
+		Klang.spiele_am_ort(&"messer_stich" if hieb.hieb == Messerbahn.STICH else &"messer_hieb", hieb.ort, self, 0.0, Klang.WEITE_MESSER)
+	else:
+		wirkung.zeige_hieb(_finde_einschlag(wer.lage, hieb.ort, hieb.hieb == Messerbahn.TREFFER), Klang.WEITE_MESSER)
+
+
 func _melde_schuss(schuss: Dictionary) -> void:
 	if _zaehlt:
 		Bilanz.zaehle_schuss(schuss)
@@ -278,6 +304,9 @@ func _merke_fremdschuss(nr: int, takt: int, waffe: int, orte: PackedVector3Array
 
 
 func _zeige_fremdschuss(wer: Mitspieler, schuss: Dictionary) -> void:
+	if schuss.has("hieb"):
+		_zeige_fremdhieb(wer, schuss)
+		return
 	var muendung: Vector3 = wer.figur.muendung()
 	if wer.aus_den_augen:
 		steuerung.ansicht.schiesse(steuerung.sicht.zielen)

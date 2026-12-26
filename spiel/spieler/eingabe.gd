@@ -14,6 +14,7 @@ enum Taste {
 	PLATZ_1 = 256,  ## gerade gedrückt
 	PLATZ_2 = 512,  ## gerade gedrückt
 	BENUTZEN = 1024,  ## gerade gedrückt: Tür auf oder zu
+	PLATZ_3 = 2048,  ## gerade gedrückt: Messer
 }
 
 const LAENGE: int = 20

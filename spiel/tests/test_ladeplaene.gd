@@ -6,6 +6,8 @@ const TAKT: float = 1.0 / 60.0
 
 func test_jede_waffe_laedt_ohne_spruenge() -> void:
 	for nr: int in range(Waffenregel.WAFFEN.size()).filter(Waffenmodell.gibt_es):
+		if Waffenregel.WAFFEN[nr].ist_nahkampf():
+			continue
 		var m: Waffenmodell = _baue(nr)
 		for taktisch: bool in [true, false]:
 			var plan: Ladeplan = Ladeplan.fuer(m.waffe, taktisch)

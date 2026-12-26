@@ -31,6 +31,8 @@ static func anteil(waffen: Waffenregel) -> float:
 
 
 static func hinweis(waffen: Waffenregel) -> String:
+	if waffen.waffe().ist_nahkampf():
+		return ""
 	var im_magazin: int = waffen.magazine[waffen.platz]
 	var vorrat: int = waffen.vorraete[waffen.platz]
 	if waffen.laedt():

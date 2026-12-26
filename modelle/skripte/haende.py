@@ -36,6 +36,7 @@ FINGER = [
 DAUMEN = dict(o=(-0.021, -0.007, -0.018), l=(0.046, 0.034, 0.0255), r=(0.0155, 0.0128, 0.0114, 0.0092))
 RASTER = 0.0015
 ABSEITS = 3.0
+MIT_PATRONE = "links_patrone"
 # Fingerspitzen und Daumen treffen sich, wie beim Halten einer Patrone
 ZANGE = [[0.0, 0.55, 0.75, 0.3], [0, 0.62, 0.8, 0.35], [-0.02, 0.75, 0.9, 0.4], [-0.05, 0.85, 1.0, 0.5], [0, 0.45, 0.35, 0.4]]
 
@@ -402,11 +403,11 @@ def haltungen(name, K):
     return r, l
 
 
-def marke(name, h):
-    """Leeres Objekt am Handgelenk, umgerechnet aus den Achsen von Godot."""
+def marke(name, h, ort=None):
+    """Leeres Objekt am Handgelenk oder an ort, umgerechnet aus den Achsen von Godot."""
     A = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
     o = bpy.data.objects.new(name, None)
-    o.matrix_world = Matrix.Translation(A @ h.ort) @ (A @ h.R @ A.transposed()).to_4x4()
+    o.matrix_world = Matrix.Translation(A @ Vector(ort or h.ort)) @ (A @ h.R @ A.transposed()).to_4x4()
     bpy.context.scene.collection.objects.link(o)
 
 
@@ -416,37 +417,48 @@ def baue(name, textur, proben, ziel, figur=False):
     r, l = haltungen(name, K)
     ellbogen, bogen = (handmasse(name)[k] for k in ("ellbogen", "bogen"))
     # Zu starker Bogen hebt den Ärmel beim Zielen ins Bild
-    if figur:
-        R, L = (objekt(n, [baue_hand(h)], 0.045) for n, h in (("rechts", r), ("links", l)))
-    else:
-        R = objekt("rechts", [baue_hand(r), baue_aermel(r, ellbogen[0], bogen)])
-        L = objekt("links", [baue_hand(l), baue_aermel(l, ellbogen[1], bogen)])
-    namen, teile = ["rechts", "links"], [R, L]
+    haende = {"rechts": (r, ellbogen[0]), "links": (l, ellbogen[1])}
     if handmasse(name)["patrone"] and not figur:
-        z = Haltung(-1, l.R, l.ort, ZANGE)
-        namen.append("links_patrone")
-        teile.append(objekt(namen[2], [baue_hand(z), baue_aermel(z, ellbogen[1], bogen)]))
-        # Zum Backen liegt sie abseits, sonst verschatten sich die beiden linken Hände
-        teile[2].data.transform(Matrix.Translation((ABSEITS, 0, 0)))
+        haende[MIT_PATRONE] = (Haltung(-1, l.R, l.ort, ZANGE), ellbogen[1])
+    schreibe(name, haende, bogen, textur, proben, ziel, figur)
+
+
+def schreibe(name, haende, bogen, textur, proben, ziel, figur=False, lose=False):
+    """Hände formen, backen und ausgeben. haende: Name -> (Haltung, Ort des Ellbogens)
+
+    Mit lose wird der Ärmel ein eigenes Teil „aermel“ mit den Marken gelenk und ellbogen, damit sich das
+    Handgelenk bewegen kann. Das geht nur mit einer Hand.
+    """
+    objekte = []
+    for n, (h, ellbogen) in haende.items():
+        if lose:
+            objekte += [objekt(n, [baue_hand(h)]), objekt("aermel", [baue_aermel(h, ellbogen, bogen)])]
+            continue
+        objekte.append(objekt(n, [baue_hand(h)], 0.045) if figur else objekt(n, [baue_hand(h), baue_aermel(h, ellbogen, bogen)]))
+        if n == MIT_PATRONE:
+            # Zum Backen liegt sie abseits, sonst verschatten sich die beiden linken Hände
+            objekte[-1].data.transform(Matrix.Translation((ABSEITS, 0, 0)))
     # Alle zusammen auf eine UV-Karte backen und danach wieder trennen
-    for w, o in enumerate(teile):
+    for w, o in enumerate(objekte):
         a = o.data.attributes.new("seite", "INT", "FACE")
         a.data.foreach_set("value", [w] * len(o.data.polygons))
     bpy.ops.object.select_all(action="DESELECT")
-    for o in teile:
+    for o in objekte:
         o.select_set(True)
-    bpy.context.view_layer.objects.active = R
-    bpy.ops.object.join()
-    auspacken(R, winkel=60, rand=0.003)
+    ganz = objekte[0]
+    bpy.context.view_layer.objects.active = ganz
+    if len(objekte) > 1:
+        bpy.ops.object.join()
+    auspacken(ganz, winkel=60, rand=0.003)
     datei = f"figurhaende_{name}" if figur else f"haende_{name}"
-    backen(R, datei, textur, proben)
+    backen(ganz, datei, textur, proben)
     import bmesh
-    seite = np.empty(len(R.data.polygons), np.int32)
-    R.data.attributes["seite"].data.foreach_get("value", seite)
-    teile = [R]
-    for n in namen[1:]:
-        o = R.copy()
-        o.data = R.data.copy()
+    seite = np.empty(len(ganz.data.polygons), np.int32)
+    ganz.data.attributes["seite"].data.foreach_get("value", seite)
+    teile = [ganz]
+    for n in ["aermel"] if lose else list(haende)[1:]:
+        o = ganz.copy()
+        o.data = ganz.data.copy()
         o.name = n
         bpy.context.scene.collection.objects.link(o)
         teile.append(o)
@@ -460,12 +472,16 @@ def baue(name, textur, proben, ziel, figur=False):
         bm.free()
         for a in ("farbe", "werte", "mehr", "seite"):
             o.data.attributes.remove(o.data.attributes[a])
-        if w == 2:
+        if o.name == MIT_PATRONE:
             o.data.transform(Matrix.Translation((-ABSEITS, 0, 0)))
         print(o.name, len(o.data.polygons), "Dreiecke")
     if figur:
-        marke("gelenk_rechts", r)
-        marke("gelenk_links", l)
+        for n, (h, _) in haende.items():
+            marke("gelenk_" + n, h)
+    if lose:
+        h, ellbogen = next(iter(haende.values()))
+        marke("gelenk", h)
+        marke("ellbogen", h, ellbogen)
     ausgeben(os.path.abspath(f"{ziel}/{datei}.glb"))
 
 

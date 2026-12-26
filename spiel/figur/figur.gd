@@ -54,6 +54,9 @@ var _richtung: Vector3 = Vector3.FORWARD
 var _beine_gier: float = 0.0
 var _dreht: float = 0.0
 var _seit_schuss: float = 9.0
+## Laufende Bewegung des Messers, siehe Messerbahn
+var _bahn: int = 0
+var _seit_hieb: float = 9.0
 var _zeit: float = randf() * 10.0
 var _neu: bool = true
 var _binden: Array[MeshInstance3D] = []
@@ -127,6 +130,12 @@ func schiesse() -> void:
 	_feuer.rotation.z = randf() * TAU
 
 
+## Das Messer dieses Spielers holt aus. bahn = HIEB_1, HIEB_2 oder STICH
+func schlage(bahn: int) -> void:
+	_bahn = bahn
+	_seit_hieb = 0.0
+
+
 ## von = Ort des Schützen in der Welt. Danach fällt die Figur, statt nur zu verschwinden.
 func falle(von: Vector3) -> void:
 	_faellt_nach_hinten = to_local(von).z < 0.0
@@ -155,6 +164,7 @@ func luecke(seite: String) -> float:
 func bild(dt: float, lage: Lage) -> void:
 	_zeit += dt
 	_seit_schuss += dt
+	_seit_hieb += dt
 	global_transform = Transform3D(Basis(Vector3.UP, lage.gier), lage.ort)
 	var lebt: bool = lage.hat(Lage.Merkmal.LEBT)
 	_nimm(lage.waffe)
@@ -287,7 +297,7 @@ func _fuehre_waffe(dt: float, lage: Lage) -> void:
 	if plan == null:
 		w.loese_hand(_laden)
 	if lage.hat(Lage.Merkmal.LEBT):
-		_waffe = _waffenlage(w, lage)
+		_waffe = _messerlage(w, lage) if w.waffe.ist_nahkampf() else _waffenlage(w, lage)
 	else:
 		var boden: Transform3D = Koerperpose.waffe_am_boden(_faellt_nach_hinten)
 		_waffe = _sturzwaffe.interpolate_with(boden, pow(smoothstep(0.0, 0.8, _tod), 1.5))
@@ -301,7 +311,11 @@ func _fuehre_waffe(dt: float, lage: Lage) -> void:
 			hand.transform = _waffe.affine_inverse() * am_griff.interpolate_with(schlaff, smoothstep(0.0, 0.75, _tod)) * gelenk.affine_inverse()
 		elif seite == "r":
 			hand.transform = Transform3D.IDENTITY
-	if _tod <= 0.0:
+		elif w.waffe.ist_nahkampf():
+			# Die linke Hand bleibt als Deckung stehen und macht den Hieb nicht mit
+			var deckung: Transform3D = _deckung(lage)
+			hand.transform = _waffe.affine_inverse() * deckung * Transform3D(Basis.IDENTITY, -gelenk.origin)
+	if _tod <= 0.0 and not w.waffe.ist_nahkampf():
 		_waffe.origin -= _zu_weit_vorn() * (1.0 - _laden)
 		w.transform = _waffe
 
@@ -354,6 +368,45 @@ func _waffenlage(w: Waffenmodell, lage: Lage) -> Transform3D:
 		kette = kette * Transform3D(Basis.from_euler(Vector3(-0.7, 0.2, 0.2) * unten), Vector3(0.0, -0.14, 0.05) * unten)
 	var stoss: float = exp(-_seit_schuss * 16.0)
 	return kette * Transform3D(Basis.from_euler(Vector3(0.035 if gewehr else 0.12, 0.0, 0.0) * stoss), Vector3(0.0, 0.0, 0.028 * stoss))
+
+
+## Das Messer vor der rechten Schulter, nach player.js im alten Spiel. Im Hieb schwingt es quer, beim Stich nach vorn.
+func _messerlage(w: Waffenmodell, lage: Lage) -> Transform3D:
+	var stich: bool = _bahn == Messerbahn.STICH
+	var k: float = _seit_hieb / (0.7 if stich else 0.42)
+	var aus: float = 0.0
+	var zug: float = 0.0
+	var quer: float = 0.0
+	if k < 1.0:
+		aus = sin(minf(1.0, k / 0.3) * PI * 0.5) * (1.0 - maxf(0.0, (k - 0.55) / 0.45))
+		if stich:
+			zug = sin(minf(1.0, k / 0.5) * PI)
+		else:
+			quer = sin((minf(1.0, k / 0.6) - 0.25) * PI * 0.9) * aus * (1.0 if _bahn == Messerbahn.HIEB_1 else -1.0)
+	var dreh: Vector3 = Vector3(lage.nick * 0.6 - 0.55 - aus * (0.75 if stich else 0.55), 0.25 + quer * 0.9, 0.2 - quer * 0.5)
+	# Weiter nach unten kippt nur das Messer in der Faust, sonst knickt das Handgelenk
+	var hand: float = maxf(dreh.x, -0.45)
+	w.kippe_waffe(dreh.x - hand)
+	dreh.x = hand
+	var ort: Vector3 = Vector3(-0.02 - quer * 0.2, -0.16 + aus * 0.05, -0.33 + (zug * 0.06 - aus * 0.2 if stich else -aus * 0.17))
+	ort = ort.lerp(Vector3(-0.06, 0.02 + aus * 0.05, -0.38 - aus * 0.08), clampf((1.0 - lage.hoehe) / 0.4, 0.0, 1.0) * (1.0 - _rutsch))
+	var schwung: float = sin(schrittphase) * _gehen
+	ort += Vector3(schwung * 0.02, absf(cos(schrittphase)) * 0.012 * _gehen, 0.0)
+	var kette: Transform3D = Transform3D(Basis.from_euler(dreh), _schulter("r") + ort)
+	if lage.hat(Lage.Merkmal.KLETTERT) or _wechsel < 1.0:
+		var unten: float = 1.0 if lage.hat(Lage.Merkmal.KLETTERT) else sin(_wechsel * PI)
+		kette = kette * Transform3D(Basis.from_euler(Vector3(-0.5, 0.2, 0.2) * unten), Vector3(0.0, -0.14, 0.05) * unten)
+	return kette
+
+
+func _schulter(seite: String) -> Vector3:
+	return _pose.kette()[2] * _ruhe[&"brust"].affine_inverse() * _ruhe[StringName("oberarm_" + seite)].origin
+
+
+## Handgelenk der freien linken Hand, wenn die rechte das Messer führt
+func _deckung(lage: Lage) -> Transform3D:
+	var schwung: float = sin(schrittphase) * _gehen
+	return Transform3D(Basis.from_euler(Vector3(0.15 + lage.nick * 0.4, -0.25, 0.1)), _schulter("l") + Vector3(0.05, -0.10, -0.32) + Vector3(-schwung * 0.02, 0.0, 0.0))
 
 
 ## Lage der Hand am Ärmelende, -Z zeigt zu den Fingern

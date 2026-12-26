@@ -4,3 +4,14 @@
 
 [resource]
 script = ExtResource("1")
+anzeigename = "stürmisch"
+mut = 0.8
+druck = 0.95
+flucht = 22.0
+weite = 0.55
+deckung = 0.25
+lauer = 0.05
+neugier = 0.8
+koennen = 0.98
+reaktion = 0.45
+hilfe = 0.7
