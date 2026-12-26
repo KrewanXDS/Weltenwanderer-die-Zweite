@@ -18,7 +18,7 @@ Drei Grundsätze:
 | Regeln der Runden-Modi, Sprengsatz mit Kaufphase, Battle Royale mit Zone, Heilen, Aufhelfen | `SPIELREGELN.md` 6, 8, 9 |
 | Persönlichkeiten und Reaktionszeiten der Bots | `SPIELREGELN.md` 7 |
 | Echte Aufnahmen für Schüsse, Türen, Truhen (alle CC0) | `klaenge/`, Herkunft kommt nach `QUELLEN.md` |
-| Maße der Waffen und der Grundriss des Speicherviertels als Vorlage | Code unter MIT-Lizenz |
+| Maße der Waffen und die Karte Calvarienberg als Vorlage | Code unter MIT-Lizenz |
 
 ### Neu gebaut
 | Was | Warum |
@@ -144,10 +144,17 @@ Die Bewegung ist ein eigener Baustein: aus Zustand, Eingabe und Zeitschritt wird
 |---|---|---|
 | `testkarte` | 1 | Laufen, Update prüfen |
 | `testhalle` | 2 | Schießen auf Papier, Stahl und Klappscheiben in bekannten Entfernungen, Stufen, Kanten und Rampen |
-| `viertel` (Speicherviertel) | 5 | Vorschlag für die erste echte Karte, 127 × 127 m, noch nicht zugesagt |
+| `calvarienberg` (Calvarienberg) | 5 | erste echte Karte, 132 × 132 m, von Torben am 26.12.2026 zugesagt |
 | `lindenau` (Lindenau-Insel) | 11 | Vorschlag fürs Battle Royale, 1600 × 1600 m, noch nicht zugesagt |
 
-Das **Speicherviertel** ist der Vorschlag für die erste echte Karte, weil es klein ist, für beide Teams gleich aufgebaut und auch zum Sprengsatz passt. In der Mitte steht das Diner, im Osten und Westen liegen die Lagerhäuser (Platz A und B), dazu Parkhäuser und je Team zehn Startplätze.
+Der **Calvarienberg** ist ein Klosterberg über der Ahr in Ahrweiler. Vorlage im alten Repo:
+- `src/world/extra-maps/calvarienberg.mjs`: Gelände, Wege, Objekte, Startplätze, Flaggen, Punkte und Bombenplätze
+- `src/buildings/orte/calvarienberg.js`: die Gebäude mit Innenräumen
+- `src/buildings/orte/kreuzweg.js`: Kreuzweg und Außenanlagen
+
+Dazu gehören Kreuzgang, Kirche mit Krypta, Refektorium, Weinkeller und Bibliotheksturm, draußen Kreuzweg, Klostergarten, Weinberg und Ahrufer. Team 1 kommt aus dem Tal im Norden, Team 2 aus dem Weinberg im Süden. Platz A liegt in der Kirche, Platz B in der Weinstube.
+
+Zwei Dinge sind hier besonders: Die Karte hat echtes Gefälle und mehrere Etagen, das müssen Bewegung und Wege der Bots von Anfang an können. Und Lage und Maße stammen aus OpenStreetMap und Overture Maps, beide müssen in `QUELLEN.md` und im Spiel genannt werden.
 
 Aufbau jeder Karte:
 - Modelle aus Blender als glTF. Einfache Kollisionskörper sind im Modell mit `-colonly` benannt, Godot übernimmt sie beim Import.
@@ -193,7 +200,7 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 | 2 | Bewegung, Kamera, AR-556, P9, Testhalle | erledigt |
 | 3 | Netzwerk mit Vorhersage und Zurückspulen, Figuren, Leben, Beitreten | erledigt, `tests/test_zu_zweit.gd` prüft es bei 100 ms Verzögerung |
 | 4 | Hauptmenü und Lobby als Lager, angelehnt an das alte Spiel | erledigt, `tests/test_menue.gd` und `test_lobby.gd` gehen den Weg ab |
-| 5 | erste echte Karte, Team-Deathmatch 5 gegen 5, einfache Bots | eine ganze Runde läuft und kein Bot hängen bleibt |
+| 5 | Calvarienberg, Team-Deathmatch 5 gegen 5, einfache Bots | eine ganze Runde läuft und kein Bot hängen bleibt |
 | 6 | kluge Bots, Rundenanzeige, Auswertung, Zuschauen | eine Runde allein gegen Bots Spaß macht |
 | 7 | MPK-9, Model 87, .44 Magnum, Messer, Deathmatch | jede Waffe Modell, Klang, Animation und Test hat |
 | 8 | übrige fünf Waffen, Ausrüstungen, Gungame | alle zehn Waffen gleich gut sind |
