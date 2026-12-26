@@ -226,6 +226,8 @@ func _merke_fremdhieb(nr: int, takt: int, was: int, ort: Vector3) -> void:
 
 func _zeige_fremdhieb(wer: Mitspieler, hieb: Dictionary) -> void:
 	if hieb.hieb <= Messerbahn.STICH:
+		if wer.aus_den_augen:
+			steuerung.ansicht.schlage(hieb.hieb)
 		Klang.spiele_am_ort(&"messer_stich" if hieb.hieb == Messerbahn.STICH else &"messer_hieb", hieb.ort, self, 0.0, Klang.WEITE_MESSER)
 	else:
 		wirkung.zeige_hieb(_finde_einschlag(wer.lage, {"ort": hieb.ort, "am_koerper": hieb.hieb == Messerbahn.TREFFER}), Klang.WEITE_MESSER)
