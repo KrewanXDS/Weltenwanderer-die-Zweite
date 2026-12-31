@@ -4,6 +4,15 @@ Neues steht oben. Der oberste Abschnitt erscheint als Text im GitHub-Release, al
 
 Unter jeder Überschrift steht eine Zeile mit der Art (Neu, Verbesserung, Balance, Leistung oder Fehlerbehebung) und, wenn vorhanden, den Bildern aus `spiel/assets/neuigkeiten/`. Version und Uhrzeit trägt der Bau ein.
 
+## 31.12.2026: Grafikstufen, Bildrate und mehr Leistung
+<!-- Art: Leistung · Bild: grafikstufen, niedrig -->
+
+- **Grafikstufen:** Unter Einstellungen, Grafik (F4) wählst du wie im alten Weltenwanderer Niedrig, Mittel, Hoch, Ultra oder Auto. „Auto“ beginnt mit Hoch, geht eine Stufe herunter, wenn es dauerhaft zu langsam läuft, und wieder herauf, wenn viel Luft ist.
+- **Eigene Stufe:** Auflösung, Kantenglättung, Texturfilter, Schatten, Spiegelungen, Gras und Feinheit der Modelle stellst du auch einzeln ein. Deine Mischung bleibt gespeichert.
+- **Bildrate:** Oben links steht, wie viele Bilder pro Sekunde du hast, abschaltbar in den Einstellungen. Dort lässt sich die Bildrate auch begrenzen und vom Takt des Bildschirms lösen.
+- **Calvarienberg:** Die Grafikkarte bekommt für jedes Bild etwa ein Drittel weniger Zeichenbefehle, die Schatten brauchen nicht einmal halb so viele wie vorher. Dabei reichen Schatten und Gras auf „Hoch“ jetzt weiter in die Ferne.
+- **Fair:** Weniger Gras als auf „Niedrig“ geht nicht. Niemand sieht durch Abschalten mehr als andere.
+
 ## 26.12.2026: Waffe ansehen und Schüsse durch Holztüren
 <!-- Art: Neu · Bild: waffe_ansehen, holztuer -->
 

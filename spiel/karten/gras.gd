@@ -6,12 +6,16 @@ extends Node3D
 
 const STUECK: float = 3.0
 const DICHTE: float = 420.0
-const WEITE: float = 60.0
-## Bis zu dieser Entfernung gilt die jeweilige Stufe.
-const GRENZEN: PackedFloat32Array = [7.0, 22.0, WEITE]
-const ABSCHNITTE: PackedInt32Array = [3, 2, 1]
+## Bis zu dieser Entfernung gilt die jeweilige Stufe, die letzte bis zum Rand. Viele Stufen sparen Halme, die der Shader sonst wegwirft.
+const GRENZEN: PackedFloat32Array = [7.0, 11.0, 16.0, 22.0, 36.0, 1000.0]
+const ABSCHNITTE: PackedInt32Array = [3, 2, 2, 2, 1, 1]
+## Halbe Seite des Geländes in m
+const RAND: float = 190.0
 
 var _stufen: Array[MultiMesh] = []
+var _weite: float = 60.0
+## Eckorte der Stücke, auf denen nichts wächst
+var _kahl: Dictionary[Vector2i, bool] = {}
 var _letzter_ort: Vector3 = Vector3.INF
 var _letzter_blick: Vector3 = Vector3.ZERO
 
@@ -20,13 +24,26 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
 		set_process(false)
 		return
-	var ab: PackedFloat32Array = [0.0, GRENZEN[0], GRENZEN[1]]
-	for i: int in 3:
-		var anteil: float = minf(1.0, pow(3.2 / maxf(ab[i] - STUECK * 0.7, 0.01), 1.55))
+	_suche_kahle()
+	Grafik.geaendert.connect(_baue)
+	_baue()
+
+
+## Neu bei jeder Änderung von Grasdichte oder Grasweite
+func _baue() -> void:
+	for kind: Node in get_children():
+		kind.queue_free()
+	_stufen.clear()
+	_weite = Grafik.werte.grasweite
+	var gesamt: float = DICHTE * STUECK * STUECK * Grafik.werte.gras
+	var ab: float = 0.0
+	for i: int in GRENZEN.size():
+		var anteil: float = minf(1.0, pow(3.2 / maxf(ab - STUECK * 0.71, 0.01), 1.55))
+		var bis: float = minf(GRENZEN[i], _weite) + STUECK
 		var viele: MultiMesh = MultiMesh.new()
 		viele.transform_format = MultiMesh.TRANSFORM_3D
-		viele.mesh = _rasenstueck(roundi(DICHTE * STUECK * STUECK * anteil), ABSCHNITTE[i])
-		viele.instance_count = 1400
+		viele.mesh = _rasenstueck(roundi(gesamt * anteil), gesamt, ABSCHNITTE[i])
+		viele.instance_count = ceili(PI * (bis * bis - pow(maxf(ab - STUECK, 0.0), 2.0)) / (STUECK * STUECK)) + 8
 		viele.visible_instance_count = 0
 		var knoten: MultiMeshInstance3D = MultiMeshInstance3D.new()
 		knoten.multimesh = viele
@@ -35,7 +52,31 @@ func _ready() -> void:
 		knoten.custom_aabb = AABB(Vector3(-200, -20, -200), Vector3(400, 80, 400))
 		add_child(knoten)
 		_stufen.append(viele)
-	stoff.set_shader_parameter(&"weite", WEITE)
+		ab = GRENZEN[i]
+	stoff.set_shader_parameter(&"weite", _weite)
+	_letzter_ort = Vector3.INF
+
+
+## Wege, Hof und Gebäude: Dort steht im Bodenbild kein Wuchs.
+func _suche_kahle() -> void:
+	var bild: Image = (stoff.get_shader_parameter(&"arten") as Texture2D).get_image()
+	var punkte: float = bild.get_width() / 400.0
+	var weit: int = ceili(RAND / STUECK)
+	for j: int in range(-weit, weit + 1):
+		for i: int in range(-weit, weit + 1):
+			# Ein Punkt Rand, weil der Shader zwischen den Punkten mischt
+			var von: Vector2i = Vector2i(((Vector2(i, j) * STUECK + Vector2.ONE * 200.0) * punkte).floor()) - Vector2i.ONE
+			var flaeche: Rect2i = Rect2i(von, Vector2i.ONE * (ceili(STUECK * punkte) + 3)).intersection(Rect2i(Vector2i.ZERO, bild.get_size()))
+			if not flaeche.has_area() or not _waechst(bild, flaeche):
+				_kahl[Vector2i(i, j)] = true
+
+
+static func _waechst(bild: Image, flaeche: Rect2i) -> bool:
+	for y: int in range(flaeche.position.y, flaeche.end.y):
+		for x: int in range(flaeche.position.x, flaeche.end.x):
+			if bild.get_pixel(x, y).a > 0.0:
+				return true
+	return false
 
 
 func _process(_dt: float) -> void:
@@ -53,27 +94,31 @@ func _process(_dt: float) -> void:
 
 ## Nur Stücke im Blickfeld, mit Reserve für die Drehung bis zum nächsten Verteilen.
 func _verteile(ort: Vector3, blick: Vector2, steil: bool) -> void:
-	var zahl: PackedInt32Array = [0, 0, 0]
+	var zahl: PackedInt32Array = []
+	zahl.resize(GRENZEN.size())
 	var hier: Vector2 = Vector2(ort.x, ort.z)
 	var mitte: Vector2i = Vector2i((hier / STUECK).floor())
-	var weit: int = ceili(WEITE / STUECK)
+	var weit: int = ceili(_weite / STUECK)
 	for j: int in range(-weit, weit + 1):
 		for i: int in range(-weit, weit + 1):
-			var ecke: Vector2 = Vector2(mitte.x + i, mitte.y + j) * STUECK
+			var stueck: Vector2i = mitte + Vector2i(i, j)
+			if _kahl.has(stueck):
+				continue
+			var ecke: Vector2 = Vector2(stueck) * STUECK
 			var weg: Vector2 = ecke + Vector2.ONE * STUECK * 0.5 - hier
 			var d: float = weg.length()
-			if d > WEITE or absf(ecke.x) > 190.0 or absf(ecke.y) > 190.0:
+			if d > _weite or absf(ecke.x) > RAND or absf(ecke.y) > RAND:
 				continue
 			if not steil and d > 5.0 and weg.dot(blick) < d * 0.42:
 				continue
-			var stufe: int = 0 if d < GRENZEN[0] else 1 if d < GRENZEN[1] else 2
+			var stufe: int = GRENZEN.bsearch(d, false)
 			_stufen[stufe].set_instance_transform(zahl[stufe], Transform3D(Basis.IDENTITY, Vector3(ecke.x, 0.0, ecke.y)))
 			zahl[stufe] += 1
-	for s: int in 3:
+	for s: int in _stufen.size():
 		_stufen[s].visible_instance_count = zahl[s]
 
 
-func _rasenstueck(anzahl: int, abschnitte: int) -> ArrayMesh:
+func _rasenstueck(anzahl: int, gesamt: float, abschnitte: int) -> ArrayMesh:
 	var zufall: RandomNumberGenerator = RandomNumberGenerator.new()
 	zufall.seed = 4711
 	var orte: PackedVector3Array = []
@@ -81,7 +126,6 @@ func _rasenstueck(anzahl: int, abschnitte: int) -> ArrayMesh:
 	var farben: PackedColorArray = []
 	var reihe: PackedInt32Array = []
 	var horst: Vector2
-	var gesamt: float = DICHTE * STUECK * STUECK
 	for i: int in anzahl:
 		# Halme stehen zu dritt in Horsten
 		var wurzel: Vector2 = Vector2(zufall.randf(), zufall.randf()) * STUECK

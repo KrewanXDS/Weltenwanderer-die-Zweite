@@ -6,7 +6,7 @@ extends Node3D
 @export var orte: Pflanzenorte
 
 ## Seite einer Gegend in m
-const GEGEND: float = 28.0
+const GEGEND: float = 42.0
 const STUFEN: PackedFloat32Array = [34.0, 90.0]
 const SCHATTEN_BIS: float = 95.0
 
