@@ -224,9 +224,9 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 | 6 | kluge Bots, Rundenanzeige, Auswertung, Zuschauen | erledigt |
 | 7 | MPK-9, Model 87, .44 Magnum, SxS 12, Messer, Deathmatch | erledigt |
 | 8 | BR-7, LMG-249, AWR .300, XM-E1 und Shop | erledigt, Gungame ruht |
-| 9 | Waffen wie in WW1: Schussverhalten, Handhaltung, Durchschuss durch Holztüren, Waffe ansehen | jede Waffe im direkten Vergleich mindestens so gut ist wie in WW1 |
+| 9 | Waffen wie in WW1: Schussverhalten, Handhaltung, Durchschuss durch Holztüren, Waffe ansehen | erledigt mit Version 0.1.72 |
 | 10 | Bild und Leistung: Messung auf echtem Windows, Grafikstufen, Bildratenanzeige, Licht und Texturen | das Spiel auf Torbens PC schneller läuft als WW1 und besser aussieht |
-| 11 | Patch Notes im Menü, Tastenbelegung, Lautstärke je Gruppe, Tastenhinweise, Geräusch-Anzeige | erledigt, es fehlen nur 3D-Raumklang für Kopfhörer (kann Godot nicht von Haus aus) und die Erzählerstimme |
+| 11 | Patch Notes im Menü, Tastenbelegung, Lautstärke je Gruppe, Tastenhinweise, Geräusch-Anzeige | erledigt, es fehlt nur der 3D-Raumklang für Kopfhörer (kann Godot nicht von Haus aus). Die Erzählerstimme wird nicht übernommen |
 | 12 | Killcam, Markierungen, Chat, Serie, Siegerszene | eine Runde Team-Deathmatch so vollständig ist wie in WW1 |
 | 13 | Stufen, Statistiken, Reisepass, Werkbank mit Aufsätzen | es sich lohnt, noch eine Runde zu spielen |
 | 14 | zweite Karte nach Rückfrage, Reisekarte, Abstimmung | die Karte im Bildvergleich dem Original entspricht |
