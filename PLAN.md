@@ -42,7 +42,7 @@ Drei Grundsätze:
 | Werkstatt (eigene Kosmetik hochladen) | erst sinnvoll, wenn es Outfits gibt |
 
 ### Zurückgeholt
-Torben hat am 26.12.2026 zugesagt: Waffen-Skins, Shop mit Siegpunkten, Kisten, tägliche Aufgaben, Outfits, Emotes, Siegesposen, Clans, Surf und Browser-Version. Sie stehen im Fahrplan ab Stufe 15, Surf ruht mit den anderen Spielmodi. Bei Outfits nach echten Personen wird vorher einzeln gefragt.
+Torben hat am 26.12.2026 zugesagt: Waffen-Skins, Shop mit Siegpunkten, Kisten, tägliche Aufgaben, Outfits, Emotes, Siegesposen, Clans, Surf und Browser-Version. Sie stehen im Fahrplan ab Stufe 16, Surf ruht mit den anderen Spielmodi. Bei Outfits nach echten Personen wird vorher einzeln gefragt.
 
 ### Zurückgestellt, nicht gestrichen
 - Alle Karten des alten Spiels. Über jede entscheidet Torben einzeln, siehe Abschnitt 6. Der Modus Geldraub hängt an der Karte Notenbank und wartet mit ihr.
@@ -225,15 +225,16 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 | 7 | MPK-9, Model 87, .44 Magnum, SxS 12, Messer, Deathmatch | erledigt |
 | 8 | BR-7, LMG-249, AWR .300, XM-E1 und Shop | erledigt, Gungame ruht |
 | 9 | Waffen wie in WW1: Schussverhalten, Handhaltung, Durchschuss durch Holztüren, Waffe ansehen | erledigt mit Version 0.1.72 |
-| 10 | Bild und Leistung: Messung auf echtem Windows, Grafikstufen, Bildratenanzeige, Licht und Texturen | das Spiel auf Torbens PC schneller läuft als WW1 und besser aussieht |
+| 10 | Leistung und Grafikstufen: Messung auf echtem Windows, Grafikstufen, Bildratenanzeige | das Spiel auf Torbens PC schneller läuft als WW1 |
 | 11 | Patch Notes im Menü, Tastenbelegung, Lautstärke je Gruppe, Tastenhinweise, Geräusch-Anzeige | erledigt, es fehlt nur der 3D-Raumklang für Kopfhörer (kann Godot nicht von Haus aus). Die Erzählerstimme wird nicht übernommen |
 | 12 | Killcam, Markierungen, Chat, Serie, Siegerszene | eine Runde Team-Deathmatch so vollständig ist wie in WW1 |
 | 13 | Stufen, Statistiken, Reisepass, Werkbank mit Aufsätzen | es sich lohnt, noch eine Runde zu spielen |
-| 14 | zweite Karte nach Rückfrage, Reisekarte, Abstimmung | die Karte im Bildvergleich dem Original entspricht |
-| 15 | Waffen-Skins, Siegpunkte, Shop, Kisten, tägliche Aufgaben | man einen Skin verdienen, anlegen und bei Freunden sehen kann |
-| 16 | Outfits, Emotes, Siegesposen | jedes Outfit zu allen Bewegungen passt und Gegner erkennbar bleiben |
-| 17 | Clans mit Konten, braucht einen dauerhaften Server | ein Clan den Neustart des Servers übersteht |
-| 18 | Browser-Version, zuerst als Versuch: dort gibt es nur den Renderer „Compatibility“ und kein ENet über UDP | Browser und Exe zusammen in einer Runde spielen |
+| 14 | schönerer Calvarienberg: Licht, Texturen, Figuren, Effekte | die Vergleichsbilder klar für WW2 sprechen und die Bildrate aus Stufe 10 hält |
+| 15 | zweite Karte nach Rückfrage, Reisekarte, Abstimmung | die Karte im Bildvergleich dem Original entspricht |
+| 16 | Waffen-Skins, Siegpunkte, Shop, Kisten, tägliche Aufgaben | man einen Skin verdienen, anlegen und bei Freunden sehen kann |
+| 17 | Outfits, Emotes, Siegesposen | jedes Outfit zu allen Bewegungen passt und Gegner erkennbar bleiben |
+| 18 | Clans mit Konten, braucht einen dauerhaften Server | ein Clan den Neustart des Servers übersteht |
+| 19 | Browser-Version, zuerst als Versuch: dort gibt es nur den Renderer „Compatibility“ und kein ENet über UDP | Browser und Exe zusammen in einer Runde spielen |
 | ruht | Sprengsatz, Gungame, Capture the Flag, King of the Hill, Herrschaft, Marken sammeln, Geldraub, Zombies, Surf, Battle Royale | Torben nimmt sie einzeln wieder auf |
 
 **Keine neuen Spielmodi:** Das hat Torben am 26.12.2026 festgelegt. Vorarbeiten dafür, etwa Preise im Shop und Bombenplätze, bleiben erhalten.
@@ -263,7 +264,7 @@ Version 3.0 ist seit dem 26.12.2026 im alten Spiel veröffentlicht. `SPIELREGELN
 | Basislager-Menü | erledigt in Stufe 4 |
 | Rundenauswertung | erledigt in Stufe 6. Der Server zählt mit (`server/rundenwerte.gd`), Rekorde liegen beim Spieler (`kern/rekorde.gd`) |
 | Reisepass | Stufe 13 |
-| Reisekarte, Kartenabstimmung | Stufe 14 |
+| Reisekarte, Kartenabstimmung | Stufe 15 |
 | Musik | im Lager, am Portal und zum Rundenende seit Stufe 4. Eine Karte bekommt ihr eigenes Stück, sobald `assets/musik/welt_<id>.ogg` da ist |
-| Waffen-Skins | Stufe 15 |
+| Waffen-Skins | Stufe 16 |
 | Erzähler | wird nicht übernommen |
