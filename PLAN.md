@@ -246,6 +246,17 @@ Die ausführliche Fassung für Spieler steht in der [Roadmap](https://claude.ai/
 
 **Einstellungen und Tasten:** Vorlage sind `src/ui/steuerung.js`, `audioSettings.js`, `anzeige.js` und `src/game/tasten.js`. Die Werte stehen in `kern/einstellungen.gd`, die Bereiche in `oberflaeche/einstellungen/`, gemeinsam für Lager und Pause. Eine neue Einstellung braucht einen Eintrag in `NAMEN` und eine Zeile in ihrem Bereich. Eine neue Taste bekommt ihre Vorgabe in `project.godot` und ihren Namen in `kern/tastenbelegung.gd`. Texte nennen Tasten nie fest, sondern mit `Tastenbelegung.name_von()`. Neue Klänge gehören in eine der Gruppen aus `kern/klang.gd`. Was andere hören lassen, meldet `runde.gd` zusätzlich der `geraeuschanzeige`.
 
+**Grafik und Leistung:** Vorlage sind `src/render/grafikWerte.js`, `src/ui/grafikSettings.js` und `fps.js`. Alle Stufen stehen in `kern/grafik.gd`. Sonne und Umgebung einer neuen Karte stellt es von selbst ein. „Auto“ entscheidet in `kern/bildautomatik.gd` und kann anders als früher auch wieder höher gehen. Abweichungen vom alten Spiel: Die Schattenkarte ist größer, weil sie hier vier statt zwei Abschnitte hat. „Niedrig“ hat schnelle Kantenglättung, weil sie fast nichts kostet. Von den 35 Einzelwerten fehlen Bildfarben und Kamera-Effekte.
+
+Was ein Bild kostet, misst `tests/leistung.tscn` (Aufruf steht oben in `leistung.gd`). Calvarienberg auf „Hoch“, drei Stellen, 640 × 360, vorher und nachher:
+
+| | Zeichenaufrufe | davon Schatten | Dreiecke |
+|---|---|---|---|
+| vorher (Schatten bis 130 m, Gras bis 60 m) | 2083 | 1034 | 2,4 Mio. |
+| nachher (Schatten bis 170 m, Gras bis 96 m) | 1342 | 397 | 1,9 Mio. |
+
+Dafür sorgen: ein gemeinsames Schattennetz je Bauteil (`karten/nachbereiten.gd`, entsteht beim Import), Gras in sechs statt drei Stufen und nur dort, wo etwas wächst (`karten/gras.gd`), größere Gegenden für Pflanzen. Die Bildrate auf einem echten PC ist noch nicht gemessen.
+
 **Neue Karte im Menü:** in `karten/kartenliste.gd` eintragen und ein Bild `bild.jpg` (1280 × 720) in ihren Ordner legen. Ab zwei Karten erscheinen die Pfeile zum Blättern von selbst.
 
 ## 11. Was Version 3.0 des alten Spiels anders macht

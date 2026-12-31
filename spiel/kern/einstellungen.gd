@@ -10,6 +10,7 @@ const NAMEN: Array[StringName] = [
 	&"lautstaerke", &"laut_schuesse", &"laut_umgebung", &"laut_eigenes", &"musik", &"geraeuschanzeige",
 	&"kreuz_form", &"kreuz_farbe", &"kreuz_laenge", &"kreuz_dicke", &"kreuz_abstand", &"kreuz_dynamisch", &"kreuz_kontur",
 	&"anzeigegroesse", &"schadenszahlen", &"magazinhinweis", &"tastenhinweise",
+	&"grafikstufe", &"auto_stufe", &"eigene_grafik", &"bildgrenze", &"mindestrate", &"vsync", &"bildrate_zeigen",
 	&"spielername", &"hauptwaffe", &"pistole", &"startwaffe", &"letzte_adresse", &"port"
 ]
 const FORMEN: Dictionary[String, String] = {"kreuzpunkt": "Kreuz mit Punkt", "kreuz": "Kreuz", "punkt": "Punkt", "kreis": "Kreis mit Punkt"}
@@ -21,6 +22,7 @@ const GRENZEN: Dictionary[StringName, Vector2] = {
 	&"lautstaerke": Vector2(0.0, 1.0), &"laut_schuesse": Vector2(0.0, 1.0), &"laut_umgebung": Vector2(0.0, 1.0), &"laut_eigenes": Vector2(0.0, 1.0),
 	&"musik": Vector2(0.0, 1.0), &"kreuz_laenge": Vector2(2, 16), &"kreuz_dicke": Vector2(1, 4), &"kreuz_abstand": Vector2(-4, 12),
 	&"anzeigegroesse": Vector2(80, 130), &"startwaffe": Vector2(0, 1), &"port": Vector2(1024, 65535),
+	&"bildgrenze": Vector2(0, 240), &"mindestrate": Vector2(30, 75),
 }
 ## Der Bereich Anzeige lässt sich für sich zurücksetzen.
 const ANZEIGE_VORGABE: Dictionary[StringName, Variant] = {
@@ -68,6 +70,16 @@ static var tastenhinweise: bool = true
 static var kopfwippen: bool = true
 static var tempoeffekt: bool = true
 static var vollbild: bool = false
+## Siehe kern/grafik.gd
+static var grafikstufe: String = "auto"
+## Bei welcher Stufe "Auto" gerade steht
+static var auto_stufe: String = "hoch"
+static var eigene_grafik: Dictionary = {}
+## Bilder je Sekunde, 0 = keine Grenze
+static var bildgrenze: int = 0
+static var mindestrate: int = 45
+static var vsync: bool = true
+static var bildrate_zeigen: bool = true
 ## So heißt man bei den anderen.
 static var spielername: String = ""
 ## Im Shop gewählte Waffen, siehe waffen/warenliste.gd
@@ -94,6 +106,10 @@ static func lade(pfad: String = PFAD) -> void:
 		kreuz_form = ANZEIGE_VORGABE.kreuz_form
 	if not FARBEN.has(kreuz_farbe):
 		kreuz_farbe = ANZEIGE_VORGABE.kreuz_farbe
+	if not Grafik.NAMEN.has(grafikstufe):
+		grafikstufe = Grafik.AUTO
+	if not Bildautomatik.REIHE.has(auto_stufe):
+		auto_stufe = "hoch"
 
 
 static func speichere(pfad: String = PFAD) -> void:
@@ -112,6 +128,7 @@ static func wende_an() -> void:
 		var ziel: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_FULLSCREEN if vollbild else DisplayServer.WINDOW_MODE_WINDOWED
 		if vollbild != (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN):
 			DisplayServer.window_set_mode(ziel)
+	Grafik.wende_an()
 
 
 # get() und set() gibt es für statische Werte nur über das Skript selbst.

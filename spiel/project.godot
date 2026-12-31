@@ -22,6 +22,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Grafik="*res://kern/grafik.gd"
 Netz="*res://netz/netz.gd"
 Sitzung="*res://netz/sitzung.gd"
 Musik="*res://kern/musik.gd"
